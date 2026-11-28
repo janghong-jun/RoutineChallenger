@@ -35,6 +35,12 @@ const ICON_PATHS = {
       <path d="M12 11v5M12 8h.01" />
     </>
   ),
+  bell: (
+    <>
+      <path d="M12 3a4.5 4.5 0 0 1 4.5 4.5V11l2.5 2.5v1H5V13.5L7.5 11V7.5A4.5 4.5 0 0 1 12 3z" />
+      <path d="M9.5 19a2.5 2.5 0 0 0 5 0" />
+    </>
+  ),
   lock: (
     <>
       <rect x="5" y="11" width="14" height="9" rx="2" />

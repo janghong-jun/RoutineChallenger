@@ -49,13 +49,16 @@
 .sidebar {
   position: sticky;
   top: 8.8rem;
-  display: flex;
-  flex-direction: column;
-  gap: 2rem;
 
   @media (max-width: 960px) {
     position: static;
   }
+}
+
+.sidebarStack {
+  display: flex;
+  flex-direction: column;
+  gap: 1.6rem;
 }
 
 .toastRegion {
@@ -90,7 +93,12 @@
   height: 3.6rem;
   color: var(--accent-text);
   background-color: var(--accent-soft);
-  border-radius: 99.9rem;
+  border-radius: var(--radius-control);
+}
+
+.toastIconNotice {
+  color: var(--streak);
+  background-color: rgba(232, 89, 12, 0.12);
 }
 
 .toastTitle {

@@ -5,6 +5,7 @@ import dynamic from 'next/dynamic';
 import { useAppSelector } from '@routine-challenger/store';
 import { filterRoutinesForDate } from '@routine-challenger/core';
 import { Icon, IconName } from '@routine-challenger/ui';
+import surfaceStyles from '@/styles/surface.module.scss';
 import styles from './StatsOverview.module.scss';
 
 // SSR 방지를 위해 동적 임포트
@@ -148,9 +149,9 @@ export const StatsOverview: React.FC = () => {
   };
 
   return (
-    <div className={styles.container}>
-      <section className={styles.panel} aria-labelledby="stats-title">
-        <h2 id="stats-title" className={styles.title}>
+    <div className={surfaceStyles.stack}>
+      <section className={surfaceStyles.panel} aria-labelledby="stats-title">
+        <h2 id="stats-title" className={surfaceStyles.sectionTitle}>
           성장 지표
         </h2>
 
@@ -169,8 +170,8 @@ export const StatsOverview: React.FC = () => {
         </dl>
       </section>
 
-      <section className={styles.panel} aria-labelledby="today-title">
-        <h2 id="today-title" className={styles.title}>
+      <section className={surfaceStyles.panel} aria-labelledby="today-title">
+        <h2 id="today-title" className={surfaceStyles.sectionTitle}>
           오늘의 실천
         </h2>
 

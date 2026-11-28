@@ -106,21 +106,31 @@
   background-color: var(--danger-soft);
 }
 
-.holidayBadge {
-  padding: 0.6rem 1rem;
+/* 날짜 줄·휴식일 표시: 높이·패딩 통일 */
+.holidayBadge,
+.weekdayBadge {
+  height: 2.8rem;
+  padding: 0 0.9rem;
+  font-size: 1.2rem;
   font-weight: 600;
-  color: var(--holiday);
-  background-color: var(--holiday-soft);
   border-radius: 99.9rem;
 }
 
+.holidayBadge {
+  color: var(--holiday);
+  background-color: var(--holiday-soft);
+}
+
 .bonusNote {
-  padding-left: 0.6rem;
+  padding-left: 0.5rem;
+  font-size: 1.1rem;
   font-weight: 500;
+  line-height: 1;
   border-left: 0.1rem solid currentColor;
-  opacity: 0.8;
+  opacity: 0.85;
 }
 
 .weekdayBadge {
-  color: var(--text-muted);
+  color: var(--text-secondary);
+  background-color: var(--bg-surface-elevated);
 }

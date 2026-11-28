@@ -50,6 +50,35 @@
 
 ---
 
+## Day 03 (2026-11-29)
+
+### 금일 작업
+
+**Phase 4 — 일일 마감·알림**
+
+- 지난 날짜 미실천 자동 정산(`planDayCloseSettlements`), 완료·취소 시 차감 역정산 연결
+- 앱 실행 중 23:00·23:30 미완료 루틴 알림(토스트, Notification 권한 시 OS 알림)
+- 한국 시각 공통 모듈(`koreaTime`), Vitest 38건 통과
+
+**Phase 5 — 통계**
+
+- 주·월·연·전체 기간 통계·요약(`statsCalculator`)
+- 사이드바 `PeriodStats` 달력 히트맵(ECharts)
+- JSON 가져오기·내보내기 기존 유지
+
+**Phase 6 — 검증·배포 준비**
+
+- Playwright E2E 스모크 2건, CI에 `pnpm test` 단계 추가
+- 로컬 `next build` 정적 빌드 성공
+
+### 미완 / 한계
+
+- 브라우저 종료 상태 정시 알림: 웹 한계(Android는 Expo Notifications 예정)
+- GitHub Pages 실제 배포 검증: push 후 확인 필요
+- **Phase 7 Android**: 웹 안정화 후
+
+---
+
 ## Day 02
 
 ### 금일 작업
@@ -90,7 +119,7 @@
 | Day 01 | 웹 개발 환경, 모노레포, 공통 코어·스토리지·상태 관리 구성 | 완료 |
 | Day 02 | UI 개편, 반응형 DatePicker, 키보드 접근성, 차트 hover 대비 보강 | 완료 |
 | Phase 3 | 성공·취소 정산, 타이틀, 공휴일, 중복 정산 테스트 | 완료 |
-| Phase 4 | 지난 날짜 미실천 마감과 기록 수정 시 재정산. 실행 중 리마인더는 다음 | 진행 중 |
-| Phase 5 | 기간별 통계, JSON 내보내기·가져오기 및 유효성 검사 | 예정 |
-| Phase 6 | 통합·E2E 검증, 정적 빌드, GitHub Pages 배포 확인 | 예정 |
+| Phase 4 | 미실천 마감·재정산, 23:00/23:30 실행 중 알림(토스트·Notification) | 완료 |
+| Phase 5 | 주·월·연·전체 통계, 달력 히트맵, JSON 가져오기·내보내기 | 완료 |
+| Phase 6 | Playwright E2E, CI 단위 테스트, 정적 빌드·Pages 워크플로 | 진행 중 |
 | Phase 7 | 웹 안정화 후 Android 앱 확장 | 웹 완료 후 |

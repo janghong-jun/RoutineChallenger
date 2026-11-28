@@ -79,7 +79,7 @@ export const WeeklyTracker: React.FC = () => {
         >
           <span
             className={`${styles.dayName} ${
-              day.isWeekend || day.isHoliday ? styles.isWeekend : ''
+              day.isHoliday && !day.isWeekend ? styles.isHolidayLabel : ''
             }`}
           >
             {day.dayLabel}

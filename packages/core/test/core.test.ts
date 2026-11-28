@@ -14,6 +14,13 @@ import {
   profileWithExp,
   replayExpBalance,
   addCalendarDays,
+  getDueReminderSlot,
+  listPendingRoutinesForDate,
+  buildDailyActivitySeries,
+  getStatsPeriodRange,
+  summarizeActivitySeries,
+  summarizeActivityByMonth,
+  summarizeActivityByMonthForYear,
 } from '../src';
 import { ExpHistory, Routine, UserProfile } from '@routine-challenger/types';
 
@@ -529,6 +536,125 @@ describe('DifficultyManager', () => {
     expect(getRecommendedTarget(20, 1)).toBe(20);
     expect(getRecommendedTarget(20, 2)).toBe(30);
     expect(getRecommendedTarget(20, 3)).toBe(40);
+  });
+});
+
+describe('리마인더', () => {
+  it('23:00·23:30 구간에서만 슬롯을 반환한다', () => {
+    const at2300 = getDueReminderSlot(new Date('2026-11-29T14:00:00.000Z'));
+    expect(at2300?.slot).toBe('23:00');
+    expect(at2300?.date).toBe('2026-11-29');
+
+    const at2330 = getDueReminderSlot(new Date('2026-11-29T14:32:00.000Z'));
+    expect(at2330?.slot).toBe('23:30');
+
+    expect(getDueReminderSlot(new Date('2026-11-29T12:00:00.000Z'))).toBeNull();
+  });
+
+  it('완료한 루틴은 미달성 목록에서 제외한다', () => {
+    const routines = [{ ...sampleRoutine, id: 'r1' }, { ...sampleRoutine, id: 'r2' }];
+    const records = [
+      {
+        id: 'r1_2026-11-29',
+        routineId: 'r1',
+        date: '2026-11-29',
+        completed: true,
+        actualValue: 10,
+        expGained: 10,
+        expDeducted: 0,
+        isHoliday: false,
+      },
+    ];
+    const pending = listPendingRoutinesForDate(routines, records, '2026-11-29');
+    expect(pending).toHaveLength(1);
+    expect(pending[0]?.routineId).toBe('r2');
+  });
+});
+
+describe('통계', () => {
+  it('기간 범위와 성공률을 계산한다', () => {
+    const range = getStatsPeriodRange('week', '2026-11-29');
+    expect(range.start).toBe('2026-11-23');
+    expect(range.end).toBe('2026-11-29');
+
+    const cells = buildDailyActivitySeries(
+      [{ ...sampleRoutine, startDate: '2026-11-27' }],
+      [
+        {
+          id: 'routine-1_2026-11-27',
+          routineId: 'routine-1',
+          date: '2026-11-27',
+          completed: true,
+          actualValue: 15,
+          expGained: 10,
+          expDeducted: 0,
+          isHoliday: false,
+        },
+      ],
+      [
+        {
+          id: 'exp1',
+          routineId: 'routine-1',
+          date: '2026-11-27',
+          type: 'EARN_NORMAL',
+          amount: 10,
+          balanceAfter: 10,
+          reason: '완료',
+          timestamp: '2026-11-27T00:00:00.000Z',
+        },
+      ],
+      range,
+    );
+
+    const summary = summarizeActivitySeries(cells);
+    expect(summary.totalCompleted).toBe(1);
+    expect(summary.expGained).toBe(10);
+    expect(summary.successRate).toBeGreaterThan(0);
+  });
+
+  it('월 단위로 실천률을 묶어 집계한다', () => {
+    const cells = buildDailyActivitySeries(
+      [{ ...sampleRoutine, startDate: '2026-11-01' }],
+      [],
+      [],
+      { start: '2026-10-28', end: '2026-11-05' },
+    );
+    const monthly = summarizeActivityByMonth(cells);
+    expect(monthly.length).toBeGreaterThan(0);
+    expect(monthly[0]?.month).toMatch(/^\d{4}-\d{2}$/);
+  });
+
+  it('연간 월별 집계는 12개월을 유지하고 예정 없음과 0%를 구분한다', () => {
+    const monthly = summarizeActivityByMonthForYear(
+      [
+        { date: '2026-01-05', scheduled: 2, completed: 1, rate: 50, expNet: 0 },
+        { date: '2026-01-06', scheduled: 1, completed: 0, rate: 0, expNet: 0 },
+        { date: '2026-02-01', scheduled: 1, completed: 0, rate: 0, expNet: 0 },
+        { date: '2025-12-31', scheduled: 1, completed: 1, rate: 100, expNet: 0 },
+      ],
+      2026,
+    );
+
+    expect(monthly).toHaveLength(12);
+    expect(monthly[0]).toEqual({
+      month: '2026-01',
+      scheduled: 3,
+      completed: 1,
+      rate: 33,
+    });
+    expect(monthly[1]).toEqual({
+      month: '2026-02',
+      scheduled: 1,
+      completed: 0,
+      rate: 0,
+    });
+    expect(monthly[2]).toEqual({
+      month: '2026-03',
+      scheduled: 0,
+      completed: 0,
+      rate: null,
+    });
+    expect(monthly[11]?.month).toBe('2026-12');
   });
 });
 
