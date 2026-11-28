@@ -13,8 +13,16 @@ import {
   goToToday,
 } from '@routine-challenger/store';
 import { getStorageContainer, isAppDataSnapshot } from '@routine-challenger/storage';
-import { calculateStreaks } from '@routine-challenger/core';
+import {
+  HolidayService,
+  calculateStreaks,
+  defaultExpCalculator,
+  planDayCloseSettlements,
+  profileWithExp,
+} from '@routine-challenger/core';
 import { getKoreaTodayDateString } from '@routine-challenger/store';
+
+let initQueue: Promise<void> = Promise.resolve();
 
 export function StoreProvider({ children }: { children: React.ReactNode }) {
   const [store] = useState<AppStore>(() => makeStore());
@@ -65,10 +73,6 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
           }
         }
 
-        store.dispatch(setRoutines(routines));
-        store.dispatch(setRecords(records));
-        store.dispatch(setExpHistory(expHistory));
-
         if (!profile) {
           profile = {
             id: 'current_user_profile',
@@ -80,6 +84,46 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
           };
           await storage.userProfile.save(profile);
         }
+        const customHolidays = await storage.holidays.getAll();
+        const holidayService = new HolidayService();
+        customHolidays.filter(holiday => holiday.isCustom).forEach(holiday => {
+          holidayService.addCustomHoliday(holiday);
+        });
+
+        const dayClose = planDayCloseSettlements({
+          calculator: defaultExpCalculator,
+          routines,
+          records,
+          history: expHistory,
+          today: getKoreaTodayDateString(),
+          isHoliday: date => holidayService.isHoliday(date),
+          currentBalance: profile.totalExp,
+        });
+
+        if (dayClose.settlements.length > 0) {
+          for (const settlement of dayClose.settlements) {
+            await storage.records.save(settlement.record);
+            await storage.exp.add(settlement.history);
+          }
+
+          const closedRecordIds = new Set(dayClose.settlements.map(settlement => settlement.record.id));
+          records = [
+            ...records.filter(record => !closedRecordIds.has(record.id)),
+            ...dayClose.settlements.map(settlement => settlement.record),
+          ];
+          expHistory = [...expHistory, ...dayClose.settlements.map(settlement => settlement.history)];
+          profile = profileWithExp(
+            profile,
+            dayClose.nextBalance,
+            profile.unlockedTitleIds,
+            new Date().toISOString(),
+          );
+          await storage.userProfile.save(profile);
+        }
+
+        store.dispatch(setRoutines(routines));
+        store.dispatch(setRecords(records));
+        store.dispatch(setExpHistory(expHistory));
         store.dispatch(setUserProfile(profile));
 
         // 스트릭 계산
@@ -92,7 +136,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       }
     }
 
-    initData();
+    initQueue = initQueue.then(initData, initData);
   }, [store]);
 
   return <Provider store={store}>{children}</Provider>;

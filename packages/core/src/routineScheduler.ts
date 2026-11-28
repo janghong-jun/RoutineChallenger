@@ -1,6 +1,20 @@
 import { DayOfWeek, Routine } from '@routine-challenger/types';
 
 /**
+ * 달력 날짜를 UTC 기준으로 이동한다. 한국은 서머타임이 없어 일자 경계가 밀리지 않는다.
+ */
+export function addCalendarDays(dateString: string, days: number): string {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(dateString);
+  if (!match) return dateString;
+
+  const date = new Date(Date.UTC(Number(match[1]), Number(match[2]) - 1, Number(match[3])));
+  if (Number.isNaN(date.getTime())) return dateString;
+
+  date.setUTCDate(date.getUTCDate() + days);
+  return date.toISOString().slice(0, 10);
+}
+
+/**
  * YYYY-MM-DD 날짜 문자열로부터 요일(0: 일요일 ~ 6: 토요일) 반환
  */
 export function getDayOfWeekFromDateString(dateString: string): DayOfWeek {

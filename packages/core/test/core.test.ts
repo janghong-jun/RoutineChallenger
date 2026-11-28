@@ -8,8 +8,14 @@ import {
   getUnlockedDifficulties,
   getRecommendedTarget,
   calculateStreaks,
+  planCompletionSettlement,
+  planCancellationSettlement,
+  planDayCloseSettlements,
+  profileWithExp,
+  replayExpBalance,
+  addCalendarDays,
 } from '../src';
-import { Routine } from '@routine-challenger/types';
+import { ExpHistory, Routine, UserProfile } from '@routine-challenger/types';
 
 describe('ExpCalculator', () => {
   const calculator = new ExpCalculator({
@@ -83,6 +89,304 @@ describe('ExpCalculator', () => {
   });
 });
 
+describe('경험치 정산', () => {
+  const calculator = new ExpCalculator({
+    normalSuccessExp: 10,
+    holidaySuccessExp: 20,
+    normalFailDeduction: 5,
+    holidayFailDeduction: 2,
+  });
+
+  const completionInput = {
+    calculator,
+    routineId: 'routine-1',
+    routineTitle: '아침 스트레칭',
+    date: '2026-11-29',
+    targetValue: 10,
+    isHoliday: false,
+  };
+
+  it('같은 날짜와 루틴에 열린 지급이 있으면 경험치를 다시 주지 않는다', () => {
+    const first = planCompletionSettlement({
+      ...completionInput,
+      history: [],
+      currentBalance: 0,
+    });
+    expect(first.status).toBe('awarded');
+    if (first.status !== 'awarded') return;
+
+    const reward = calculator.getSuccessExp(false).amount;
+    expect(first.record.expGained).toBe(reward);
+    expect(first.nextBalance).toBe(reward);
+
+    const second = planCompletionSettlement({
+      ...completionInput,
+      history: [first.history],
+      currentBalance: first.nextBalance,
+    });
+    expect(second.status).toBe('duplicate');
+  });
+
+  it('취소 시 잔액 0 하한선과 실제 차감액을 역정산에 반영한다', () => {
+    const earned = planCompletionSettlement({
+      ...completionInput,
+      history: [],
+      currentBalance: 0,
+    });
+    expect(earned.status).toBe('awarded');
+    if (earned.status !== 'awarded') return;
+
+    const reversed = planCancellationSettlement({
+      calculator,
+      history: [earned.history],
+      routineId: completionInput.routineId,
+      routineTitle: completionInput.routineTitle,
+      date: completionInput.date,
+      currentBalance: 3,
+      expGained: earned.record.expGained,
+    });
+
+    expect(reversed.status).toBe('reversed');
+    if (reversed.status !== 'reversed') return;
+    expect(reversed.nextBalance).toBe(0);
+    expect(reversed.history.amount).toBe(-3);
+    expect(reversed.history.type).toBe('ADJUSTMENT');
+    expect(reversed.history.balanceAfter).toBe(reversed.nextBalance);
+  });
+
+  it('완료와 취소 뒤 잔액은 경험치 이력을 다시 적용한 값과 같다', () => {
+    const history: ExpHistory[] = [];
+    let balance = 0;
+
+    const awarded = planCompletionSettlement({
+      ...completionInput,
+      history,
+      currentBalance: balance,
+    });
+    expect(awarded.status).toBe('awarded');
+    if (awarded.status !== 'awarded') return;
+    history.push(awarded.history);
+    balance = awarded.nextBalance;
+
+    const reversed = planCancellationSettlement({
+      calculator,
+      history,
+      routineId: completionInput.routineId,
+      routineTitle: completionInput.routineTitle,
+      date: completionInput.date,
+      currentBalance: balance,
+      expGained: awarded.record.expGained,
+    });
+    expect(reversed.status).toBe('reversed');
+    if (reversed.status !== 'reversed') return;
+    history.push(reversed.history);
+    balance = reversed.nextBalance;
+
+    const awardedAgain = planCompletionSettlement({
+      ...completionInput,
+      history,
+      currentBalance: balance,
+    });
+    expect(awardedAgain.status).toBe('awarded');
+    if (awardedAgain.status !== 'awarded') return;
+    history.push(awardedAgain.history);
+
+    expect(replayExpBalance(calculator, history)).toBe(awardedAgain.nextBalance);
+    expect(history[history.length - 1]?.balanceAfter).toBe(awardedAgain.nextBalance);
+    expect(awardedAgain.nextBalance).toBe(calculator.getSuccessExp(false).amount);
+  });
+
+  it('경험치 갱신 시 대표 타이틀과 생성 시각을 유지한다', () => {
+    const profile: UserProfile = {
+      id: 'current_user_profile',
+      totalExp: 10,
+      selectedTitleId: 'steady',
+      unlockedTitleIds: ['first_step', 'steady'],
+      createdAt: '2026-11-01T00:00:00.000Z',
+      updatedAt: '2026-11-02T00:00:00.000Z',
+    };
+
+    const updated = profileWithExp(
+      profile,
+      0,
+      profile.unlockedTitleIds,
+      '2026-11-29T00:00:00.000Z',
+    );
+
+    expect(updated.totalExp).toBe(0);
+    expect(updated.selectedTitleId).toBe('steady');
+    expect(updated.unlockedTitleIds).toEqual(['first_step', 'steady']);
+    expect(updated.createdAt).toBe('2026-11-01T00:00:00.000Z');
+    expect(updated.updatedAt).toBe('2026-11-29T00:00:00.000Z');
+  });
+
+  it('미실천 차감이 있는 날짜를 완료하면 차감을 되돌리고 성공 경험치를 지급한다', () => {
+    const missed = planDayCloseSettlements({
+      calculator,
+      routines: [
+        {
+          ...sampleRoutine,
+          startDate: '2026-11-27',
+        },
+      ],
+      records: [],
+      history: [],
+      today: '2026-11-28',
+      isHoliday: () => false,
+      currentBalance: 10,
+    });
+    expect(missed.settlements).toHaveLength(1);
+    expect(missed.nextBalance).toBe(5);
+
+    const completed = planCompletionSettlement({
+      ...completionInput,
+      date: '2026-11-27',
+      history: missed.settlements.map(item => item.history),
+      currentBalance: missed.nextBalance,
+    });
+    expect(completed.status).toBe('awarded');
+    if (completed.status !== 'awarded') return;
+    expect(completed.reversals).toHaveLength(1);
+    expect(completed.reversals[0]?.amount).toBe(5);
+    expect(completed.history.amount).toBe(10);
+    expect(completed.nextBalance).toBe(20);
+    expect(completed.record.completed).toBe(true);
+  });
+
+  it('마감된 날짜의 완료를 취소하면 지급을 되돌린 뒤 미실천 차감을 적용한다', () => {
+    const earned = planCompletionSettlement({
+      ...completionInput,
+      history: [],
+      currentBalance: 30,
+    });
+    expect(earned.status).toBe('awarded');
+    if (earned.status !== 'awarded') return;
+
+    const reversed = planCancellationSettlement({
+      calculator,
+      history: [earned.history],
+      routineId: completionInput.routineId,
+      routineTitle: completionInput.routineTitle,
+      date: completionInput.date,
+      currentBalance: earned.nextBalance,
+      expGained: earned.record.expGained,
+      reclose: { isHoliday: false },
+    });
+
+    expect(reversed.status).toBe('reversed');
+    if (reversed.status !== 'reversed') return;
+    expect(reversed.history.amount).toBe(-10);
+    expect(reversed.failure?.history.amount).toBe(-5);
+    expect(reversed.failure?.record.completed).toBe(false);
+    expect(reversed.nextBalance).toBe(25);
+  });
+});
+
+const sampleRoutine: Routine = {
+  id: 'routine-1',
+  title: '스트레칭',
+  category: 'EXERCISE',
+  difficultyLevel: 1,
+  targetType: 'TIME',
+  targetValue: 15,
+  targetUnit: '분',
+  frequencyType: 'DAILY',
+  targetDaysOfWeek: [0, 1, 2, 3, 4, 5, 6],
+  startDate: '2026-11-01',
+  status: 'ACTIVE',
+  createdAt: '2026-11-01T00:00:00Z',
+  updatedAt: '2026-11-01T00:00:00Z',
+};
+
+describe('일일 마감', () => {
+  const calculator = new ExpCalculator({
+    normalSuccessExp: 10,
+    holidaySuccessExp: 20,
+    normalFailDeduction: 5,
+    holidayFailDeduction: 2,
+  });
+
+  it('달력 날짜는 월말을 넘겨도 하루씩 이동한다', () => {
+    expect(addCalendarDays('2026-11-30', 1)).toBe('2026-12-01');
+    expect(addCalendarDays('2026-03-01', -1)).toBe('2026-02-28');
+  });
+
+  it('오늘보다 이전의 미실천 예정일만 차감하고 오늘과 완료일은 유지한다', () => {
+    const completedRecord = {
+      id: 'routine-1_2026-11-27',
+      routineId: 'routine-1',
+      date: '2026-11-27',
+      completed: true,
+      actualValue: 15,
+      expGained: 10,
+      expDeducted: 0,
+      isHoliday: false,
+    };
+
+    const closed = planDayCloseSettlements({
+      calculator,
+      routines: [{ ...sampleRoutine, startDate: '2026-11-27' }],
+      records: [completedRecord],
+      history: [],
+      today: '2026-11-29',
+      isHoliday: date => date === '2026-11-28',
+      currentBalance: 20,
+    });
+
+    expect(closed.settlements.map(item => item.record.date)).toEqual(['2026-11-28']);
+    expect(closed.settlements[0]?.history.type).toBe('DEDUCT_HOLIDAY');
+    expect(closed.settlements[0]?.history.amount).toBe(-2);
+    expect(closed.nextBalance).toBe(18);
+
+    const again = planDayCloseSettlements({
+      calculator,
+      routines: [{ ...sampleRoutine, startDate: '2026-11-27' }],
+      records: [completedRecord, closed.settlements[0]!.record],
+      history: closed.settlements.map(item => item.history),
+      today: '2026-11-29',
+      isHoliday: date => date === '2026-11-28',
+      currentBalance: closed.nextBalance,
+    });
+    expect(again.settlements).toHaveLength(0);
+    expect(again.nextBalance).toBe(18);
+  });
+
+  it('잔액보다 큰 차감은 0에서 멈추고 실제 차감액만 기록한다', () => {
+    const closed = planDayCloseSettlements({
+      calculator,
+      routines: [{ ...sampleRoutine, startDate: '2026-11-27', frequencyType: 'WEEKLY_DAYS', targetDaysOfWeek: [5] }],
+      records: [],
+      history: [],
+      today: '2026-11-28',
+      isHoliday: () => false,
+      currentBalance: 3,
+    });
+
+    expect(closed.settlements).toHaveLength(1);
+    expect(closed.settlements[0]?.history.amount).toBe(-3);
+    expect(closed.settlements[0]?.record.expDeducted).toBe(3);
+    expect(closed.nextBalance).toBe(0);
+  });
+
+  it('일시정지한 루틴과 오늘 날짜는 마감 차감 대상이 아니다', () => {
+    const closed = planDayCloseSettlements({
+      calculator,
+      routines: [
+        { ...sampleRoutine, id: 'paused', status: 'PAUSED', startDate: '2026-11-27' },
+        { ...sampleRoutine, id: 'today-only', startDate: '2026-11-29' },
+      ],
+      records: [],
+      history: [],
+      today: '2026-11-29',
+      isHoliday: () => false,
+      currentBalance: 10,
+    });
+
+    expect(closed.settlements).toHaveLength(0);
+    expect(closed.nextBalance).toBe(10);
+  });
+});
+
 describe('HolidayService', () => {
   const holidayService = new HolidayService();
 
@@ -131,22 +435,6 @@ describe('HolidayService', () => {
 });
 
 describe('RoutineScheduler', () => {
-  const sampleRoutine: Routine = {
-    id: 'routine-1',
-    title: '스트레칭',
-    category: 'EXERCISE',
-    difficultyLevel: 1,
-    targetType: 'TIME',
-    targetValue: 15,
-    targetUnit: '분',
-    frequencyType: 'DAILY',
-    targetDaysOfWeek: [0, 1, 2, 3, 4, 5, 6],
-    startDate: '2026-11-01',
-    status: 'ACTIVE',
-    createdAt: '2026-11-01T00:00:00Z',
-    updatedAt: '2026-11-01T00:00:00Z',
-  };
-
   it('매일 반복 루틴은 시작일 이후 모든 날짜에 스케줄된다', () => {
     expect(isRoutineScheduledForDate(sampleRoutine, '2026-11-27')).toBe(true);
   });

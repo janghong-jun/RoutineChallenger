@@ -1,7 +1,7 @@
 'use client';
 
-import React from 'react';
-import { Routine, RoutineRecord, DifficultyLevel } from '@routine-challenger/types';
+import React, { useRef } from 'react';
+import { Routine, DifficultyLevel, UserProfile } from '@routine-challenger/types';
 import {
   useAppDispatch,
   useAppSelector,
@@ -21,6 +21,9 @@ import {
   isDifficultyUnlocked,
   getRecommendedTarget,
   calculateStreaks,
+  planCompletionSettlement,
+  planCancellationSettlement,
+  profileWithExp,
 } from '@routine-challenger/core';
 import { getStorageContainer } from '@routine-challenger/storage';
 import { CategoryBadge, DifficultyBadge, ExpBadge, Icon } from '@routine-challenger/ui';
@@ -40,12 +43,17 @@ export const RoutineCard: React.FC<RoutineCardProps> = ({
   onTitleUnlocked,
 }) => {
   const dispatch = useAppDispatch();
+  const settlingRef = useRef(false);
   const recordId = `${routine.id}_${date}`;
   const record = useAppSelector(state => state.record.recordsMap[recordId]);
   const allRecords = useAppSelector(state => state.record.recordsMap);
-  const { totalExp, unlockedTitleIds } = useAppSelector(state => state.user);
+  const { totalExp, unlockedTitleIds, selectedTitleId, expHistory } = useAppSelector(
+    state => state.user,
+  );
 
+  const todayDate = useAppSelector(state => state.date.todayDate);
   const isCompleted = record?.completed ?? false;
+  const isClosedDay = date < todayDate;
 
   // 이 루틴의 전체 누적 성공 횟수 계산
   const cumulativeCompletions = Object.values(allRecords).filter(
@@ -59,103 +67,153 @@ export const RoutineCard: React.FC<RoutineCardProps> = ({
 
   // 예상 획득 EXP 계산
   const expReward = defaultExpCalculator.getSuccessExp(isHoliday);
+  const closedMissAmount = record
+    ? -record.expDeducted
+    : -Math.abs(defaultExpCalculator.getFailureDeduction(isHoliday).amount);
+  const badgeAmount = isCompleted ? record?.expGained || 0 : isClosedDay ? closedMissAmount : expReward.amount;
+
+  const persistProfile = async (nextBalance: number, nextUnlockedTitleIds: string[]) => {
+    const storage = getStorageContainer();
+    const existing = await storage.userProfile.get();
+    const now = new Date().toISOString();
+    const unlockedTitleIdsToSave = Array.from(
+      new Set([...(existing?.unlockedTitleIds ?? []), ...nextUnlockedTitleIds]),
+    );
+
+    const profile: UserProfile = existing
+      ? profileWithExp(existing, nextBalance, unlockedTitleIdsToSave, now)
+      : {
+          id: 'current_user_profile',
+          totalExp: nextBalance,
+          selectedTitleId,
+          unlockedTitleIds: unlockedTitleIdsToSave,
+          createdAt: now,
+          updatedAt: now,
+        };
+
+    await storage.userProfile.save(profile);
+  };
 
   const handleToggle = async () => {
-    const storage = getStorageContainer();
-    const nextCompleted = !isCompleted;
+    if (settlingRef.current) return;
+    settlingRef.current = true;
 
-    if (nextCompleted) {
-      // 1. 완료 처리: EXP 획득
-      const { amount, type } = expReward;
-      const { nextBalance } = defaultExpCalculator.applyExpDelta(totalExp, amount);
+    try {
+      const storage = getStorageContainer();
 
-      const expTx = defaultExpCalculator.createHistoryRecord({
-        routineId: routine.id,
-        date,
-        type,
-        amount,
-        balanceAfter: nextBalance,
-        reason: `${routine.title} 실천 완료`,
-      });
+      if (!isCompleted) {
+        const settlement = planCompletionSettlement({
+          calculator: defaultExpCalculator,
+          history: expHistory,
+          routineId: routine.id,
+          routineTitle: routine.title,
+          date,
+          targetValue: routine.targetValue,
+          isHoliday,
+          currentBalance: totalExp,
+        });
 
-      const newRecord: RoutineRecord = {
-        id: recordId,
-        routineId: routine.id,
-        date,
-        completed: true,
-        actualValue: routine.targetValue,
-        expGained: amount,
-        expDeducted: 0,
-        isHoliday,
-        completedAt: new Date().toISOString(),
-      };
+        if (settlement.status === 'duplicate') return;
 
-      // 스토리지 저장
-      await storage.records.save(newRecord);
-      await storage.exp.add(expTx);
-
-      // Redux 업데이트
-      dispatch(upsertRecord(newRecord));
-      dispatch(addExpTransaction({ history: expTx, newTotalExp: nextBalance }));
-
-      // 유저 프로필 스토리지 갱신
-      await storage.userProfile.save({
-        id: 'current_user_profile',
-        totalExp: nextBalance,
-        selectedTitleId: 'first_step',
-        unlockedTitleIds,
-        createdAt: new Date().toISOString(),
-        updatedAt: new Date().toISOString(),
-      });
-
-      // 스트릭 재계산
-      const allCompletedDates = Object.values(allRecords)
-        .filter(r => r.completed || r.id === recordId)
-        .map(r => r.date);
-      const streakResult = calculateStreaks(allCompletedDates, date);
-      dispatch(setStreaks(streakResult));
-
-      // 타이틀 해금 판정
-      const newUnlocks = defaultTitleEvaluator.evaluateNewUnlocks(unlockedTitleIds, {
-        totalExp: nextBalance,
-        totalCompletedDays: streakResult.totalActiveDays,
-        currentStreak: streakResult.currentStreak,
-        bestStreak: streakResult.bestStreak,
-        completedCategories: [routine.category],
-      });
-
-      if (newUnlocks.length > 0) {
-        dispatch(unlockTitles(newUnlocks));
-        if (onTitleUnlocked) {
-          onTitleUnlocked(newUnlocks.map(u => u.name).join(', '));
+        for (const reversal of settlement.reversals) {
+          await storage.exp.add(reversal);
+          dispatch(
+            addExpTransaction({
+              history: reversal,
+              newTotalExp: reversal.balanceAfter,
+            }),
+          );
         }
-      }
-    } else {
-      // 2. 취소 처리: EXP 역정산 (롤백)
-      const prevGained = record?.expGained || 0;
-      const { nextBalance } = defaultExpCalculator.applyExpDelta(totalExp, -prevGained);
 
-      const expTx = defaultExpCalculator.createHistoryRecord({
+        await storage.records.save(settlement.record);
+        await storage.exp.add(settlement.history);
+
+        dispatch(upsertRecord(settlement.record));
+        dispatch(
+          addExpTransaction({
+            history: settlement.history,
+            newTotalExp: settlement.nextBalance,
+          }),
+        );
+
+        const allCompletedDates = Object.values(allRecords)
+          .filter(item => item.completed || item.id === recordId)
+          .map(item => item.date);
+        const streakResult = calculateStreaks(allCompletedDates, date);
+        dispatch(setStreaks(streakResult));
+
+        const newUnlocks = defaultTitleEvaluator.evaluateNewUnlocks(unlockedTitleIds, {
+          totalExp: settlement.nextBalance,
+          totalCompletedDays: streakResult.totalActiveDays,
+          currentStreak: streakResult.currentStreak,
+          bestStreak: streakResult.bestStreak,
+          completedCategories: [routine.category],
+        });
+        const nextUnlockedTitleIds = [...unlockedTitleIds];
+
+        if (newUnlocks.length > 0) {
+          newUnlocks.forEach(title => {
+            if (!nextUnlockedTitleIds.includes(title.id)) {
+              nextUnlockedTitleIds.push(title.id);
+            }
+          });
+          dispatch(unlockTitles(newUnlocks));
+          if (onTitleUnlocked) {
+            onTitleUnlocked(newUnlocks.map(title => title.name).join(', '));
+          }
+        }
+
+        await persistProfile(settlement.nextBalance, nextUnlockedTitleIds);
+        return;
+      }
+
+      const settlement = planCancellationSettlement({
+        calculator: defaultExpCalculator,
+        history: expHistory,
         routineId: routine.id,
+        routineTitle: routine.title,
         date,
-        type: 'ADJUSTMENT',
-        amount: -prevGained,
-        balanceAfter: nextBalance,
-        reason: `${routine.title} 실천 취소`,
+        currentBalance: totalExp,
+        expGained: record?.expGained ?? 0,
+        reclose: isClosedDay ? { isHoliday } : undefined,
       });
 
-      await storage.records.delete(routine.id, date);
-      await storage.exp.add(expTx);
+      if (settlement.status === 'reversed') {
+        await storage.exp.add(settlement.history);
+        dispatch(
+          addExpTransaction({
+            history: settlement.history,
+            newTotalExp: settlement.history.balanceAfter,
+          }),
+        );
 
-      dispatch(removeRecord({ routineId: routine.id, date }));
-      dispatch(addExpTransaction({ history: expTx, newTotalExp: nextBalance }));
+        if (settlement.failure) {
+          await storage.records.save(settlement.failure.record);
+          await storage.exp.add(settlement.failure.history);
+          dispatch(upsertRecord(settlement.failure.record));
+          dispatch(
+            addExpTransaction({
+              history: settlement.failure.history,
+              newTotalExp: settlement.failure.nextBalance,
+            }),
+          );
+        } else {
+          await storage.records.delete(routine.id, date);
+          dispatch(removeRecord({ routineId: routine.id, date }));
+        }
 
-      // 스트릭 재계산
+        await persistProfile(settlement.nextBalance, unlockedTitleIds);
+      } else {
+        await storage.records.delete(routine.id, date);
+        dispatch(removeRecord({ routineId: routine.id, date }));
+      }
+
       const remainingDates = Object.values(allRecords)
-        .filter(r => r.completed && r.id !== recordId)
-        .map(r => r.date);
-      const streakResult = calculateStreaks(remainingDates, date);
-      dispatch(setStreaks(streakResult));
+        .filter(item => item.completed && item.id !== recordId)
+        .map(item => item.date);
+      dispatch(setStreaks(calculateStreaks(remainingDates, date)));
+    } finally {
+      settlingRef.current = false;
     }
   };
 
@@ -238,10 +296,7 @@ export const RoutineCard: React.FC<RoutineCardProps> = ({
       </div>
 
       <div className={styles.rightSection}>
-        <ExpBadge
-          amount={isCompleted ? record?.expGained || 0 : expReward.amount}
-          isHolidayBonus={isHoliday}
-        />
+        <ExpBadge amount={badgeAmount} isHolidayBonus={isHoliday && (isCompleted || !isClosedDay)} />
 
         <div className={styles.actions}>
           {canLevelUp && (
