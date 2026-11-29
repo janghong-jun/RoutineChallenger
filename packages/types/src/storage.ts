@@ -3,6 +3,7 @@ import { RoutineRecord } from './record';
 import { ExpHistory } from './exp';
 import { UserProfile } from './title';
 import { Holiday } from './holiday';
+import { UserRoutineTemplate } from './template';
 
 export interface IRoutineRepository {
   getAll(): Promise<Routine[]>;
@@ -38,11 +39,19 @@ export interface IHolidayRepository {
   addCustomHoliday(holiday: Holiday): Promise<void>;
 }
 
+export interface IUserRoutineTemplateRepository {
+  getAll(): Promise<UserRoutineTemplate[]>;
+  create(template: UserRoutineTemplate): Promise<void>;
+  update(template: UserRoutineTemplate): Promise<void>;
+  delete(templateId: string): Promise<void>;
+}
+
 export interface AppDataSnapshot {
-  schemaVersion: 1;
+  schemaVersion: 1 | 2;
   routines: Routine[];
   records: RoutineRecord[];
   expHistory: ExpHistory[];
   userProfile: UserProfile | null;
   customHolidays: Holiday[];
+  userRoutineTemplates?: UserRoutineTemplate[];
 }

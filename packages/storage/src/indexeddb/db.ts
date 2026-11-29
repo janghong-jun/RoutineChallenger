@@ -1,5 +1,12 @@
 import { DBSchema, IDBPDatabase, openDB } from 'idb';
-import { ExpHistory, Holiday, Routine, RoutineRecord, UserProfile } from '@routine-challenger/types';
+import {
+  ExpHistory,
+  Holiday,
+  Routine,
+  RoutineRecord,
+  UserProfile,
+  UserRoutineTemplate,
+} from '@routine-challenger/types';
 
 export interface RoutineChallengerDB extends DBSchema {
   routines: {
@@ -34,10 +41,14 @@ export interface RoutineChallengerDB extends DBSchema {
     key: string;
     value: Holiday;
   };
+  user_routine_templates: {
+    key: string;
+    value: UserRoutineTemplate;
+  };
 }
 
 const DB_NAME = 'routine_challenger_db';
-const DB_VERSION = 1;
+const DB_VERSION = 2;
 
 let dbPromise: Promise<IDBPDatabase<RoutineChallengerDB>> | null = null;
 
@@ -69,6 +80,9 @@ export function getDatabase(): Promise<IDBPDatabase<RoutineChallengerDB>> {
         }
         if (!db.objectStoreNames.contains('custom_holidays')) {
           db.createObjectStore('custom_holidays', { keyPath: 'date' });
+        }
+        if (!db.objectStoreNames.contains('user_routine_templates')) {
+          db.createObjectStore('user_routine_templates', { keyPath: 'templateId' });
         }
       },
     });

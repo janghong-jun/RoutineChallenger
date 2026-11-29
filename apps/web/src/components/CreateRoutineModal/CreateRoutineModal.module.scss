@@ -179,6 +179,54 @@
   margin-top: 0.2rem;
 }
 
+.templateSection {
+  & + & {
+    margin-top: 2rem;
+  }
+}
+
+.templateSectionTitle {
+  margin-bottom: 0.6rem;
+  font-size: 1.3rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--text-secondary);
+}
+
+.templateEmptyStateInline {
+  padding: 1.2rem 0 0.4rem;
+  font-size: 1.3rem;
+  color: var(--text-muted);
+}
+
+.tplActions {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.tplEditBtn,
+.tplDeleteBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 3.4rem;
+  height: 3.4rem;
+  color: var(--text-muted);
+  border: 0.1rem solid var(--border-medium);
+  border-radius: var(--radius-control);
+  transition:
+    color 0.15s ease,
+    border-color 0.15s ease,
+    background-color 0.15s ease;
+
+  &:hover {
+    color: var(--text-primary);
+    background-color: var(--bg-surface-elevated);
+  }
+}
+
 .tplAddBtn {
   flex: none;
   height: 3.4rem;
@@ -319,7 +367,7 @@
   border-top: 0.1rem solid var(--border-subtle);
 }
 
-.cancelBtn {
+.backToListBtn {
   height: 4.2rem;
   padding: 0 1.8rem;
   font-size: 1.4rem;
@@ -346,4 +394,130 @@
   &:hover {
     background-color: var(--ink-hover);
   }
+}
+
+.iconPicker {
+  display: flex;
+  flex-direction: column;
+  gap: 1.4rem;
+  min-width: 0;
+}
+
+.iconPickerGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  min-width: 0;
+}
+
+.iconPickerGroupTitle {
+  font-size: 1.2rem;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--cat-color, var(--text-muted));
+  letter-spacing: -0.01em;
+
+  .iconPickerGroup[data-category='EXERCISE'] & {
+    --cat-color: var(--cat-exercise);
+  }
+
+  .iconPickerGroup[data-category='LEARNING'] & {
+    --cat-color: var(--cat-learning);
+  }
+
+  .iconPickerGroup[data-category='SELF_CARE'] & {
+    --cat-color: var(--cat-self-care);
+  }
+
+  .iconPickerGroup[data-category='HABIT'] & {
+    --cat-color: var(--cat-habit);
+  }
+}
+
+.iconPickerGrid {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 0.6rem;
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  padding-bottom: 0.4rem;
+  margin-bottom: -0.4rem;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+}
+
+.iconOption {
+  display: inline-flex;
+  flex: none;
+  flex-direction: column;
+  gap: 0.35rem;
+  align-items: center;
+  justify-content: center;
+  width: 5.8rem;
+  min-height: 5.6rem;
+  padding: 0.55rem 0.35rem 0.45rem;
+  color: var(--cat-color, var(--text-secondary));
+  background-color: var(--cat-tint, var(--bg-surface-elevated));
+  border: 0.1rem solid var(--cat-border, var(--border-medium));
+  border-radius: var(--radius-control);
+  cursor: pointer;
+  transition:
+    color 0.15s ease,
+    border-color 0.15s ease,
+    background-color 0.15s ease,
+    box-shadow 0.15s ease;
+
+  &[data-category='EXERCISE'] {
+    --cat-color: var(--cat-exercise);
+    --cat-tint: color-mix(in srgb, var(--cat-exercise) 14%, var(--bg-surface-elevated));
+    --cat-border: color-mix(in srgb, var(--cat-exercise) 28%, var(--border-medium));
+    --cat-focus-ring: color-mix(in srgb, var(--cat-exercise) 22%, transparent);
+  }
+
+  &[data-category='LEARNING'] {
+    --cat-color: var(--cat-learning);
+    --cat-tint: color-mix(in srgb, var(--cat-learning) 14%, var(--bg-surface-elevated));
+    --cat-border: color-mix(in srgb, var(--cat-learning) 28%, var(--border-medium));
+    --cat-focus-ring: color-mix(in srgb, var(--cat-learning) 22%, transparent);
+  }
+
+  &[data-category='SELF_CARE'] {
+    --cat-color: var(--cat-self-care);
+    --cat-tint: color-mix(in srgb, var(--cat-self-care) 14%, var(--bg-surface-elevated));
+    --cat-border: color-mix(in srgb, var(--cat-self-care) 28%, var(--border-medium));
+    --cat-focus-ring: color-mix(in srgb, var(--cat-self-care) 22%, transparent);
+  }
+
+  &[data-category='HABIT'] {
+    --cat-color: var(--cat-habit);
+    --cat-tint: color-mix(in srgb, var(--cat-habit) 14%, var(--bg-surface-elevated));
+    --cat-border: color-mix(in srgb, var(--cat-habit) 28%, var(--border-medium));
+    --cat-focus-ring: color-mix(in srgb, var(--cat-habit) 22%, transparent);
+  }
+
+  &:hover {
+    background-color: color-mix(in srgb, var(--cat-color) 18%, var(--bg-surface-elevated));
+    border-color: var(--cat-color);
+  }
+
+  &.iconOptionSelected {
+    color: var(--cat-color, var(--accent));
+    background-color: color-mix(in srgb, var(--cat-color) 20%, var(--bg-surface));
+    border-color: var(--cat-color);
+    box-shadow: 0 0 0 0.2rem var(--cat-focus-ring, var(--accent-soft));
+
+    .iconOptionLabel {
+      color: var(--cat-color);
+      font-weight: 600;
+    }
+  }
+}
+
+.iconOptionLabel {
+  font-size: 1.05rem;
+  line-height: 1.2;
+  color: var(--text-secondary);
+  text-align: center;
+  word-break: keep-all;
 }

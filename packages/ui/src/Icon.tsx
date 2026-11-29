@@ -180,3 +180,95 @@ export const getTitleIconName = (titleId: string): IconName =>
 
 export const getTemplateIconName = (templateId: string, category: RoutineCategory): IconName =>
   TEMPLATE_ICON_NAMES[templateId] ?? CATEGORY_ICON_NAMES[category];
+
+export function isIconName(value: string): value is IconName {
+  return Object.prototype.hasOwnProperty.call(ICON_PATHS, value);
+}
+
+export function resolveRoutineIconName(
+  iconName: string | undefined,
+  category: RoutineCategory,
+  templateId?: string,
+): IconName {
+  if (iconName && isIconName(iconName)) {
+    return iconName;
+  }
+  if (templateId) {
+    return getTemplateIconName(templateId, category);
+  }
+  return CATEGORY_ICON_NAMES[category];
+}
+
+/** 루틴 만들기 아이콘 — 카테고리(색)별 그룹·정렬 */
+export const ROUTINE_ICON_PICKER_GROUPS = [
+  {
+    category: 'EXERCISE',
+    icons: ['dumbbell', 'activity', 'heart', 'flame'],
+  },
+  {
+    category: 'LEARNING',
+    icons: ['book-open', 'message', 'code', 'trophy'],
+  },
+  {
+    category: 'SELF_CARE',
+    icons: ['droplet', 'pen', 'leaf', 'sun'],
+  },
+  {
+    category: 'HABIT',
+    icons: ['repeat', 'sparkles', 'moon', 'clock', 'calendar', 'bell', 'target', 'zap'],
+  },
+] as const satisfies readonly {
+  category: RoutineCategory;
+  icons: readonly IconName[];
+}[];
+
+export type RoutineIconPickerOption = (typeof ROUTINE_ICON_PICKER_GROUPS)[number]['icons'][number];
+
+export const ROUTINE_ICON_PICKER_OPTIONS: readonly RoutineIconPickerOption[] =
+  ROUTINE_ICON_PICKER_GROUPS.flatMap(group => [...group.icons]);
+
+/** 피커에 보이는 이름 — 아이콘 모양이 아니 루틴·습관 의미 */
+const ROUTINE_ICON_PICKER_LABELS: Record<RoutineIconPickerOption, string> = {
+  dumbbell: '근력',
+  activity: '유산소',
+  heart: '건강',
+  flame: '고강도',
+  'book-open': '독서',
+  message: '회화',
+  code: '개발',
+  trophy: '성취',
+  droplet: '수분',
+  pen: '일기',
+  leaf: '명상',
+  sun: '아침기상',
+  repeat: '습관',
+  sparkles: '청소',
+  moon: '수면',
+  clock: '타이머',
+  calendar: '일정',
+  bell: '알림',
+  target: '목표',
+  zap: '집중',
+};
+
+/** 피커에서 아이콘마다 쓸 테마 카테고리 색 (루틴 카테고리 선택과 무관) */
+const ROUTINE_ICON_PICKER_CATEGORY: Record<RoutineIconPickerOption, RoutineCategory> =
+  Object.fromEntries(
+    ROUTINE_ICON_PICKER_GROUPS.flatMap(group =>
+      group.icons.map(icon => [icon, group.category] as const),
+    ),
+  ) as Record<RoutineIconPickerOption, RoutineCategory>;
+
+export function getRoutineIconPickerCategory(icon: IconName): RoutineCategory {
+  if (Object.prototype.hasOwnProperty.call(ROUTINE_ICON_PICKER_CATEGORY, icon)) {
+    return ROUTINE_ICON_PICKER_CATEGORY[icon as RoutineIconPickerOption];
+  }
+  return 'HABIT';
+}
+
+export function getRoutineIconPickerLabel(icon: IconName): string {
+  if (Object.prototype.hasOwnProperty.call(ROUTINE_ICON_PICKER_LABELS, icon)) {
+    return ROUTINE_ICON_PICKER_LABELS[icon as RoutineIconPickerOption];
+  }
+  return icon;
+}

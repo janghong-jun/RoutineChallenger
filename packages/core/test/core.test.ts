@@ -14,8 +14,8 @@ import {
   profileWithExp,
   replayExpBalance,
   addCalendarDays,
-  getDueReminderSlot,
   listPendingRoutinesForDate,
+  buildPendingRoutinesMessage,
   buildDailyActivitySeries,
   getStatsPeriodRange,
   summarizeActivitySeries,
@@ -539,16 +539,10 @@ describe('DifficultyManager', () => {
   });
 });
 
-describe('리마인더', () => {
-  it('23:00·23:30 구간에서만 슬롯을 반환한다', () => {
-    const at2300 = getDueReminderSlot(new Date('2026-11-29T14:00:00.000Z'));
-    expect(at2300?.slot).toBe('23:00');
-    expect(at2300?.date).toBe('2026-11-29');
-
-    const at2330 = getDueReminderSlot(new Date('2026-11-29T14:32:00.000Z'));
-    expect(at2330?.slot).toBe('23:30');
-
-    expect(getDueReminderSlot(new Date('2026-11-29T12:00:00.000Z'))).toBeNull();
+describe('미완료 루틴 안내', () => {
+  it('미완료 개수 메시지를 만든다', () => {
+    expect(buildPendingRoutinesMessage(0)).toBe('');
+    expect(buildPendingRoutinesMessage(2)).toBe('오늘 미완료 루틴 2개가 남아 있습니다.');
   });
 
   it('완료한 루틴은 미달성 목록에서 제외한다', () => {

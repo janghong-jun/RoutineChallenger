@@ -1,13 +1,13 @@
 'use client';
 
-import React, { useCallback, useState } from 'react';
+import React, { useCallback, useRef, useState } from 'react';
 import { Header } from '@/components/Header/Header';
 import { DateNavigator } from '@/components/DateNavigator/DateNavigator';
 import { WeeklyTracker } from '@/components/WeeklyTracker/WeeklyTracker';
 import { RoutineList } from '@/components/RoutineList/RoutineList';
 import { StatsOverview } from '@/components/StatsOverview/StatsOverview';
 import { PeriodStats } from '@/components/PeriodStats/PeriodStats';
-import { useRoutineReminders } from '@/hooks/useRoutineReminders';
+import { usePendingRoutineToast } from '@/hooks/usePendingRoutineToast';
 import { CreateRoutineModal } from '@/components/CreateRoutineModal/CreateRoutineModal';
 import { TitleGalleryModal } from '@/components/TitleGalleryModal/TitleGalleryModal';
 import { DataModal } from '@/components/DataModal/DataModal';
@@ -24,17 +24,42 @@ export default function Home() {
   >(null);
   const { selectedDate } = useAppSelector(state => state.date);
 
-  const handleTitleUnlocked = (titleName: string) => {
-    setToast({ type: 'title', titleName });
-    window.setTimeout(() => setToast(null), 4500);
-  };
+  const reminderTimerRef = useRef<number | null>(null);
+  const REMINDER_TOAST_MS = 3000;
 
-  const handleReminder = useCallback((payload: { message: string; routineTitles: string[] }) => {
-    setToast({ type: 'reminder', message: payload.message, routineTitles: payload.routineTitles });
-    window.setTimeout(() => setToast(null), 5000);
+  const clearReminderTimer = useCallback(() => {
+    if (reminderTimerRef.current !== null) {
+      window.clearTimeout(reminderTimerRef.current);
+      reminderTimerRef.current = null;
+    }
   }, []);
 
-  useRoutineReminders(handleReminder);
+  const dismissToast = useCallback(() => {
+    clearReminderTimer();
+    setToast(null);
+  }, [clearReminderTimer]);
+
+  const handleTitleUnlocked = (titleName: string) => {
+    setToast({ type: 'title', titleName });
+  };
+
+  const handlePendingRoutineToast = useCallback(
+    (payload: { message: string; routineTitles: string[] }) => {
+      clearReminderTimer();
+      setToast({
+        type: 'reminder',
+        message: payload.message,
+        routineTitles: payload.routineTitles,
+      });
+      reminderTimerRef.current = window.setTimeout(() => {
+        setToast(current => (current?.type === 'reminder' ? null : current));
+        reminderTimerRef.current = null;
+      }, REMINDER_TOAST_MS);
+    },
+    [clearReminderTimer],
+  );
+
+  usePendingRoutineToast(handlePendingRoutineToast);
 
   return (
     <div className={styles.mainLayout}>
@@ -90,12 +115,20 @@ export default function Home() {
             <span className={styles.toastIcon}>
               <Icon name="trophy" size={18} />
             </span>
-            <div>
+            <div className={styles.toastBody}>
               <div className={styles.toastTitle}>새로운 타이틀 해금!</div>
               <div className={styles.toastMessage}>
                 축하합니다! <strong>{toast.titleName}</strong> 타이틀을 획득했습니다.
               </div>
             </div>
+            <button
+              type="button"
+              className={styles.toastClose}
+              onClick={dismissToast}
+              aria-label="알림 닫기"
+            >
+              <Icon name="x" size={18} />
+            </button>
           </div>
         )}
 
@@ -104,7 +137,7 @@ export default function Home() {
             <span className={`${styles.toastIcon} ${styles.toastIconNotice}`}>
               <Icon name="bell" size={18} />
             </span>
-            <div>
+            <div className={styles.toastBody}>
               <div className={styles.toastTitle}>오늘의 루틴 알림</div>
               <div className={styles.toastMessage}>
                 {toast.message}
@@ -112,6 +145,14 @@ export default function Home() {
                 <strong>{toast.routineTitles.join(', ')}</strong>
               </div>
             </div>
+            <button
+              type="button"
+              className={styles.toastClose}
+              onClick={dismissToast}
+              aria-label="알림 닫기"
+            >
+              <Icon name="x" size={18} />
+            </button>
           </div>
         )}
       </div>

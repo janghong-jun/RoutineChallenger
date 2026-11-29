@@ -6,9 +6,11 @@ import {
   IRecordRepository,
   IRoutineRepository,
   IUserProfileRepository,
+  IUserRoutineTemplateRepository,
   Routine,
   RoutineRecord,
   UserProfile,
+  UserRoutineTemplate,
 } from '@routine-challenger/types';
 import { getHolidaysForYear } from '@routine-challenger/data';
 import { getDatabase } from './db';
@@ -115,16 +117,43 @@ export class IndexedDbHolidayRepository implements IHolidayRepository {
   }
 }
 
+export class IndexedDbUserRoutineTemplateRepository implements IUserRoutineTemplateRepository {
+  async getAll(): Promise<UserRoutineTemplate[]> {
+    const items = await (await getDatabase()).getAll('user_routine_templates');
+    return items.sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
+  }
+
+  async create(template: UserRoutineTemplate): Promise<void> {
+    await (await getDatabase()).put('user_routine_templates', template);
+  }
+
+  async update(template: UserRoutineTemplate): Promise<void> {
+    await (await getDatabase()).put('user_routine_templates', template);
+  }
+
+  async delete(templateId: string): Promise<void> {
+    await (await getDatabase()).delete('user_routine_templates', templateId);
+  }
+}
+
 export async function replaceDatabaseData(snapshot: {
   routines: Routine[];
   records: RoutineRecord[];
   expHistory: ExpHistory[];
   userProfile: UserProfile | null;
   customHolidays: Holiday[];
+  userRoutineTemplates?: UserRoutineTemplate[];
 }): Promise<void> {
   const db = await getDatabase();
   const tx = db.transaction(
-    ['routines', 'records', 'exp_history', 'user_profile', 'custom_holidays'],
+    [
+      'routines',
+      'records',
+      'exp_history',
+      'user_profile',
+      'custom_holidays',
+      'user_routine_templates',
+    ],
     'readwrite',
   );
   const routines = tx.objectStore('routines');
@@ -132,6 +161,8 @@ export async function replaceDatabaseData(snapshot: {
   const expHistory = tx.objectStore('exp_history');
   const profiles = tx.objectStore('user_profile');
   const holidays = tx.objectStore('custom_holidays');
+  const userTemplates = tx.objectStore('user_routine_templates');
+  const templates = snapshot.userRoutineTemplates ?? [];
 
   await Promise.all([
     routines.clear(),
@@ -144,6 +175,8 @@ export async function replaceDatabaseData(snapshot: {
     ...(snapshot.userProfile ? [profiles.put(snapshot.userProfile)] : []),
     holidays.clear(),
     ...snapshot.customHolidays.map(holiday => holidays.put(holiday)),
+    userTemplates.clear(),
+    ...templates.map(template => userTemplates.put(template)),
   ]);
   await tx.done;
 }

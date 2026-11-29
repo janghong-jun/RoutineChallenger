@@ -71,17 +71,51 @@
 
 .toast {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: 1.2rem;
   width: max-content;
   max-width: calc(100vw - 3.2rem);
-  padding: 1.4rem 1.8rem;
+  padding: 1.4rem 1.2rem 1.4rem 1.8rem;
+  pointer-events: auto;
   background-color: var(--bg-surface);
   border: 0.1rem solid var(--border-medium);
   border-radius: var(--radius-panel);
   box-shadow: var(--shadow-lg);
   transform: translateX(-50%);
   animation: toastIn 0.3s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.toastBody {
+  flex: 1;
+  min-width: 0;
+}
+
+.toastClose {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 3.2rem;
+  height: 3.2rem;
+  margin: -0.2rem -0.4rem 0 0;
+  color: var(--text-muted);
+  background-color: transparent;
+  border: 0;
+  border-radius: var(--radius-control);
+  cursor: pointer;
+  transition:
+    color 0.15s ease,
+    background-color 0.15s ease;
+
+  &:hover {
+    color: var(--text-primary);
+    background-color: var(--bg-surface-elevated);
+  }
+
+  &:focus-visible {
+    outline: 0.2rem solid var(--accent);
+    outline-offset: 0.1rem;
+  }
 }
 
 .toastIcon {
@@ -98,7 +132,7 @@
 
 .toastIconNotice {
   color: var(--streak);
-  background-color: rgba(232, 89, 12, 0.12);
+  background-color: var(--streak-soft);
 }
 
 .toastTitle {

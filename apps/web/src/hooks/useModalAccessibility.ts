@@ -17,7 +17,8 @@ let previousBodyOverflow = '';
 let previousBodyPaddingRight = '';
 let previousDocumentOverflow = '';
 
-function lockPageScroll(): () => void {
+/** 다중 오버레이(모달·데이트피커 등)가 열려도 한 번만 잠그고, 모두 닫히면 복원한다. */
+export function lockPageScroll(): () => void {
   if (scrollLockCount === 0) {
     const { body, documentElement } = document;
     previousBodyOverflow = body.style.overflow;
@@ -51,10 +52,16 @@ function lockPageScroll(): () => void {
   };
 }
 
+export interface ModalAccessibilityOptions {
+  /** 열릴 때 우선 포커스할 요소 (없으면 다이얼로그 안 첫 포커스 가능 요소) */
+  initialFocusRef?: RefObject<HTMLElement | null>;
+}
+
 export function useModalAccessibility(
   isOpen: boolean,
   dialogRef: RefObject<HTMLElement | null>,
-  onClose: () => void
+  onClose: () => void,
+  options?: ModalAccessibilityOptions,
 ): void {
   const onCloseRef = useRef(onClose);
 
@@ -81,7 +88,12 @@ export function useModalAccessibility(
           window.getComputedStyle(element).visibility !== 'hidden'
       );
 
-    const focusFirstElement = () => {
+    const focusInitialElement = () => {
+      const preferred = options?.initialFocusRef?.current;
+      if (preferred && dialog.contains(preferred)) {
+        preferred.focus();
+        return;
+      }
       const [firstElement] = getFocusableElements();
       (firstElement ?? dialog).focus();
     };
@@ -120,13 +132,13 @@ export function useModalAccessibility(
 
     const handleFocusIn = (event: FocusEvent) => {
       if (event.target instanceof Node && !dialog.contains(event.target)) {
-        focusFirstElement();
+        focusInitialElement();
       }
     };
 
     document.addEventListener('keydown', handleKeyDown, true);
     document.addEventListener('focusin', handleFocusIn, true);
-    focusFirstElement();
+    focusInitialElement();
 
     return () => {
       document.removeEventListener('keydown', handleKeyDown, true);
@@ -137,5 +149,5 @@ export function useModalAccessibility(
         previouslyFocusedElement.focus();
       }
     };
-  }, [dialogRef, isOpen]);
+  }, [dialogRef, isOpen, options?.initialFocusRef]);
 }

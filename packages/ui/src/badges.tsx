@@ -90,7 +90,6 @@ export const HolidayBadge: React.FC<HolidayBadgeProps> = ({
       <span className={`${styles.holidayBadge} ${className}`}>
         <Icon name="calendar" size={14} />
         <span>{holidayName || '휴식일'}</span>
-        <span className={styles.bonusNote}>보너스 2배</span>
       </span>
     );
   }

@@ -34,7 +34,7 @@
   color: var(--text-secondary);
   background-color: var(--bg-surface-elevated);
   border: 0;
-  border-radius: var(--radius-control);
+  border-radius:var(--radius-control);
   transition:
     color 0.15s ease,
     background-color 0.15s ease;
@@ -111,7 +111,7 @@
   &:focus-visible {
     outline: 0.2rem solid var(--accent);
     outline-offset: 0.2rem;
-    border-radius: 0.4rem;
+    border-radius: var(--radius-control);
   }
 }
 
@@ -135,7 +135,7 @@
   line-height: 1;
   color: var(--text-secondary);
   background-color: var(--bg-surface-elevated);
-  border-radius: 99.9rem;
+  border-radius:var(--radius-control);
 
   &[data-weekend='sun'] {
     color: var(--weekend-sun);
@@ -165,7 +165,7 @@
   color: var(--ink-text);
   background-color: var(--ink);
   border: 0;
-  border-radius: var(--radius-control);
+  border-radius:var(--radius-control);
   transition:
     background-color 0.15s ease,
     color 0.15s ease;
@@ -202,13 +202,16 @@
 }
 
 .calendar {
+  --datepicker-radius: var(--radius-datepicker);
+  --datepicker-shell-radius: var(--radius-datepicker-shell);
+
   margin-top: 0.8rem;
   font-family: inherit;
   font-size: 1.6rem;
   color: var(--text-primary);
   background-color: var(--bg-surface);
   border: 0.1rem solid var(--border-subtle);
-  border-radius: var(--radius-panel);
+  border-radius: var(--datepicker-shell-radius);
   box-shadow: var(--shadow-md);
 }
 
@@ -236,7 +239,7 @@
   color: var(--text-secondary);
   background-color: transparent;
   border: 0;
-  border-radius: var(--radius-control);
+  border-radius: var(--datepicker-radius);
 
   &:hover {
     color: var(--text-primary);
@@ -247,6 +250,20 @@
     outline: 0.2rem solid var(--accent);
     outline-offset: 0.1rem;
   }
+}
+
+/* react-datepicker 기본 CSS(0.3rem 등)보다 우선 — 날짜 셀·상태별 동일 라운드 */
+.calendar :global(.react-datepicker__day),
+.calendar :global(.react-datepicker__day--today),
+.calendar :global(.react-datepicker__day--selected),
+.calendar :global(.react-datepicker__day--keyboard-selected),
+.calendar :global(.react-datepicker__day--in-range),
+.calendar :global(.react-datepicker__day--in-selecting-range),
+.calendar :global(.react-datepicker__day--range-start),
+.calendar :global(.react-datepicker__day--range-end),
+.calendar :global(.react-datepicker__day--outside-month),
+.calendar :global(.react-datepicker__day--disabled) {
+  border-radius: var(--datepicker-radius) !important; 
 }
 
 .calendar :global(.react-datepicker__header) {
@@ -260,9 +277,27 @@
   color: var(--text-primary);
 }
 
+.calendar :global(.react-datepicker__month-container) {
+  width: 100%;
+}
+
+.calendar :global(.react-datepicker__day-names),
+.calendar :global(.react-datepicker__week) {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--cal-day-gap);
+  width: 100%;
+}
+
 .calendar :global(.react-datepicker__day-name) {
-  color: var(--text-muted);
+  flex: 1 1 0;
+  min-width: 0;
+  margin: 0;
+  padding: 0.35rem 0;
   font-weight: 600;
+  line-height: 1.2;
+  text-align: center;
+  color: var(--text-muted);
 }
 
 .calendar :global(.react-datepicker__day-name:first-of-type) {
@@ -274,32 +309,115 @@
 }
 
 .calendar :global(.react-datepicker__day) {
+  position: relative;
+  display: inline-flex;
+  flex: 1 1 0;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  margin: 0;
+  box-sizing: border-box;
+  aspect-ratio: 1;
   font-variant-numeric: tabular-nums;
+  line-height: 1;
+  vertical-align: middle;
+  background-color: transparent;
+  transition:
+    color 0.12s ease,
+    background-color 0.12s ease,
+    box-shadow 0.12s ease;
 }
 
-.calendar :global(.react-datepicker__day:hover) {
-  color: var(--text-primary);
-  background-color: var(--bg-surface-elevated);
-  border-radius: 0.4rem;
-}
-
-.calendar :global(.react-datepicker__day--selected),
-.calendar :global(.react-datepicker__day--keyboard-selected) {
-  color: var(--ink-text);
-  background-color: var(--ink);
-  border-radius: 0.4rem;
-}
-
-.calendar :global(.react-datepicker__day--selected:hover),
-.calendar :global(.react-datepicker__day--keyboard-selected:hover) {
-  color: var(--ink-text);
-  background-color: var(--ink-hover);
-}
-
-.calendar :global(.react-datepicker__day--outside-month) {
-  color: var(--text-muted);
-  pointer-events: none;
+/* 이전·다음 달 / 선택 불가: 흐리게, 호버 없음 */
+.calendar :global(.react-datepicker__day--outside-month),
+.calendar :global(.react-datepicker__day--disabled) {
+  color: var(--cal-day-muted);
+  background-color: transparent;
   cursor: default;
+  pointer-events: none;
+}
+
+.calendar :global(.react-datepicker__day--disabled:hover),
+.calendar :global(.react-datepicker__day--outside-month:hover) {
+  color: var(--cal-day-muted);
+  background-color: transparent;
+}
+
+/* 오늘(선택 전): 숫자 아래 작은 붉은 점 */
+.calendar :global(.react-datepicker__day--today:not(.react-datepicker__day--selected)) {
+  font-weight: 600;
+  color: var(--text-primary);
+  box-shadow: none;
+}
+
+.dayLabel {
+  position: relative;
+  display: inline-block;
+  line-height: 1;
+}
+
+.calendar
+  :global(.react-datepicker__day--today:not(.react-datepicker__day--selected))
+  .dayLabel::after {
+  content: '';
+  position: absolute;
+  top: calc(100% + var(--cal-day-dot-space));
+  left: 50%;
+  width: var(--cal-day-dot-size);
+  height: var(--cal-day-dot-size);
+  margin-top: var(--cal-day-dot-space);
+  border-radius: 50%;
+  background-color: var(--cal-day-today-dot);
+  pointer-events: none;
+  transform: translateX(-50%);
+}
+
+/* 마우스 호버: 연한 초록 (선택·비활성 제외) */
+.calendar
+  :global(
+    .react-datepicker__day:not(.react-datepicker__day--selected):not(
+        .react-datepicker__day--disabled
+      ):not(.react-datepicker__day--outside-month):hover
+  ) {
+  color: var(--text-primary);
+  background-color: var(--cal-day-hover-bg);
+}
+
+/* 키보드 포커스(선택 전): 초록 배경 + 링 — 선택과 구분 */
+.calendar
+  :global(.react-datepicker__day--keyboard-selected:not(.react-datepicker__day--selected)) {
+  color: var(--accent-text);
+  font-weight: 600;
+  background-color: var(--cal-day-focus-bg);
+  box-shadow: inset 0 0 0 0.15rem var(--cal-day-focus-ring);
+  outline: none;
+}
+
+.calendar
+  :global(
+    .react-datepicker__day--keyboard-selected:not(.react-datepicker__day--selected):hover
+  ) {
+  color: var(--accent-text);
+  background-color: var(--cal-day-focus-bg);
+}
+
+/* 선택된 날: 초록 배경 */
+.calendar :global(.react-datepicker__day--selected),
+.calendar :global(.react-datepicker__day--selected.react-datepicker__day--keyboard-selected) {
+  color: var(--cal-day-selected-text);
+  font-weight: 700;
+  background-color: var(--cal-day-selected-bg);
+  box-shadow: none;
+}
+
+.calendar :global(.react-datepicker__day--selected:hover) {
+  color: var(--cal-day-selected-text);
+  background-color: var(--cal-day-selected-bg-hover);
+}
+
+.calendar :global(.react-datepicker__day--selected.react-datepicker__day--today) {
+  color: var(--cal-day-selected-text);
+  box-shadow: none;
 }
 
 .calendar :global(.react-datepicker__navigation-icon::before) {
@@ -328,7 +446,7 @@
     padding: 1.2rem;
     overflow-y: auto;
     border: 0;
-    border-radius: var(--radius-panel);
+    border-radius: var(--datepicker-shell-radius);
   }
 
   .calendar :global(.react-datepicker__month-container) {
@@ -338,13 +456,5 @@
 
   .calendar :global(.react-datepicker__month) {
     margin: 0.5rem 0;
-  }
-
-  .calendar :global(.react-datepicker__day-name),
-  .calendar :global(.react-datepicker__day) {
-    width: calc(100% / 7 - 0.4rem);
-    height: 3.8rem;
-    margin: 0.2rem;
-    line-height: 3.8rem;
   }
 }

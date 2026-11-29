@@ -10,10 +10,15 @@ export type DayOfWeek = 0 | 1 | 2 | 3 | 4 | 5 | 6; // 0: Sunday, 1: Monday, ... 
 
 export type RoutineStatus = 'ACTIVE' | 'PAUSED' | 'DELETED';
 
+/** `@routine-challenger/ui` IconName 문자열 */
+export type RoutineIconName = string;
+
 export interface Routine {
   id: string;
   title: string;
   description?: string;
+  /** 미지정 시 카테고리 기본 아이콘 사용 */
+  iconName?: RoutineIconName;
   category: RoutineCategory;
   difficultyLevel: DifficultyLevel;
   targetType: TargetType;
@@ -31,6 +36,7 @@ export interface Routine {
 export interface CreateRoutineInput {
   title: string;
   description?: string;
+  iconName?: RoutineIconName;
   category: RoutineCategory;
   difficultyLevel?: DifficultyLevel;
   targetType: TargetType;

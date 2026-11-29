@@ -26,7 +26,13 @@ import {
   profileWithExp,
 } from '@routine-challenger/core';
 import { getStorageContainer } from '@routine-challenger/storage';
-import { CategoryBadge, DifficultyBadge, ExpBadge, Icon } from '@routine-challenger/ui';
+import {
+  CategoryBadge,
+  DifficultyBadge,
+  ExpBadge,
+  Icon,
+  resolveRoutineIconName,
+} from '@routine-challenger/ui';
 import styles from './RoutineCard.module.scss';
 
 interface RoutineCardProps {
@@ -277,6 +283,9 @@ export const RoutineCard: React.FC<RoutineCardProps> = ({
 
       <div className={styles.content}>
         <div className={styles.titleRow}>
+          <span className={styles.routineIcon} data-category={routine.category} aria-hidden="true">
+            <Icon name={resolveRoutineIconName(routine.iconName, routine.category)} size={16} />
+          </span>
           <h3 className={styles.routineTitle}>{routine.title}</h3>
           {isPaused && <span className={styles.pausedTag}>일시정지</span>}
         </div>

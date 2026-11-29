@@ -1,4 +1,4 @@
-import { RoutineCategory, DifficultyLevel } from '@routine-challenger/types';
+import { RoutineCategory, DifficultyLevel, TargetType } from '@routine-challenger/types';
 import { CATEGORY_ICON_NAMES, IconName } from './Icon';
 
 export interface CategoryMeta {
@@ -26,3 +26,21 @@ export const DIFFICULTY_METADATA: Record<DifficultyLevel, DifficultyMeta> = {
   4: { level: 4, name: '상급' },
   5: { level: 5, name: '마스터' },
 };
+
+export interface TargetTypeMeta {
+  label: string;
+  defaultUnit: string;
+  unitPlaceholder: string;
+}
+
+export const TARGET_TYPE_METADATA: Record<TargetType, TargetTypeMeta> = {
+  TIME: { label: '시간', defaultUnit: '분', unitPlaceholder: '예: 분, 시간' },
+  COUNT: { label: '횟수', defaultUnit: '회', unitPlaceholder: '예: 회, 쪽, km' },
+};
+
+export const TARGET_TYPE_OPTIONS = (Object.keys(TARGET_TYPE_METADATA) as TargetType[]).map(
+  value => ({
+    value,
+    ...TARGET_TYPE_METADATA[value],
+  }),
+);

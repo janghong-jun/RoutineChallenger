@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useRef, useSyncExternalStore } from 'react';
+import React, { useEffect, useRef, useSyncExternalStore } from 'react';
 import DatePicker from 'react-datepicker';
 import { ko } from 'date-fns/locale';
 import {
@@ -12,6 +12,7 @@ import {
   setSelectedDate,
 } from '@routine-challenger/store';
 import { HolidayBadge, Icon } from '@routine-challenger/ui';
+import { lockPageScroll } from '../../hooks/useModalAccessibility';
 import styles from './DateNavigator.module.scss';
 
 const MOBILE_MEDIA_QUERY = '(max-width: 640px)';
@@ -47,7 +48,15 @@ export const DateNavigator: React.FC = () => {
   const { selectedDate, todayDate, isHoliday, holidayName } = useAppSelector(state => state.date);
   const datePickerRef = useRef<DatePicker | null>(null);
   const calendarOpenRef = useRef(false);
+  const unlockPageScrollRef = useRef<(() => void) | null>(null);
   const restoreInputFocusRef = useRef(false);
+
+  useEffect(() => {
+    return () => {
+      unlockPageScrollRef.current?.();
+      unlockPageScrollRef.current = null;
+    };
+  }, []);
 
   const [year, month, day] = selectedDate.split('-').map(Number);
   const selectedDateValue = new Date(year, month - 1, day);
@@ -103,6 +112,8 @@ export const DateNavigator: React.FC = () => {
               withPortal={isMobileLayout}
               onCalendarOpen={() => {
                 calendarOpenRef.current = true;
+                unlockPageScrollRef.current?.();
+                unlockPageScrollRef.current = lockPageScroll();
                 requestAnimationFrame(() => {
                   document
                     .querySelector<HTMLElement>(
@@ -113,10 +124,15 @@ export const DateNavigator: React.FC = () => {
               }}
               onCalendarClose={() => {
                 calendarOpenRef.current = false;
+                unlockPageScrollRef.current?.();
+                unlockPageScrollRef.current = null;
                 if (!restoreInputFocusRef.current) return;
                 restoreInputFocusRef.current = false;
                 requestAnimationFrame(() => datePickerRef.current?.setFocus());
               }}
+              renderDayContents={dayOfMonth => (
+                <span className={styles.dayLabel}>{dayOfMonth}</span>
+              )}
               renderCustomHeader={({ date, decreaseMonth, increaseMonth }) => (
                 <div className={styles.calendarHeader}>
                   <button

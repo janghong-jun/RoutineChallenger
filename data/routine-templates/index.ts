@@ -1,10 +1,6 @@
-import { CreateRoutineInput } from '@routine-challenger/types';
+import { BuiltInRoutineTemplate } from '@routine-challenger/types';
 
-export interface RoutineTemplate extends CreateRoutineInput {
-  templateId: string;
-  icon: string;
-  recommendedTimeOfDay?: string; // e.g., '아침', '오후', '취침 전'
-}
+export type RoutineTemplate = BuiltInRoutineTemplate;
 
 export const ROUTINE_TEMPLATES_DATA: RoutineTemplate[] = [
   // 운동 (EXERCISE)
@@ -19,7 +15,7 @@ export const ROUTINE_TEMPLATES_DATA: RoutineTemplate[] = [
     targetUnit: '분',
     frequencyType: 'DAILY',
     targetDaysOfWeek: [0, 1, 2, 3, 4, 5, 6],
-    icon: '🧘',
+    iconName: 'heart',
     recommendedTimeOfDay: '아침',
   },
   {
@@ -33,7 +29,7 @@ export const ROUTINE_TEMPLATES_DATA: RoutineTemplate[] = [
     targetUnit: '회',
     frequencyType: 'DAILY',
     targetDaysOfWeek: [1, 2, 3, 4, 5],
-    icon: '🏋️',
+    iconName: 'dumbbell',
     recommendedTimeOfDay: '오후',
   },
   {
@@ -47,7 +43,7 @@ export const ROUTINE_TEMPLATES_DATA: RoutineTemplate[] = [
     targetUnit: '분',
     frequencyType: 'DAILY',
     targetDaysOfWeek: [1, 3, 5],
-    icon: '🏃',
+    iconName: 'activity',
     recommendedTimeOfDay: '저녁',
   },
 
@@ -63,7 +59,7 @@ export const ROUTINE_TEMPLATES_DATA: RoutineTemplate[] = [
     targetUnit: '분',
     frequencyType: 'DAILY',
     targetDaysOfWeek: [0, 1, 2, 3, 4, 5, 6],
-    icon: '📖',
+    iconName: 'book-open',
     recommendedTimeOfDay: '오후',
   },
   {
@@ -77,7 +73,7 @@ export const ROUTINE_TEMPLATES_DATA: RoutineTemplate[] = [
     targetUnit: '분',
     frequencyType: 'DAILY',
     targetDaysOfWeek: [1, 2, 3, 4, 5],
-    icon: '🗣️',
+    iconName: 'message',
     recommendedTimeOfDay: '아침',
   },
   {
@@ -91,7 +87,7 @@ export const ROUTINE_TEMPLATES_DATA: RoutineTemplate[] = [
     targetUnit: '회',
     frequencyType: 'DAILY',
     targetDaysOfWeek: [0, 1, 2, 3, 4, 5, 6],
-    icon: '💻',
+    iconName: 'code',
     recommendedTimeOfDay: '저녁',
   },
 
@@ -107,7 +103,7 @@ export const ROUTINE_TEMPLATES_DATA: RoutineTemplate[] = [
     targetUnit: '회',
     frequencyType: 'DAILY',
     targetDaysOfWeek: [0, 1, 2, 3, 4, 5, 6],
-    icon: '💧',
+    iconName: 'droplet',
     recommendedTimeOfDay: '아침',
   },
   {
@@ -121,7 +117,7 @@ export const ROUTINE_TEMPLATES_DATA: RoutineTemplate[] = [
     targetUnit: '분',
     frequencyType: 'DAILY',
     targetDaysOfWeek: [0, 1, 2, 3, 4, 5, 6],
-    icon: '✍️',
+    iconName: 'pen',
     recommendedTimeOfDay: '취침 전',
   },
   {
@@ -135,7 +131,7 @@ export const ROUTINE_TEMPLATES_DATA: RoutineTemplate[] = [
     targetUnit: '분',
     frequencyType: 'DAILY',
     targetDaysOfWeek: [0, 1, 2, 3, 4, 5, 6],
-    icon: '🌿',
+    iconName: 'leaf',
     recommendedTimeOfDay: '취침 전',
   },
 
@@ -151,7 +147,7 @@ export const ROUTINE_TEMPLATES_DATA: RoutineTemplate[] = [
     targetUnit: '분',
     frequencyType: 'DAILY',
     targetDaysOfWeek: [0, 1, 2, 3, 4, 5, 6],
-    icon: '🧹',
+    iconName: 'sparkles',
     recommendedTimeOfDay: '아침',
   },
   {
@@ -165,7 +161,7 @@ export const ROUTINE_TEMPLATES_DATA: RoutineTemplate[] = [
     targetUnit: '회',
     frequencyType: 'DAILY',
     targetDaysOfWeek: [0, 1, 2, 3, 4, 5, 6],
-    icon: '🌙',
+    iconName: 'moon',
     recommendedTimeOfDay: '취침 전',
   },
 ];

@@ -2,17 +2,18 @@
 :root {
   color-scheme: light;
 
-  /* 포인트: 완료/진행/EXP 에만 사용 */
-  --accent: #0e9f6e;
-  --accent-text: #0a7a54;
-  --accent-soft: rgba(14, 159, 110, 0.12);
-  --streak: #e8590c;
-  --holiday: #d6336c;
-  --holiday-soft: rgba(214, 51, 108, 0.1);
-  --weekend-sun: #c2255c;
-  --weekend-sat: #5c4dc9;
-  --weekend-sat-soft: rgba(92, 77, 201, 0.1);
-  --danger: #e03131;
+  /* 포인트: 완료/진행/EXP 에만 사용 (AA 대비 4.5:1 이상 목표) */
+  --accent: #0d9668;
+  --accent-text: #055a3f;
+  --accent-soft: rgba(13, 150, 104, 0.16);
+  --streak: #c04f0a;
+  --streak-soft: rgba(192, 79, 10, 0.14);
+  --holiday: #b01f50;
+  --holiday-soft: rgba(176, 31, 80, 0.14);
+  --weekend-sun: #a81a45;
+  --weekend-sat: #4634b0;
+  --weekend-sat-soft: rgba(70, 52, 176, 0.12);
+  --danger: #c92a2a;
   --danger-soft: rgba(224, 49, 49, 0.1);
 
   /* 카테고리 아이콘 색 */
@@ -37,8 +38,8 @@
   --border-subtle: #e8eaee;
   --border-medium: #d5d9e0;
   --text-primary: #101418;
-  --text-secondary: #4b5563;
-  --text-muted: #6b7280;
+  --text-secondary: #3f4654;
+  --text-muted: #545d6b;
 
   /* 그림자는 모달/토스트에만 사용 */
   --shadow-md: 0 0.8rem 2.4rem rgba(16, 20, 24, 0.1);
@@ -47,21 +48,38 @@
   /* 반경 */
   --radius-control: 1rem;
   --radius-panel: 1.6rem;
+  /* DatePicker: 팝업·날짜 셀·월 이동 버튼 공통 */
+  --radius-datepicker: var(--radius-control);
+  --radius-datepicker-shell: var(--radius-panel);
+
+  /* 달력(데이터 피커) 날짜 셀 */
+  --cal-day-hover-bg: rgba(13, 150, 104, 0.14);
+  --cal-day-focus-bg: rgba(13, 150, 104, 0.22);
+  --cal-day-focus-ring: #0d9668;
+  --cal-day-selected-bg: var(--accent);
+  --cal-day-selected-text: #ffffff;
+  --cal-day-selected-bg-hover: #0b8058;
+  --cal-day-gap: 0.28rem;
+  --cal-day-dot-size: 0.45rem;
+  --cal-day-dot-space: 0.22rem;
+  --cal-day-today-dot: var(--danger);
+  --cal-day-muted: #545d6b;
 }
 
 [data-theme='dark'] {
   color-scheme: dark;
 
-  --accent: #2dd4a0;
-  --accent-text: #3ddcab;
-  --accent-soft: rgba(45, 212, 160, 0.14);
-  --streak: #ff8a4c;
-  --holiday: #ff7aa8;
-  --holiday-soft: rgba(255, 122, 168, 0.14);
-  --weekend-sun: #ff8fab;
-  --weekend-sat: #a78bfa;
-  --weekend-sat-soft: rgba(167, 139, 250, 0.14);
-  --danger: #ff7b7b;
+  --accent: #2fd19a;
+  --accent-text: #6af0c8;
+  --accent-soft: rgba(47, 209, 154, 0.18);
+  --streak: #ff9a5c;
+  --streak-soft: rgba(255, 154, 92, 0.16);
+  --holiday: #ff8fbf;
+  --holiday-soft: rgba(255, 143, 191, 0.16);
+  --weekend-sun: #ff9fbd;
+  --weekend-sat: #c4b5fd;
+  --weekend-sat-soft: rgba(196, 181, 253, 0.14);
+  --danger: #ff8f8f;
   --danger-soft: rgba(255, 123, 123, 0.14);
 
   --cat-exercise: #5aa9f0;
@@ -82,9 +100,21 @@
   --border-subtle: #23272f;
   --border-medium: #343a45;
   --text-primary: #eef0f3;
-  --text-secondary: #b4bbc6;
-  --text-muted: #8b93a1;
+  --text-secondary: #c5ccd6;
+  --text-muted: #a8b1bd;
 
   --shadow-md: 0 0.8rem 2.4rem rgba(0, 0, 0, 0.4);
   --shadow-lg: 0 2rem 5rem rgba(0, 0, 0, 0.55);
+
+  --cal-day-hover-bg: rgba(45, 212, 160, 0.16);
+  --cal-day-focus-bg: rgba(45, 212, 160, 0.24);
+  --cal-day-focus-ring: #2dd4a0;
+  --cal-day-selected-bg: var(--accent);
+  --cal-day-selected-text: #0c0e12;
+  --cal-day-selected-bg-hover: #25c88f;
+  --cal-day-gap: 0.28rem;
+  --cal-day-dot-size: 0.45rem;
+  --cal-day-dot-space: 0.22rem;
+  --cal-day-today-dot: var(--danger);
+  --cal-day-muted: #8b949e;
 }

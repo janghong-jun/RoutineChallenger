@@ -9,8 +9,33 @@
   font-display: swap;
 }
 
+/*
+ * rem 스케일 (브라우저 기본 16px 가정). html 크기 = 1rem 기준.
+ * 뷰포트 360px 이상: 62.5% → html 10px, body 1.4rem = 14px
+ */
 html {
-  font-size: 62.5%;
+  font-size: 62.5%; /* 10px */
+}
+
+@media (max-width: 320px) {
+  html {
+    /* 55.56% → html 8.89px, body 1.4rem ≈ 12.4px */
+    font-size: 55.56%;
+  }
+}
+
+@media (max-width: 300px) {
+  html {
+    /* 52.08% → html 8.33px, body 1.4rem ≈ 11.7px */
+    font-size: 52.08%;
+  }
+}
+
+@media (max-width: 280px) {
+  html {
+    /* 48.61% → html 7.78px, body 1.4rem ≈ 10.9px */
+    font-size: 48.61%;
+  }
 }
 
 * {

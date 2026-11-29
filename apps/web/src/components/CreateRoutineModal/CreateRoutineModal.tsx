@@ -1,17 +1,30 @@
 'use client';
 
-import React, { useId, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useId, useRef, useState } from 'react';
 import {
   DayOfWeek,
   Routine,
   RoutineCategory,
   TargetType,
   RoutineFrequency,
+  UserRoutineTemplate,
 } from '@routine-challenger/types';
 import { ROUTINE_TEMPLATES_DATA, RoutineTemplate } from '@routine-challenger/data';
 import { useAppDispatch, addRoutine } from '@routine-challenger/store';
 import { getStorageContainer } from '@routine-challenger/storage';
-import { CategoryBadge, Icon, getTemplateIconName } from '@routine-challenger/ui';
+import {
+  CategoryBadge,
+  Icon,
+  IconName,
+  TARGET_TYPE_METADATA,
+  TARGET_TYPE_OPTIONS,
+  CATEGORY_ICON_NAMES,
+  CATEGORY_METADATA,
+  ROUTINE_ICON_PICKER_GROUPS,
+  getRoutineIconPickerCategory,
+  getRoutineIconPickerLabel,
+  resolveRoutineIconName,
+} from '@routine-challenger/ui';
 import { useModalAccessibility } from '@/hooks/useModalAccessibility';
 import styles from './CreateRoutineModal.module.scss';
 
@@ -20,8 +33,16 @@ interface CreateRoutineModalProps {
   selectedDate: string;
 }
 
+type TemplateListItem = RoutineTemplate | UserRoutineTemplate;
+
 const createRoutineId = () => `routine_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`;
+const createUserTemplateId = () =>
+  `user_tpl_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`;
+
 const initialSelectedDays: DayOfWeek[] = [1, 2, 3, 4, 5];
+
+const isUserTemplate = (tpl: TemplateListItem): tpl is UserRoutineTemplate =>
+  tpl.templateId.startsWith('user_tpl_');
 
 export const CreateRoutineModal: React.FC<CreateRoutineModalProps> = ({
   onClose,
@@ -29,35 +50,113 @@ export const CreateRoutineModal: React.FC<CreateRoutineModalProps> = ({
 }) => {
   const dispatch = useAppDispatch();
   const dialogRef = useRef<HTMLDivElement>(null);
+  const templatesTabRef = useRef<HTMLButtonElement>(null);
+  const customTabRef = useRef<HTMLButtonElement>(null);
+  const titleInputRef = useRef<HTMLInputElement>(null);
+  const templatesPanelRef = useRef<HTMLDivElement>(null);
   const formId = useId();
+  const templatesTabId = `${formId}-tab-templates`;
+  const customTabId = `${formId}-tab-custom`;
+  const templatesPanelId = `${formId}-panel-templates`;
+  const customPanelId = `${formId}-panel-custom`;
   const [activeTab, setActiveTab] = useState<'templates' | 'custom'>('templates');
+  const [userTemplates, setUserTemplates] = useState<UserRoutineTemplate[]>([]);
+  const [editingTemplateId, setEditingTemplateId] = useState<string | null>(null);
 
-  // Custom Routine Form State
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
   const [category, setCategory] = useState<RoutineCategory>('EXERCISE');
+  const [iconName, setIconName] = useState<IconName>(CATEGORY_ICON_NAMES.EXERCISE);
   const [targetType, setTargetType] = useState<TargetType>('TIME');
   const [targetValue, setTargetValue] = useState(15);
   const [targetUnit, setTargetUnit] = useState('분');
   const [frequencyType, setFrequencyType] = useState<RoutineFrequency>('DAILY');
   const [selectedDays, setSelectedDays] = useState<DayOfWeek[]>(initialSelectedDays);
 
-  useModalAccessibility(true, dialogRef, onClose);
+  useModalAccessibility(true, dialogRef, onClose, { initialFocusRef: templatesTabRef });
+
+  const loadUserTemplates = useCallback(async () => {
+    const storage = getStorageContainer();
+    const items = await storage.userRoutineTemplates.getAll();
+    setUserTemplates(items);
+  }, []);
+
+  useEffect(() => {
+    void loadUserTemplates();
+  }, [loadUserTemplates]);
+
+  useEffect(() => {
+    const moveFocus = () => {
+      if (activeTab === 'custom') {
+        titleInputRef.current?.focus();
+        return;
+      }
+      templatesTabRef.current?.focus();
+    };
+    window.requestAnimationFrame(moveFocus);
+  }, [activeTab, editingTemplateId]);
 
   const resetForm = () => {
     setTitle('');
     setDescription('');
     setCategory('EXERCISE');
+    setIconName(CATEGORY_ICON_NAMES.EXERCISE);
     setTargetType('TIME');
     setTargetValue(15);
     setTargetUnit('분');
     setFrequencyType('DAILY');
     setSelectedDays(initialSelectedDays);
+    setEditingTemplateId(null);
+  };
+
+  const applyTemplateToForm = (tpl: UserRoutineTemplate) => {
+    setTitle(tpl.title);
+    setDescription(tpl.description ?? '');
+    setCategory(tpl.category);
+    setIconName(
+      resolveRoutineIconName(tpl.iconName, tpl.category) as IconName,
+    );
+    setTargetType(tpl.targetType);
+    setTargetValue(tpl.targetValue);
+    setTargetUnit(tpl.targetUnit || TARGET_TYPE_METADATA[tpl.targetType].defaultUnit);
+    setFrequencyType(tpl.frequencyType);
+    setSelectedDays(
+      tpl.frequencyType === 'WEEKLY_DAYS' && tpl.targetDaysOfWeek.length
+        ? [...tpl.targetDaysOfWeek]
+        : initialSelectedDays,
+    );
   };
 
   const handleTabChange = (tab: 'templates' | 'custom') => {
     resetForm();
     setActiveTab(tab);
+  };
+
+  const handleTabListKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
+    const order: Array<'templates' | 'custom'> = ['templates', 'custom'];
+    const currentIndex = order.indexOf(activeTab);
+
+    if (event.key === 'ArrowRight' || event.key === 'ArrowDown') {
+      event.preventDefault();
+      const next = order[(currentIndex + 1) % order.length];
+      handleTabChange(next);
+    } else if (event.key === 'ArrowLeft' || event.key === 'ArrowUp') {
+      event.preventDefault();
+      const next = order[(currentIndex - 1 + order.length) % order.length];
+      handleTabChange(next);
+    } else if (event.key === 'Home') {
+      event.preventDefault();
+      handleTabChange('templates');
+    } else if (event.key === 'End') {
+      event.preventDefault();
+      handleTabChange('custom');
+    }
+  };
+
+  const openEditUserTemplate = (tpl: UserRoutineTemplate) => {
+    setEditingTemplateId(tpl.templateId);
+    applyTemplateToForm(tpl);
+    setActiveTab('custom');
   };
 
   const handleDayToggle = (day: DayOfWeek) => {
@@ -70,23 +169,33 @@ export const CreateRoutineModal: React.FC<CreateRoutineModalProps> = ({
     }
   };
 
-  const handleAddFromTemplate = async (tpl: RoutineTemplate) => {
+  const buildDaysOfWeek = () =>
+    frequencyType === 'DAILY' ? ([0, 1, 2, 3, 4, 5, 6] as DayOfWeek[]) : selectedDays;
+
+  const buildRoutineFromTemplateFields = (tpl: TemplateListItem): Omit<Routine, 'id' | 'createdAt' | 'updatedAt' | 'startDate'> => ({
+    title: tpl.title,
+    description: tpl.description,
+    iconName: tpl.iconName,
+    category: tpl.category,
+    difficultyLevel: 1,
+    targetType: tpl.targetType,
+    targetValue: tpl.targetValue,
+    targetUnit: tpl.targetUnit || TARGET_TYPE_METADATA[tpl.targetType].defaultUnit,
+    frequencyType: tpl.frequencyType,
+    targetDaysOfWeek: tpl.targetDaysOfWeek?.length
+      ? tpl.targetDaysOfWeek
+      : [0, 1, 2, 3, 4, 5, 6],
+    status: 'ACTIVE',
+  });
+
+  const handleAddFromTemplate = async (tpl: TemplateListItem) => {
     const storage = getStorageContainer();
     const now = new Date().toISOString();
 
     const newRoutine: Routine = {
       id: createRoutineId(),
-      title: tpl.title,
-      description: tpl.description,
-      category: tpl.category,
-      difficultyLevel: 1,
-      targetType: tpl.targetType,
-      targetValue: tpl.targetValue,
-      targetUnit: tpl.targetUnit || (tpl.targetType === 'TIME' ? '분' : '회'),
-      frequencyType: tpl.frequencyType,
-      targetDaysOfWeek: tpl.targetDaysOfWeek || [0, 1, 2, 3, 4, 5, 6],
+      ...buildRoutineFromTemplateFields(tpl),
       startDate: selectedDate,
-      status: 'ACTIVE',
       createdAt: now,
       updatedAt: now,
     };
@@ -94,6 +203,56 @@ export const CreateRoutineModal: React.FC<CreateRoutineModalProps> = ({
     await storage.routines.create(newRoutine);
     dispatch(addRoutine(newRoutine));
     onClose();
+  };
+
+  const buildUserTemplateFromForm = (
+    existing?: Pick<UserRoutineTemplate, 'templateId' | 'createdAt'>,
+  ): UserRoutineTemplate | null => {
+    if (!title.trim()) return null;
+    const now = new Date().toISOString();
+    return {
+      templateId: existing?.templateId ?? createUserTemplateId(),
+      title: title.trim(),
+      description: description.trim() || undefined,
+      iconName,
+      category,
+      difficultyLevel: 1,
+      targetType,
+      targetValue: Number(targetValue) || 1,
+      targetUnit: targetUnit.trim() || TARGET_TYPE_METADATA[targetType].defaultUnit,
+      frequencyType,
+      targetDaysOfWeek: buildDaysOfWeek(),
+      createdAt: existing?.createdAt ?? now,
+      updatedAt: now,
+    };
+  };
+
+  const handleDeleteUserTemplate = async (templateId: string, templateTitle: string) => {
+    if (!window.confirm(`'${templateTitle}' 템플릿을 삭제할까요?`)) return;
+    const storage = getStorageContainer();
+    await storage.userRoutineTemplates.delete(templateId);
+    if (editingTemplateId === templateId) {
+      resetForm();
+      setActiveTab('templates');
+    }
+    await loadUserTemplates();
+  };
+
+  const handleUpdateUserTemplate = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!editingTemplateId) return;
+
+    const existing = userTemplates.find(t => t.templateId === editingTemplateId);
+    if (!existing) return;
+
+    const payload = buildUserTemplateFromForm(existing);
+    if (!payload) return;
+
+    const storage = getStorageContainer();
+    await storage.userRoutineTemplates.update(payload);
+    await loadUserTemplates();
+    resetForm();
+    setActiveTab('templates');
   };
 
   const handleCreateCustom = async (e: React.FormEvent) => {
@@ -107,21 +266,32 @@ export const CreateRoutineModal: React.FC<CreateRoutineModalProps> = ({
       id: createRoutineId(),
       title: title.trim(),
       description: description.trim() || undefined,
+      iconName,
       category,
       difficultyLevel: 1,
       targetType,
       targetValue: Number(targetValue) || 1,
-      targetUnit: targetUnit.trim() || (targetType === 'TIME' ? '분' : '회'),
+      targetUnit: targetUnit.trim() || TARGET_TYPE_METADATA[targetType].defaultUnit,
       frequencyType,
-      targetDaysOfWeek: frequencyType === 'DAILY' ? [0, 1, 2, 3, 4, 5, 6] : selectedDays,
+      targetDaysOfWeek: buildDaysOfWeek(),
       startDate: selectedDate,
       status: 'ACTIVE',
       createdAt: now,
       updatedAt: now,
     };
 
+    const alsoSaveTemplate = window.confirm('이 루틴 설정을 내 템플릿에도 저장할까요?');
+
     await storage.routines.create(newRoutine);
     dispatch(addRoutine(newRoutine));
+
+    if (alsoSaveTemplate) {
+      const templatePayload = buildUserTemplateFromForm();
+      if (templatePayload) {
+        await storage.userRoutineTemplates.create(templatePayload);
+      }
+    }
+
     onClose();
   };
 
@@ -134,6 +304,59 @@ export const CreateRoutineModal: React.FC<CreateRoutineModalProps> = ({
     { label: '토', value: 6 },
     { label: '일', value: 0 },
   ];
+
+  const renderTemplateRow = (tpl: TemplateListItem) => {
+    const icon = resolveRoutineIconName(
+      tpl.iconName,
+      tpl.category,
+      isUserTemplate(tpl) ? undefined : tpl.templateId,
+    );
+
+    return (
+      <li key={tpl.templateId} className={styles.templateCard}>
+        <span className={styles.tplIcon} data-category={tpl.category}>
+          <Icon name={icon} size={20} />
+        </span>
+        <div className={styles.tplInfo}>
+          <span className={styles.tplTitle}>{tpl.title}</span>
+          {tpl.description && <span className={styles.tplDesc}>{tpl.description}</span>}
+          <span className={styles.tplCategory}>
+            <CategoryBadge category={tpl.category} showIcon={false} />
+          </span>
+        </div>
+        <div className={styles.tplActions}>
+          {isUserTemplate(tpl) && (
+            <>
+              <button
+                type="button"
+                className={styles.tplEditBtn}
+                onClick={() => openEditUserTemplate(tpl)}
+                aria-label={`${tpl.title} 템플릿 수정`}
+              >
+                <Icon name="pen" size={16} />
+              </button>
+              <button
+                type="button"
+                className={styles.tplDeleteBtn}
+                onClick={() => handleDeleteUserTemplate(tpl.templateId, tpl.title)}
+                aria-label={`${tpl.title} 템플릿 삭제`}
+              >
+                <Icon name="trash" size={16} />
+              </button>
+            </>
+          )}
+          <button
+            type="button"
+            className={styles.tplAddBtn}
+            onClick={() => handleAddFromTemplate(tpl)}
+            aria-label={`${tpl.title} 추가하기`}
+          >
+            추가
+          </button>
+        </div>
+      </li>
+    );
+  };
 
   return (
     <div className={styles.overlay} role="presentation" onClick={onClose}>
@@ -148,26 +371,41 @@ export const CreateRoutineModal: React.FC<CreateRoutineModalProps> = ({
       >
         <div className={styles.header}>
           <h2 id={`${formId}-heading`} className={styles.title}>
-            새 루틴 추가
+            {editingTemplateId ? '내 템플릿 수정' : '새 루틴 추가'}
           </h2>
           <button type="button" className={styles.closeButton} onClick={onClose} aria-label="닫기">
             <Icon name="x" size={18} />
           </button>
         </div>
 
-        <div className={styles.tabNav} role="group" aria-label="루틴 추가 방식">
+        <div
+          className={styles.tabNav}
+          role="tablist"
+          aria-label="루틴 추가 방식"
+          onKeyDown={handleTabListKeyDown}
+        >
           <button
+            ref={templatesTabRef}
             type="button"
+            id={templatesTabId}
             className={`${styles.tabItem} ${activeTab === 'templates' ? styles.active : ''}`}
-            aria-pressed={activeTab === 'templates'}
+            role="tab"
+            aria-selected={activeTab === 'templates'}
+            aria-controls={templatesPanelId}
+            tabIndex={activeTab === 'templates' ? 0 : -1}
             onClick={() => handleTabChange('templates')}
           >
-            추천 템플릿 선택
+            템플릿 선택
           </button>
           <button
+            ref={customTabRef}
             type="button"
+            id={customTabId}
             className={`${styles.tabItem} ${activeTab === 'custom' ? styles.active : ''}`}
-            aria-pressed={activeTab === 'custom'}
+            role="tab"
+            aria-selected={activeTab === 'custom'}
+            aria-controls={customPanelId}
+            tabIndex={activeTab === 'custom' ? 0 : -1}
             onClick={() => handleTabChange('custom')}
           >
             직접 만들기
@@ -176,48 +414,52 @@ export const CreateRoutineModal: React.FC<CreateRoutineModalProps> = ({
 
         <div className={styles.body}>
           {activeTab === 'templates' ? (
-            <ul className={styles.templateList}>
-              {ROUTINE_TEMPLATES_DATA.length > 0 ? (
-                ROUTINE_TEMPLATES_DATA.map(tpl => (
-                  <li key={tpl.templateId} className={styles.templateCard}>
-                    <span className={styles.tplIcon} data-category={tpl.category}>
-                      <Icon name={getTemplateIconName(tpl.templateId, tpl.category)} size={20} />
-                    </span>
-                    <div className={styles.tplInfo}>
-                      <span className={styles.tplTitle}>{tpl.title}</span>
-                      {tpl.description && <span className={styles.tplDesc}>{tpl.description}</span>}
-                      <span className={styles.tplCategory}>
-                        <CategoryBadge category={tpl.category} showIcon={false} />
-                      </span>
-                    </div>
-                    <button
-                      type="button"
-                      className={styles.tplAddBtn}
-                      onClick={() => handleAddFromTemplate(tpl)}
-                      aria-label={`${tpl.title} 추가하기`}
-                    >
-                      추가
-                    </button>
-                  </li>
-                ))
-              ) : (
-                <li className={styles.templateEmptyState}>
-                  <p>등록된 추천 템플릿이 없습니다.</p>
-                  <button
-                    type="button"
-                    className={styles.templateEmptyAction}
-                    onClick={() => handleTabChange('custom')}
-                  >
-                    직접 루틴 만들기
-                  </button>
-                </li>
-              )}
-            </ul>
+            <div
+              ref={templatesPanelRef}
+              id={templatesPanelId}
+              role="tabpanel"
+              aria-labelledby={templatesTabId}
+              tabIndex={-1}
+            >
+              <section className={styles.templateSection} aria-labelledby={`${formId}-my-templates`}>
+                <h3 id={`${formId}-my-templates`} className={styles.templateSectionTitle}>
+                  내 템플릿
+                </h3>
+                <ul className={styles.templateList}>
+                  {userTemplates.length > 0 ? (
+                    userTemplates.map(renderTemplateRow)
+                  ) : (
+                    <li className={styles.templateEmptyStateInline}>
+                      루틴을 만들 때 저장 여부를 묻습니다.
+                    </li>
+                  )}
+                </ul>
+              </section>
+              <section className={styles.templateSection} aria-labelledby={`${formId}-builtin-templates`}>
+                <h3 id={`${formId}-builtin-templates`} className={styles.templateSectionTitle}>
+                  추천 템플릿
+                </h3>
+                <ul className={styles.templateList}>
+                  {ROUTINE_TEMPLATES_DATA.map(renderTemplateRow)}
+                </ul>
+              </section>
+            </div>
           ) : (
-            <form id="custom-routine-form" className={styles.form} onSubmit={handleCreateCustom}>
+            <div
+              id={customPanelId}
+              role="tabpanel"
+              aria-labelledby={customTabId}
+              tabIndex={-1}
+            >
+            <form
+              id="custom-routine-form"
+              className={styles.form}
+              onSubmit={editingTemplateId ? handleUpdateUserTemplate : handleCreateCustom}
+            >
               <div className={styles.formGroup}>
                 <label htmlFor={`${formId}-title`}>루틴 이름</label>
                 <input
+                  ref={titleInputRef}
                   id={`${formId}-title`}
                   type="text"
                   placeholder="예: 하루 30분 기술 독서"
@@ -238,13 +480,63 @@ export const CreateRoutineModal: React.FC<CreateRoutineModalProps> = ({
                 />
               </div>
 
+              <div className={styles.formGroup}>
+                <span id={`${formId}-icon-label`} className={styles.groupLabel}>
+                  아이콘
+                </span>
+                <div
+                  className={styles.iconPicker}
+                  role="radiogroup"
+                  aria-labelledby={`${formId}-icon-label`}
+                >
+                  {ROUTINE_ICON_PICKER_GROUPS.map(group => (
+                    <section
+                      key={group.category}
+                      className={styles.iconPickerGroup}
+                      data-category={group.category}
+                      aria-label={CATEGORY_METADATA[group.category].label}
+                    >
+                      <h4 className={styles.iconPickerGroupTitle}>
+                        {CATEGORY_METADATA[group.category].label}
+                      </h4>
+                      <div className={styles.iconPickerGrid}>
+                        {group.icons.map(option => (
+                          <button
+                            key={option}
+                            type="button"
+                            className={`${styles.iconOption} ${
+                              iconName === option ? styles.iconOptionSelected : ''
+                            }`}
+                            data-category={getRoutineIconPickerCategory(option)}
+                            role="radio"
+                            aria-checked={iconName === option}
+                            onClick={() => setIconName(option)}
+                          >
+                            <Icon name={option} size={18} />
+                            <span className={styles.iconOptionLabel}>
+                              {getRoutineIconPickerLabel(option)}
+                            </span>
+                          </button>
+                        ))}
+                      </div>
+                    </section>
+                  ))}
+                </div>
+              </div>
+
               <div className={styles.row}>
                 <div className={styles.formGroup}>
                   <label htmlFor={`${formId}-category`}>카테고리</label>
                   <select
                     id={`${formId}-category`}
                     value={category}
-                    onChange={e => setCategory(e.target.value as RoutineCategory)}
+                    onChange={e => {
+                      const next = e.target.value as RoutineCategory;
+                      setCategory(next);
+                      if (iconName === CATEGORY_ICON_NAMES[category]) {
+                        setIconName(CATEGORY_ICON_NAMES[next]);
+                      }
+                    }}
                   >
                     <option value="EXERCISE">운동</option>
                     <option value="LEARNING">학습</option>
@@ -261,11 +553,14 @@ export const CreateRoutineModal: React.FC<CreateRoutineModalProps> = ({
                     onChange={e => {
                       const type = e.target.value as TargetType;
                       setTargetType(type);
-                      setTargetUnit(type === 'TIME' ? '분' : '회');
+                      setTargetUnit(TARGET_TYPE_METADATA[type].defaultUnit);
                     }}
                   >
-                    <option value="TIME">시간 (분)</option>
-                    <option value="COUNT">횟수 / 권 / 횟수</option>
+                    {TARGET_TYPE_OPTIONS.map(option => (
+                      <option key={option.value} value={option.value}>
+                        {option.label}
+                      </option>
+                    ))}
                   </select>
                 </div>
               </div>
@@ -290,6 +585,7 @@ export const CreateRoutineModal: React.FC<CreateRoutineModalProps> = ({
                     type="text"
                     value={targetUnit}
                     onChange={e => setTargetUnit(e.target.value)}
+                    placeholder={TARGET_TYPE_METADATA[targetType].unitPlaceholder}
                     required
                   />
                 </div>
@@ -329,20 +625,31 @@ export const CreateRoutineModal: React.FC<CreateRoutineModalProps> = ({
                   </div>
                 </div>
               )}
+
             </form>
+            </div>
           )}
         </div>
 
-        <div className={styles.footer}>
-          <button type="button" className={styles.cancelBtn} onClick={onClose}>
-            닫기
-          </button>
-          {activeTab === 'custom' && (
+        {activeTab === 'custom' && (
+          <div className={styles.footer}>
+            {editingTemplateId && (
+              <button
+                type="button"
+                className={styles.backToListBtn}
+                onClick={() => {
+                  resetForm();
+                  setActiveTab('templates');
+                }}
+              >
+                목록으로
+              </button>
+            )}
             <button type="submit" form="custom-routine-form" className={styles.submitBtn}>
-              루틴 생성하기
+              {editingTemplateId ? '템플릿 수정 저장' : '루틴 생성하기'}
             </button>
-          )}
-        </div>
+          </div>
+        )}
       </div>
     </div>
   );
