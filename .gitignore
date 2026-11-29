@@ -9,6 +9,7 @@ coverage/
 !.env.example
 .DS_Store
 Thumbs.db
+*.lnk
 *.log
 data/routine-challenger.json
 apps/web/public/data/routine-challenger.json
