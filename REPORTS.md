@@ -4,28 +4,31 @@
 
 ## 진행 현황 요약
 
-| Phase | 내용                                              | 상태                          |
-| ----- | ------------------------------------------------- | ----------------------------- |
-| 1     | 웹 개발 환경, 모노레포, 공통 타입·스토리지·상태   | 완료                          |
-| 2     | 웹 UI, DateNavigator·DatePicker, 키보드 접근성    | 완료 (후속 UI 다듬기 지속)    |
-| 3     | EXP 정산, 타이틀·공휴일, 중복 정산 방지·테스트    | 완료                          |
-| 4     | 일일 마감·누락 복구, 미완료 루틴 안내(토스트)     | 완료                          |
-| 5     | 기간별 통계, 연간 월별 달성률 차트, JSON 백업     | 완료                          |
-| 6     | Vitest·Playwright E2E, 정적 빌드, GitHub Pages CI | 진행 중 (원격 배포 확인 대기) |
-| 7     | Android(Expo WebView 스캐폴드만)                  | 웹 안정화 후 본 개발          |
+| Phase | 내용                                                                           | 상태                       |
+| ----- | ------------------------------------------------------------------------------ | -------------------------- |
+| 1     | 웹 개발 환경, 모노레포, 공통 타입·스토리지·상태                                | 완료                       |
+| 2     | 웹 UI, DateNavigator·DatePicker, 키보드 접근성                                 | 완료 (후속 UI 다듬기 지속) |
+| 3     | EXP 정산, 타이틀·공휴일, 중복 정산 방지·테스트                                 | 완료                       |
+| 4     | 일일 마감·누락 복구, 미완료 루틴 안내(토스트)                                  | 완료                       |
+| 5     | 기간별 통계, 연간 월별 달성률 차트, JSON 백업                                  | 완료                       |
+| 6     | Vitest·Playwright E2E, Prettier·`format:check` CI, 정적 export, Pages workflow | 완료                       |
+| 7     | Android(Expo WebView 스캐폴드만)                                               | 웹 안정화 후 본 개발       |
 
 ## 산출물 맵 (참고)
 
-| 영역                           | 경로                                                                 |
-| ------------------------------ | -------------------------------------------------------------------- |
-| 코어·테스트                    | `packages/core/`                                                     |
-| 스토리지(IndexedDB v2, 템플릿) | `packages/storage/`                                                  |
-| UI 토큰·아이콘·뱃지            | `packages/ui/`                                                       |
-| 미완료 토스트                  | `apps/web/src/hooks/usePendingRoutineToast.ts`, `reminderPlanner.ts` |
-| 날짜 피커                      | `apps/web/src/components/DateNavigator/`                             |
-| 루틴 만들기 모달               | `apps/web/src/components/CreateRoutineModal/`                        |
-| rem 스케일(좁은 뷰포트)        | `apps/web/src/app/globals.css`                                       |
-| 디자인 토큰                    | `apps/web/src/styles/variables.scss`                                 |
+| 영역                           | 경로                                                                                        |
+| ------------------------------ | ------------------------------------------------------------------------------------------- |
+| 코어·테스트                    | `packages/core/`                                                                            |
+| 스토리지(IndexedDB v2, 템플릿) | `packages/storage/`                                                                         |
+| UI 토큰·아이콘·뱃지            | `packages/ui/`                                                                              |
+| 미완료 토스트                  | `apps/web/src/hooks/usePendingRoutineToast.ts`, `reminderPlanner.ts`                        |
+| 날짜 피커                      | `apps/web/src/components/DateNavigator/`                                                    |
+| 루틴 만들기 모달               | `apps/web/src/components/CreateRoutineModal/`                                               |
+| rem 스케일(좁은 뷰포트)        | `apps/web/src/app/globals.css`                                                              |
+| 디자인 토큰                    | `apps/web/src/styles/variables.scss`                                                        |
+| JSON 백업·가져오기·초기화      | `apps/web/src/components/DataModal/`                                                        |
+| 데모 스냅샷(전 타이틀)         | `data/fixtures/all-titles-champion.snapshot.json`, `scripts/generate-champion-snapshot.mjs` |
+| 프로젝트 소개 문서             | `README.md` (루트)                                                                          |
 
 ---
 
@@ -88,8 +91,8 @@
 
 **Phase 6 — QA·배포**
 
-- Playwright 스모크, CI `pnpm test`, 로컬 `next build` 성공
-- GitHub Pages 실제 push 검증은 미확인
+- Playwright 스모크, CI `pnpm test`·`format:check`, 로컬 `next build`
+- `.github/workflows/deploy.yml` — 빌드·아티팩트·GitHub Pages 단계 구성
 
 **Phase 7 준비**
 
@@ -116,14 +119,43 @@
 - `ROUTINE_ICON_PICKER_GROUPS`, `getRoutineIconPickerLabel` (`packages/ui/src/Icon.tsx`)
 - 그룹별 `iconPickerGrid` **가로 스크롤** (`nowrap`, `overflow-x: auto`)
 
+### Day 03 — 오후 이후 (데이터·헤더·품질·문서)
+
+**동작·버그**
+
+- JSON 가져오기 후 헤더·갤러리 연동: `setUserProfile`에서 `unlockedTitleIds` → Redux `titles.isUnlocked` 동기화
+- champion 픽스처 날짜를 **2026년·어제까지**로 재생성 (마감 정산 후 EXP·연속일 헤더 불일치 완화)
+- **연속 실천일** 체크 직후 즉시 반영: `collectCompletedPracticeDates`, 기준일 `todayDate`
+- **미래 날짜** 루틴 미리 완료 차단 (`planCompletionSettlement` + RoutineCard UI)
+- 타이틀 갤러리 **대표 설정** 후 모달 닫힘 (`onClose()` 누락 수정)
+- `CreateRoutineModal` ESLint `set-state-in-effect` — 템플릿 로드는 `.then` 콜백 패턴
+
+**데이터 관리 UI**
+
+- `DataModal`: **내보내기 / 가져오기 / 초기화** 3분리, 버튼 색 구분(잉크·초록·빨강)
+- 초기화는 빈 `AppDataSnapshot` import 후 새로고침(빈 DB 시 기본 샘플 JSON 1회 로드 정책 유지)
+- 닫기 버튼 원형·`Icon` 통일
+
+**도구·CI·환경**
+
+- Prettier 루트 설치, `pnpm format` / `format:check`, `eslint-config-prettier`
+- CI `deploy.yml`에 **Check formatting** 단계 추가
+- 사용하지 않는 `apps/web/.env.local` (`NEXT_PUBLIC_REMINDER_TEST`) 삭제
+
+**문서**
+
+- 루트 `README.md` 전면 재작성(서비스 소개, AI 협업 범위, 로컬 실행, `AGENTS`·`REPORTS` 링크)
+- `REPORTS.md`에 Day 03 오후 후속 내용·본 문서(데이터·헤더·품질) 반영
+- 완성도(웹 MVP %) 대화 정리 참고
+
 ### 미완·한계
 
 - 웹 푸시/백그라운드 알림 없음(정책상 진입 시 토스트만)
-- Phase 6: 원격 Pages 배포·E2E 확대는 추가 작업
+- Playwright E2E는 스모크 위주(케이스 확대는 선택)
 - Android 본기능·SQLite·알림은 Phase 7 본격 착수 전
 
 ### 다음에 보면 좋은 것
 
-- GitHub Pages 배포 한 번 확인
+- CI·Pages workflow 실패 시 Actions 로그와 함께 Agent에 요청
 - 좁은 단말(280px)에서 모달·피커 실기 테스트
-- REPORTS / `AGENTS.md`와 기능 추가 시 동기화
+- 기능 추가 시 `AGENTS.md`·`REPORTS.md`·`README.md` 동기화

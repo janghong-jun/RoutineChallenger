@@ -60,7 +60,12 @@ Windows 최초 환경 구성은 `setup.ps1`을 사용할 수 있습니다. 이�
 ## 개발 방식
 
 1. **모노레포** — UI는 `apps/web`, 규칙·계산은 `packages/core`, 데이터 계약은 `packages/types` / `data`.
-2. **정책은 코드 밖으로** — EXP 수치, 공휴일, 타이틀 조건은 `data`·설정으로 두고 비즈니스 로직은 하드코딩을 피함 ([`AGENTS.md`](./AGENTS.md) 10절).
+2. **정책은 코드 밖으로** — 경험치 숫자·공휴일 목록·타이틀 조건처럼 “바뀔 수 있는 규칙”은 코드에 박아 넣지 않고 `data` 폴더에 둡니다.
+   - EXP: `data/exp-config`
+   - 공휴일: `data/holidays`
+   - 타이틀 정의: `data/titles`
+   - `packages/core`는 **같은 규칙으로 계산만** 합니다.  
+     더 자세한 설명은 [`AGENTS.md`](./AGENTS.md)에서 **개발 원칙**, **경험치**, **타이틀**, **휴식일** 제목을 찾아보면 됩니다.
 3. **테스트** — EXP 중복, 날짜·마감, 스트릭 등은 `packages/core/test`에서 Vitest로 검증.
 4. **접근성** — 모달 포커스 트랩·스크롤 잠금(`useModalAccessibility`), skip link, `:focus-visible`.
 5. **AI 보조 개발** — Cursor Agent로 구현·리팩터·CI 수정을 진행하고, 요구사항·실기 테스트 피드백으로 반복 개선 (아래 구분 참고).
@@ -99,11 +104,11 @@ Windows 최초 환경 구성은 `setup.ps1`을 사용할 수 있습니다. 이�
 
 ## 현재 완성도 (참고)
 
-웹 MVP(포트폴리오·개인 사용) 기준으로 기능 골격은 갖춘 상태이고, **원격 Pages 최종 검증·E2E 확대·Android 본개발**은 남아 있습니다. 자세한 수치는 `REPORTS.md` 및 대화 시점 기준 정리를 참고하세요.
+웹 MVP(포트폴리오·개인 사용) 기준으로 기능 골격·정적 빌드·GitHub Pages workflow까지 갖춘 상태입니다. **E2E 케이스 확대·Android 본개발**은 선택·후속입니다. CI나 Pages가 빨간불이면 Actions 로그와 함께 Agent에게 말하면 됩니다. 자세한 내역은 `REPORTS.md`를 참고하세요.
 
 ## 라이선스·배포
 
-개인 포트폴리오용 프로젝트입니다. 배포 URL은 GitHub Pages 설정에 따릅니다.
+개인 포트폴리오용 프로젝트입니다. 배포는 GitHub Actions → GitHub Pages(`deploy.yml`)이며, 저장소 Pages 설정에 따른 URL로 공개됩니다.
 
 ## 관련 문서
 
