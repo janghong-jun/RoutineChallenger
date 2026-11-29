@@ -3,8 +3,10 @@ package com.routinechallenger.app;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
+import androidx.core.content.ContextCompat;
 import androidx.core.splashscreen.SplashScreen;
 import androidx.core.view.WindowCompat;
+import androidx.core.view.WindowInsetsControllerCompat;
 import com.getcapacitor.BridgeActivity;
 import java.util.concurrent.atomic.AtomicBoolean;
 
@@ -19,7 +21,19 @@ public class MainActivity extends BridgeActivity {
         new Handler(Looper.getMainLooper())
             .postDelayed(() -> keepSplash.set(false), MIN_SPLASH_MS);
 
+        // 상단 상태표시줄·하단 내비게이션(제스처) 영역에 WebView를 그리지 않음
         WindowCompat.setDecorFitsSystemWindows(getWindow(), true);
         super.onCreate(savedInstanceState);
+
+        int barColor = ContextCompat.getColor(this, R.color.status_bar);
+        getWindow().setNavigationBarColor(barColor);
+        getWindow().setStatusBarColor(barColor);
+
+        WindowInsetsControllerCompat insetsController =
+            WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView());
+        if (insetsController != null) {
+            insetsController.setAppearanceLightStatusBars(true);
+            insetsController.setAppearanceLightNavigationBars(true);
+        }
     }
 }
