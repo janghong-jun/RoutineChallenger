@@ -1,0 +1,24 @@
+{
+  "bySubjectFull": {
+    "docs: update README and REPORTS for clarity and completeness": "docs: README·REPORTS 명료화\n\n- README: 프로젝트 구조·데이터 정책·배포 설명 보강\n- REPORTS: Phase 완료 현황·기능 설명 갱신",
+    "feat: enhance DataModal with export, import, and reset functionalities": "feat: DataModal 내보내기·가져오기·초기화 기능\n\n- 초기화 확인·버튼 레이아웃·import 안내 문구 개선",
+    "feat: add script to generate champion snapshot JSON for demo purposes": "feat: 데모용 champion 스냅샷 JSON 생성 스크립트 추가",
+    "feat: refactor reminder system and add user routine templates": "feat: 리마인더 정리 및 사용자 루틴 템플릿\n\n- reminderPlanner 단순화, 진입 시 미완료 토스트\n- IndexedDB user_routine_templates CRUD\n- 아이콘 resolution, UI 스타일",
+    "feat: update dev script to filter web and add .npmrc for peer dependencies": "feat: dev 스크립트 web 필터·Expo peer용 .npmrc\n\n- Turbo dev web 한정\n- apps/android README",
+    "feat(android): initialize Android hybrid app with WebView integration": "feat(android): Expo WebView 하이브리드 앱 초기 구성\n\n- .env.example, WebAppShell, Metro/Babel\n- android-hybrid.md, SQLite 스텁",
+    "feat: implement period statistics component and related styles": "feat: 기간별 통계 컴포넌트·스타일 및 E2E 추가\n\n- PeriodStats(주·월·년·전체)\n- koreaTime 모듈, reminderPlanner·통계 계산\n- Playwright 설정·대시보드 스모크 테스트",
+    "Refactor code structure for improved readability and maintainability": "refactor: 가독성·유지보수를 위한 코드 구조 정리",
+    "feat: update color styles for first and last day names in WeeklyTracker and DateNavigator components": "feat: WeeklyTracker·DateNavigator 요일 첫·끝 색상 스타일 수정",
+    "feat: enhance modal accessibility and improve UI components": "feat: 모달 접근성·UI 컴포넌트 개선\n\n- activeModal 단일 상태로 모달 관리 정리\n- useModalAccessibility(포커스·스크롤)\n- CreateRoutineModal·DataModal·TitleGalleryModal 연동\n- ARIA·스크린리더 속성 보강\n- skip link, RoutineList 탭 아이콘·접근성",
+    "feat: add weekend holiday handling and integrate date picker in DateNavigator component": "feat: 주말 휴식일 처리 및 DateNavigator 날짜 선택기 연동",
+    "refactor: clean up styles and improve code readability in StatsOverview and TitleGalleryModal components": "refactor: StatsOverview·TitleGalleryModal 스타일 정리 및 가독성 개선",
+    "fix: remove unused Holiday import from storage module": "fix: storage 모듈 미사용 Holiday import 제거",
+    "refactor: migrate from GitHub JSON storage to IndexedDB for app data management": "refactor: 앱 데이터를 GitHub JSON에서 IndexedDB로 이전\n\n- routine-challenger.json .gitignore 반영\n- AGENTS.md 저장소 전략 갱신\n- DataModal: GitHub 토큰 제거, IndexedDB 안내 문구\n- StoreProvider: GitHub 대신 IndexedDB 초기화\n- GitHub Repository 구현 제거\n- IndexedDB 스키마·Repository(루틴·기록·EXP·프로필·휴일)\n- idb 의존성 추가",
+    "ci: add GitHub Actions CI and Pages deployment": "ci: GitHub Actions CI 및 Pages 배포 추가",
+    "ci: configure Next.js for GitHub Pages": "ci: GitHub Pages용 Next.js 설정",
+    "Update routine challenger data": "chore: 루틴 챌린저 데이터 갱신",
+    "first commit": "초기 커밋"
+  },
+  "byFullMessage": {},
+  "bySubject": {}
+}
