@@ -17,12 +17,12 @@ Android는 **Expo + WebView 스캐폴드**만 있으며, 본기능은 웹 완성
 
 ## 기술 스택 (요약)
 
-| 구분 | 스택 |
-| --- | --- |
-| 웹 | Next.js (App Router), React, TypeScript, Redux Toolkit, SCSS Modules, ECharts |
-| 공통 | pnpm, Turborepo, Vitest, Playwright, ESLint, Prettier |
-| 저장 | IndexedDB (`packages/storage`), JSON export/import (`schemaVersion` 2) |
-| 배포 | GitHub Actions, GitHub Pages (`GITHUB_PAGES=true` 빌드) |
+| 구분 | 스택                                                                          |
+| ---- | ----------------------------------------------------------------------------- |
+| 웹   | Next.js (App Router), React, TypeScript, Redux Toolkit, SCSS Modules, ECharts |
+| 공통 | pnpm, Turborepo, Vitest, Playwright, ESLint, Prettier                         |
+| 저장 | IndexedDB (`packages/storage`), JSON export/import (`schemaVersion` 2)        |
+| 배포 | GitHub Actions, GitHub Pages (`GITHUB_PAGES=true` 빌드)                       |
 
 ## 저장소 구조
 
@@ -69,14 +69,14 @@ Windows 최초 환경 구성은 `setup.ps1`을 사용할 수 있습니다. 이�
 
 대화형 에이전트가 **주로 작성·연결·수정**한 영역입니다. (사람이 기획·리뷰·검증을 병행)
 
-| 영역 | 내용 |
-| --- | --- |
-| 인프라 | Turborepo, 패키지 분리, TypeScript strict, GitHub Actions(lint/type-check/test/build), Prettier·ESLint 연동 |
-| 코어 | EXP 정산(`expSettlement`), 일일 마감 복구, 스트릭, 통계, 타이틀 판정, 미완료 루틴 메시지(`reminderPlanner`) |
-| 스토리지 | IndexedDB Repository, 스냅샷 import/export, 사용자 루틴 템플릿 DB v2 |
-| 웹 UI | 대시보드, 루틴 카드·목록, 통계·주간 바, DateNavigator/react-datepicker 스타일·a11y, 모달 3종, 토스트 |
-| 디자인 | 토큰(`variables.scss`), SVG `Icon`, 다크/라이트, rem 스케일(320px 이하), 아이콘 피커(카테고리 색·의미 라벨) |
-| 품질 | Vitest 확장, Playwright 스모크, champion fixture 생성 스크립트, `REPORTS.md` 정리 |
+| 영역      | 내용                                                                                                                                    |
+| --------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| 인프라    | Turborepo, 패키지 분리, TypeScript strict, GitHub Actions(lint/type-check/test/build), Prettier·ESLint 연동                             |
+| 코어      | EXP 정산(`expSettlement`), 일일 마감 복구, 스트릭, 통계, 타이틀 판정, 미완료 루틴 메시지(`reminderPlanner`)                             |
+| 스토리지  | IndexedDB Repository, 스냅샷 import/export, 사용자 루틴 템플릿 DB v2                                                                    |
+| 웹 UI     | 대시보드, 루틴 카드·목록, 통계·주간 바, DateNavigator/react-datepicker 스타일·a11y, 모달 3종, 토스트                                    |
+| 디자인    | 토큰(`variables.scss`), SVG `Icon`, 다크/라이트, rem 스케일(320px 이하), 아이콘 피커(카테고리 색·의미 라벨)                             |
+| 품질      | Vitest 확장, Playwright 스모크, champion fixture 생성 스크립트, `REPORTS.md` 정리                                                       |
 | 버그 수정 | 가져오기 후 프로필·타이틀 Redux 동기화, 연속 일수 실시간 갱신, 미래 날짜 완료 차단, 타이틀 갤러리 닫기, ESLint `set-state-in-effect` 등 |
 
 에이전트는 **`AGENTS.md`에 적힌 스택·비용·기능 범위를 벗어나지 않도록** 작업합니다.
@@ -85,15 +85,15 @@ Windows 최초 환경 구성은 `setup.ps1`을 사용할 수 있습니다. 이�
 
 코드 한 줄을 전부 손으로 짠 것은 아니며, 아래는 **본인이 주도하거나 브라우저/CI에서 직접 확인·요구한** 부분을 정리한 것입니다.
 
-| 구분 | 내용 |
-| --- | --- |
-| 기획·정책 | 서비스 목표(EXP·타이틀, 무료·로컬 only), Phase 우선순위, `AGENTS.md` 수준의 제약(유료 서버 금지 등) 확정 |
-| 환경 | Node/pnpm/Git 설치, 저장소 클론, Windows에서 dev·build 실행, GitHub push 및 CI 결과 확인 |
+| 구분           | 내용                                                                                                                                                   |
+| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 기획·정책      | 서비스 목표(EXP·타이틀, 무료·로컬 only), Phase 우선순위, `AGENTS.md` 수준의 제약(유료 서버 금지 등) 확정                                               |
+| 환경           | Node/pnpm/Git 설치, 저장소 클론, Windows에서 dev·build 실행, GitHub push 및 CI 결과 확인                                                               |
 | UX 기획·피드백 | DatePicker 숫자 정렬·반응형·오늘 점·스크롤 잠금, 좁은 뷰포트 rem, 아이콘 색·라벨·가로 스크롤, 모달 닫기·포커스 형태 등 **요구 → 에이전트 구현** 사이클 |
-| 동작 검증 | JSON champion 데이터 가져오기, **헤더 EXP·타이틀·연속 일수** 불일치 제보, 미래 날짜 완료 금지, 대표 타이틀 선택 시 모달 닫힘, 실기 레이아웃 확인 |
-| 스타일 | 컴포넌트 SCSS(예: DateNavigator 간격·토큰) 등 IDE에서 **직접 손보는 튜닝**을 병행할 수 있음 |
-| 도구 | Prettier 미연동 상태 지적 후 `format` / `eslint-config-prettier` 정비 요청, `.env.local`(제거된 리마인더 테스트 변수) 불필요 확인 |
-| 문서 | `REPORTS.md` 재정리·완성도(%) 논의, README 보강 요청 (본 문서) |
+| 동작 검증      | JSON champion 데이터 가져오기, **헤더 EXP·타이틀·연속 일수** 불일치 제보, 미래 날짜 완료 금지, 대표 타이틀 선택 시 모달 닫힘, 실기 레이아웃 확인       |
+| 스타일         | 컴포넌트 SCSS(예: DateNavigator 간격·토큰) 등 IDE에서 **직접 손보는 튜닝**을 병행할 수 있음                                                            |
+| 도구           | Prettier 미연동 상태 지적 후 `format` / `eslint-config-prettier` 정비 요청, `.env.local`(제거된 리마인더 테스트 변수) 불필요 확인                      |
+| 문서           | `REPORTS.md` 재정리·완성도(%) 논의, README 보강 요청 (본 문서)                                                                                         |
 
 새 기능은 보통 **「원하는 동작을 말하고 → Agent가 수정 → 본인이 실행·클릭으로 검증」** 흐름입니다.
 

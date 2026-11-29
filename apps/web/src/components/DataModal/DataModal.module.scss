@@ -69,8 +69,13 @@
   color: var(--text-secondary);
 }
 
-.actionButton,
-.importButton {
+.actionGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+}
+
+.dataAction {
   position: relative;
   display: flex;
   align-items: center;
@@ -79,11 +84,13 @@
   padding: 1rem 1.6rem;
   font-size: 1.4rem;
   font-weight: 700;
-  color: var(--ink-text);
-  background: var(--ink);
-  border: none;
-  border-radius: 1rem;
+  border: 0.1rem solid transparent;
+  border-radius: var(--radius-control);
   cursor: pointer;
+  transition:
+    color 0.15s ease,
+    background-color 0.15s ease,
+    border-color 0.15s ease;
 
   &:disabled {
     cursor: not-allowed;
@@ -95,7 +102,7 @@
     opacity: 0.6;
   }
 
-  &:focus-within {
+  &:focus-visible {
     outline: 0.2rem solid var(--accent);
     outline-offset: 0.2rem;
   }
@@ -111,4 +118,47 @@
     border: 0;
     clip-path: inset(50%);
   }
+}
+
+.dataActionExport {
+  color: var(--ink-text);
+  background-color: var(--ink);
+  border-color: var(--ink);
+
+  &:hover:not(:disabled) {
+    background-color: var(--ink-hover);
+    border-color: var(--ink-hover);
+  }
+}
+
+.dataActionImport {
+  color: var(--accent-text);
+  background-color: var(--accent-soft);
+  border-color: var(--accent);
+
+  &:hover:not(:disabled) {
+    color: var(--ink-text);
+    background-color: var(--accent);
+    border-color: var(--accent);
+  }
+}
+
+[data-theme='dark'] .dataActionImport:hover:not(:disabled) {
+  color: var(--ink-text);
+}
+
+.dataActionReset {
+  color: var(--danger);
+  background-color: var(--danger-soft);
+  border-color: color-mix(in srgb, var(--danger) 45%, var(--border-medium));
+
+  &:hover:not(:disabled) {
+    color: #fff;
+    background-color: var(--danger);
+    border-color: var(--danger);
+  }
+}
+
+[data-theme='dark'] .dataActionReset:hover:not(:disabled) {
+  color: #fff;
 }

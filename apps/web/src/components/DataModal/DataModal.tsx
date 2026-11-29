@@ -3,12 +3,23 @@
 import React, { useRef, useState } from 'react';
 import { getStorageContainer, isAppDataSnapshot } from '@routine-challenger/storage';
 import { Icon } from '@routine-challenger/ui';
+import type { AppDataSnapshot } from '@routine-challenger/types';
 import { useModalAccessibility } from '@/hooks/useModalAccessibility';
 import styles from './DataModal.module.scss';
 
 interface DataModalProps {
   onClose: () => void;
 }
+
+const EMPTY_SNAPSHOT: AppDataSnapshot = {
+  schemaVersion: 2,
+  routines: [],
+  records: [],
+  expHistory: [],
+  userProfile: null,
+  customHolidays: [],
+  userRoutineTemplates: [],
+};
 
 export const DataModal: React.FC<DataModalProps> = ({ onClose }) => {
   const dialogRef = useRef<HTMLDivElement>(null);
@@ -53,15 +64,7 @@ export const DataModal: React.FC<DataModalProps> = ({ onClose }) => {
         throw new Error('가져올 JSON 데이터의 형식이 올바르지 않습니다.');
       }
 
-      const isEmpty =
-        parsed.routines.length === 0 &&
-        parsed.records.length === 0 &&
-        parsed.expHistory.length === 0 &&
-        parsed.customHolidays.length === 0 &&
-        parsed.userProfile === null;
-      const confirmationMessage = isEmpty
-        ? '가져온 JSON에는 저장된 데이터가 없습니다. IndexedDB의 기존 데이터를 모두 비울까요?'
-        : `루틴 ${parsed.routines.length}개, 실천 기록 ${parsed.records.length}개, 경험치 내역 ${parsed.expHistory.length}개를 가져올까요? 현재 브라우저의 IndexedDB 데이터는 이 파일 내용으로 교체됩니다.`;
+      const confirmationMessage = `루틴 ${parsed.routines.length}개, 실천 기록 ${parsed.records.length}개, 경험치 내역 ${parsed.expHistory.length}개를 가져올까요? 현재 브라우저의 IndexedDB 데이터는 이 파일 내용으로 교체됩니다.`;
 
       if (!window.confirm(confirmationMessage)) {
         return;
@@ -75,6 +78,26 @@ export const DataModal: React.FC<DataModalProps> = ({ onClose }) => {
     } finally {
       setBusy(false);
       event.target.value = '';
+    }
+  };
+
+  const handleReset = async () => {
+    const confirmed = window.confirm(
+      '이 기기에 저장된 루틴·실천·경험치·타이틀·템플릿 데이터를 모두 삭제할까요?\n되돌릴 수 없습니다. 필요하면 먼저 내보내기로 백업하세요.'
+    );
+    if (!confirmed) return;
+
+    setBusy(true);
+    setStatus('');
+
+    try {
+      await getStorageContainer().importSnapshot(EMPTY_SNAPSHOT);
+      setStatus('데이터를 초기화했습니다. 화면을 새로고침합니다.');
+      window.location.reload();
+    } catch (error) {
+      setStatus(error instanceof Error ? error.message : '초기화에 실패했습니다.');
+    } finally {
+      setBusy(false);
     }
   };
 
@@ -107,30 +130,47 @@ export const DataModal: React.FC<DataModalProps> = ({ onClose }) => {
 
         <div className={styles.body}>
           <p className={styles.description} id="data-modal-description">
-            루틴, 실천 기록, 경험치, 타이틀, 휴일 데이터는 이 브라우저의 IndexedDB에 저장됩니다.
-            JSON 파일은 백업 및 복원에 사용합니다.
+            루틴·실천·경험치·타이틀은 이 브라우저 IndexedDB에 저장됩니다. <strong>내보내기</strong>
+            로 백업하고, <strong>가져오기</strong>로 복원하거나, <strong>초기화</strong>로 전부 지울
+            수 있습니다. 초기화 후 새로고침 시 빈 저장소면 앱 기본 샘플 JSON이 한 번 로드될 수
+            있습니다.
           </p>
 
-          <button
-            type="button"
-            className={styles.actionButton}
-            onClick={handleExport}
-            disabled={busy}
-          >
-            JSON 내보내기
-          </button>
-
-          <label className={styles.importButton} htmlFor="routine-data-import" aria-disabled={busy}>
-            JSON 가져오기
-            <input
-              id="routine-data-import"
-              type="file"
-              accept=".json,application/json"
-              aria-label="가져올 JSON 백업 파일 선택"
-              onChange={handleImport}
+          <div className={styles.actionGroup}>
+            <button
+              type="button"
+              className={`${styles.dataAction} ${styles.dataActionExport}`}
+              onClick={handleExport}
               disabled={busy}
-            />
-          </label>
+            >
+              내보내기
+            </button>
+
+            <label
+              className={`${styles.dataAction} ${styles.dataActionImport}`}
+              htmlFor="routine-data-import"
+              aria-disabled={busy}
+            >
+              가져오기
+              <input
+                id="routine-data-import"
+                type="file"
+                accept=".json,application/json"
+                aria-label="가져올 JSON 백업 파일 선택"
+                onChange={handleImport}
+                disabled={busy}
+              />
+            </label>
+
+            <button
+              type="button"
+              className={`${styles.dataAction} ${styles.dataActionReset}`}
+              onClick={() => void handleReset()}
+              disabled={busy}
+            >
+              초기화
+            </button>
+          </div>
 
           {status && (
             <p className={styles.status} role="status" aria-live="polite" aria-atomic="true">
