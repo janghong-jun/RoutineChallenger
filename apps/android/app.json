@@ -6,7 +6,7 @@
     "orientation": "portrait",
     "scheme": "routinechallenger",
     "userInterfaceStyle": "automatic",
-    "newArchEnabled": true,
+    "newArchEnabled": false,
     "splash": {
       "resizeMode": "contain",
       "backgroundColor": "#f5f6f8"
@@ -18,6 +18,11 @@
       "package": "com.routinechallenger.app",
       "adaptiveIcon": {
         "backgroundColor": "#101418"
+      }
+    },
+    "extra": {
+      "eas": {
+        "projectId": "06ae7385-04d1-403b-b6f5-6d8ed48c1c46"
       }
     }
   }

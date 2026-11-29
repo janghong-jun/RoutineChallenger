@@ -26,8 +26,26 @@ copy .env.example .env
 
 1. [Android Studio](https://developer.android.com/studio) 설치 → SDK · Platform-Tools
 2. (선택) 에뮬레이터 또는 USB 디버깅 폰
+3. **프로젝트는 반드시** `apps/capacitor/android` 만 Open (루트 `routine-calendar` ❌ — node_modules 색인·Gradle 실패)
 
-`ANDROID_HOME` = `%LOCALAPPDATA%\Android\Sdk`, PATH에 `platform-tools`.
+### Gradle JDK (필수)
+
+Studio 기본 JDK가 **25**이면 Gradle이 바로 끊기고, 하단 진행 바가 **잠깐 떴다 사라지기**를 반복할 수 있습니다.  
+**JDK 21**로 맞춥니다 (Capacitor 7 / AGP 8.7).
+
+1. **File → Settings** (mac: Preferences)
+2. **Build, Execution, Deployment → Build Tools → Gradle**
+3. **Gradle JDK** 가 **안 보이면** (General만 보일 때): Settings 검색창에 `Gradle JVM` 또는 `JDK` 입력  
+   또는 `C:\Users\<사용자>\.gradle\gradle.properties` 에  
+   `org.gradle.java.home=C\:\\Program Files\\Microsoft\\jdk-21.0.13.103-hotspot` (JDK 21 설치 경로)
+4. **OK** → 우측 **Gradle Sync(코끼리)** 재실행
+
+첫 Sync는 Gradle·의존성 받느라 **수 분** 걸릴 수 있습니다.
+
+`local.properties`의 `sdk.dir`은 Studio가 자동 생성합니다. 없으면  
+`sdk.dir=C\:\\Users\\<사용자>\\AppData\\Local\\Android\\Sdk`
+
+`ANDROID_HOME` = `%LOCALAPPDATA%\Android\Sdk`, PATH에 `platform-tools` (CLI `adb`용).
 
 ## 3. 동기화 & 실행
 
@@ -60,7 +78,23 @@ PC에서 `pnpm dev` 실행 후 `pnpm mobile:sync` → 앱 재실행.
 
 ## 5. APK (로컬)
 
-Android Studio **Build → Build APK(s)** 또는 `apps\capacitor\android`에서 `.\gradlew assembleDebug`.
+Android Studio **Build → Build APK(s)** 또는 저장소 **루트**에서 아래 **한 줄** (PowerShell 실행 정책 때문에 `pnpm`이 막혀도 됨):
+
+저장소 **루트**(`routine-calendar`)에서만:
+
+```text
+node scripts/build-apk.mjs
+```
+
+또는 루트의 `build-apk.cmd` 더블클릭 / 실행.  
+`apps\capacitor\android`에 있을 때는 `build-apk.cmd` (그 폴더에도 있음) — **`node scripts/build-apk.mjs`는 루트가 아니면 실패**합니다.
+
+(`pnpm`도 되는 환경이면 `pnpm mobile:apk` 동일.)
+
+PowerShell에서 `pnpm`이 “스크립트를 실행할 수 없습니다”로 막히면: 터미널을 **명령 프롬프트(CMD)** 로 바꾸거나, 한 번만  
+`Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass` 후 `pnpm` 사용.
+
+수동으로 할 때: **PowerShell**은 `$env:JAVA_HOME = "C:\Program Files\Microsoft\jdk-21.0.13.103-hotspot"` / **CMD**는 `set "JAVA_HOME=C:\Program Files\Microsoft\jdk-21.0.13.103-hotspot"` 후 `apps\capacitor\android`에서 `gradlew.bat assembleDebug`.
 
 ## 6. (선택) 앱 안에 HTML 번들
 
@@ -76,6 +110,7 @@ pnpm build:mobile
 
 | 증상      | 조치                                                    |
 | --------- | ------------------------------------------------------- |
+| 상단이 시계 영역과 겹침 | APK 재빌드(`build-apk.cmd`). 웹 safe-area 반영은 Pages **배포 후** 적용 |
 | 하얀 화면 | Pages URL·인터넷 확인, `.env` URL 끝 슬래시 있어도 무관 |
 | 주소 변경 | `.env` 수정 후 `pnpm mobile:sync`                       |
 | Gradle    | Android Studio에서 SDK 동기화                           |

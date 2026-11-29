@@ -17,7 +17,8 @@
     "build:mobile": "pnpm --filter web build:capacitor && pnpm --filter mobile sync",
     "mobile:sync": "pnpm --filter mobile sync",
     "mobile:android": "pnpm --filter mobile open:android",
-    "mobile:run": "pnpm --filter mobile run:android"
+    "mobile:run": "pnpm --filter mobile run:android",
+    "mobile:apk": "node scripts/build-apk.mjs"
   },
   "devDependencies": {
     "@playwright/test": "^1.56.1",
