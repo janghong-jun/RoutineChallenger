@@ -12,7 +12,8 @@
 | 4     | 일일 마감·누락 복구, 미완료 루틴 안내(토스트)                                  | 완료                       |
 | 5     | 기간별 통계, 연간 월별 달성률 차트, JSON 백업                                  | 완료                       |
 | 6     | Vitest·Playwright E2E, Prettier·`format:check` CI, 정적 export, Pages workflow | 완료                       |
-| 7     | Android(Expo WebView 스캐폴드만)                                               | 웹 안정화 후 본 개발       |
+| 7a    | Capacitor Android APK (Pages URL WebView, 로컬 빌드)                           | 1차 완료 (유지보수 중)     |
+| 7b    | Expo `apps/android` 본기능·SQLite·로컬 알림                                    | 웹 안정화 후 본 개발       |
 
 ## 산출물 맵 (참고)
 
@@ -26,7 +27,8 @@
 | 루틴 만들기 모달               | `apps/web/src/components/CreateRoutineModal/`                                               |
 | rem 스케일(좁은 뷰포트)        | `apps/web/src/app/globals.css`                                                              |
 | 디자인 토큰                    | `apps/web/src/styles/variables.scss`                                                        |
-| JSON 백업·가져오기·초기화      | `apps/web/src/components/DataModal/`                                                        |
+| JSON 백업·가져오기·초기화      | `apps/web/src/components/DataModal/`, `apps/web/src/lib/exportJsonFile.ts` (앱 공유 저장)   |
+| Capacitor APK·브랜딩           | `apps/capacitor/`, `scripts/build-apk.mjs`, `docs/capacitor-android.md`                     |
 | 데모 스냅샷(전 타이틀)         | `data/fixtures/all-titles-champion.snapshot.json`, `scripts/generate-champion-snapshot.mjs` |
 | 프로젝트 소개 문서             | `README.md` (루트)                                                                          |
 
@@ -64,8 +66,8 @@
 **이슈**
 
 - 미디어쿼리 `rem` = UA 16px 기준 → 일부는 `px` 명시
-- `apps/web` 단독 `pnpm dev` workspace 오류 가능(루트 실행 권장)
-- 미사용 `page.module.css` 잔존
+- `apps/web` 단독 `pnpm dev` workspace 오류 가능 → **`apps/web/pnpm-workspace.yaml` 제거**, 루트에서만 실행
+- 미사용 `page.module.css` → **삭제**
 
 ---
 
@@ -155,8 +157,63 @@
 - Playwright E2E는 스모크 위주(케이스 확대는 선택)
 - Android 본기능·SQLite·알림은 Phase 7 본격 착수 전
 
-### 다음에 보면 좋은 것
+### 다음에 보면 좋은 것 (Day 03 기준)
 
 - CI·Pages workflow 실패 시 Actions 로그와 함께 Agent에 요청
 - 좁은 단말(280px)에서 모달·피커 실기 테스트
 - 기능 추가 시 `AGENTS.md`·`REPORTS.md`·`README.md` 동기화
+
+---
+
+## Day 04 — 2026-11-29 (Capacitor APK·배포 URL 앱)
+
+### 기능·정책
+
+- **앱 = WebView + GitHub Pages URL** (`capacitor.config` 기본). 웹 UI·로직은 **배포분**과 동일 출처, 네이티브(APK)만 로컬 빌드.
+- **JSON 내보내기(앱)**: WebView는 `<a download>` 미지원 → `@capacitor/filesystem` + `@capacitor/share` 공유 시트로 저장 (`exportJsonFile.ts`).
+- **상·하단 시스템 바**: `MainActivity` `setDecorFitsSystemWindows(true)`, 내비·상태바 색 통일, 웹 `viewport-fit` + 헤더/`mainLayout` safe-area (Pages 배포 필요).
+- **브랜딩**: 헤더 로고 벡터 → 적응형 아이콘·`splash_screen.xml`, `rasterize-capacitor-icons.ps1`.
+- **스플래시**: 3초 유지, 그라데이션·링 장식 drawable.
+
+### APK 빌드·도구
+
+- `scripts/build-apk.mjs`, 루트 `build-apk.cmd`, `apps/capacitor/android/build-apk.cmd`
+- JDK 21 (`JAVA_HOME`), Gradle은 `apps/capacitor/android`에서 실행
+
+### 이슈·해결 (체크리스트)
+
+| 증상 / 원인                                             | 해결                                                                                                       |
+| ------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| PowerShell에서 `pnpm` 실행 정책 차단                    | CMD 사용, `Set-ExecutionPolicy -Scope Process Bypass`, 또는 **`node scripts/build-apk.mjs`** (pnpm 불필요) |
+| `android` 폴더에서 `node scripts/build-apk.mjs` 실패    | 스크립트는 **루트** 또는 `build-apk.cmd`                                                                   |
+| CMD에서 `$env:JAVA_HOME=...` 구문 오류                  | CMD는 `set "JAVA_HOME=..."`                                                                                |
+| `colors.xml` 주석에 `--` 포함                           | XML 주석 규칙 — 하이픈 연속 금지, 문구 수정                                                                |
+| `pnpm format:check`가 `build/`, `.cxx/` 검사            | `.prettierignore`·`.gitignore`에 Android 산출물 제외                                                       |
+| Gradle 병렬 + Studio → 파일 잠금 빌드 실패              | Studio 닫고 재빌드 또는 `gradlew clean`                                                                    |
+| 앱 내보내기 후 파일 없음                                | 공유 시트로 Downloads 등에 저장 (배포 웹에 `exportJsonFile` 반영 필요)                                     |
+| PC 브라우저와 앱 데이터 불일치                          | IndexedDB 출처 다름 (`github.io` vs `localhost`) — JSON 이전으로 해결                                      |
+| 웹만 고쳤는데 앱 UI 안 바뀜                             | **Pages CI 배포 후** 앱 재실행 (APK 재설치 불필요)                                                         |
+| `onCreate`에서 WebView null + edge-to-edge 시 상단 겹침 | `decorFitsSystemWindows(true)`를 **`super.onCreate` 전**, 웹 safe-area 병행                                |
+| 구 Capacitor 기본 `splash.png` (11개) 미사용            | **`splash_screen.xml`로 대체 후 삭제**                                                                     |
+
+### 정리·삭제 (Day 04)
+
+- `apps/web/src/app/page.module.css`
+- `apps/web/pnpm-workspace.yaml`, `apps/web/pnpm-lock.yaml` (루트 모노레포만 사용)
+- `apps/capacitor/android/.../drawable*/splash.png` (레거시 기본 스플래시)
+
+### 미완·한계 (앱)
+
+- 배포 URL 모드에서는 **오프라인 불가** (인터넷·Pages 필요).
+- Expo `apps/android` 본앱(SQLite·Expo Notifications)은 기존 Phase 7b 범위.
+- Play 스토어·유료 빌드 서비스 없음.
+
+### 로드맵 (향후 확장, 사용자 확정 2026-11-29)
+
+초기 MVP 이후 **DB 연동 + 앱 푸시만** 검토한다 (`AGENTS.md` 9장). 카카오·다플랫폼·대규모 계정·클라우드 백업 앱 등은 범위 밖.
+
+### 다음에 보면 좋은 것
+
+- Pages 배포 완료 후 앱에서 safe-area·내보내기(공유) 재검증
+- `pnpm format:check` 로컬 = CI와 동일하게 (빌드 폴더 생성 후에도 통과 확인)
+- 기능 변경 시 `docs/capacitor-android.md` 배포 vs 개발 표 유지

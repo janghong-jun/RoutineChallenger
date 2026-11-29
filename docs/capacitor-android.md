@@ -123,7 +123,7 @@ pnpm build:mobile
 
 | 증상                      | 조치                                                                                                       |
 | ------------------------- | ---------------------------------------------------------------------------------------------------------- |
-| 상·하단 시스템 바와 겹침 | ① APK 재빌드(`setDecorFitsSystemWindows`·내비 바) ② Pages safe-area **배포** |
+| 상·하단 시스템 바와 겹침  | ① APK 재빌드(`setDecorFitsSystemWindows`·내비 바) ② Pages safe-area **배포**                               |
 | 내보내기 했는데 파일 없음 | WebView는 `download` 미지원. 배포 웹의 **공유 시트 저장** 사용. 네이티브 플러그인은 APK `cap sync` 후 필요 |
 | 하얀 화면                 | Pages URL·인터넷 확인, `.env` URL 끝 슬래시 있어도 무관                                                    |
 | 주소 변경                 | `.env` 수정 후 `pnpm mobile:sync`                                                                          |

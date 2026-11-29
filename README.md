@@ -13,22 +13,26 @@
 - **타이틀** 해금·대표 타이틀, **통계·차트**, **JSON 백업·복원**
 - 웹 알림은 **OS 푸시 없음** — 앱 진입 시 **미완료 루틴 토스트**만 사용
 
-Android는 **Expo + WebView 스캐폴드**만 있으며, 본기능은 웹 완성 이후 확장 예정입니다.
+**Android**
+
+- **Capacitor** (`apps/capacitor`): GitHub Pages URL WebView **APK 로컬 빌드** 가능 → [`docs/capacitor-android.md`](./docs/capacitor-android.md), `node scripts/build-apk.mjs`
+- **Expo** (`apps/android`): WebView 스캐폴드만, SQLite·로컬 알림 등 본개발은 후속
 
 ## 기술 스택 (요약)
 
-| 구분      | 스택                                                                          |
-| --------- | ----------------------------------------------------------------------------- |
-| 웹        | Next.js (App Router), React, TypeScript, Redux Toolkit, SCSS Modules, ECharts |
-| 공통      | pnpm, Turborepo, Vitest, Playwright, ESLint, Prettier                         |
-| 저장      | IndexedDB (`packages/storage`), JSON export/import (`schemaVersion` 2)        |
-| 배포      | GitHub Actions, GitHub Pages (`GITHUB_PAGES=true` 빌드)                       |
-| 모바일 앱 | Capacitor (`apps/capacitor`) — `docs/capacitor-android.md`                    |
+| 구분      | 스택                                                                           |
+| --------- | ------------------------------------------------------------------------------ |
+| 웹        | Next.js (App Router), React, TypeScript, Redux Toolkit, SCSS Modules, ECharts  |
+| 공통      | pnpm, Turborepo, Vitest, Playwright, ESLint, Prettier                          |
+| 저장      | IndexedDB (`packages/storage`), JSON export/import (`schemaVersion` 2)         |
+| 배포      | GitHub Actions, GitHub Pages (`GITHUB_PAGES=true` 빌드)                        |
+| 모바일 앱 | Capacitor APK (Pages URL WebView), Expo 스캐폴드 — `docs/capacitor-android.md` |
 
 ## 저장소 구조
 
 ```text
 apps/web          Next.js UI
+apps/capacitor    Capacitor Android (APK·아이콘·스플래시)
 apps/android      Expo WebView 쉘 (스캐폴드)
 packages/core     EXP·마감·스트릭·통계·타이틀 판정
 packages/store    Redux slices
@@ -54,6 +58,7 @@ pnpm format       # Prettier (--write)
 pnpm format:check
 pnpm mobile:sync      # Capacitor에 배포 URL 반영 (기본 GitHub Pages)
 pnpm mobile:android   # Android Studio 열기 (SDK 필요)
+node scripts/build-apk.mjs   # Windows: build-apk.cmd — debug APK 빌드 (JDK 21)
 ```
 
 Android 앱은 **배포 URL WebView** — [`docs/capacitor-android.md`](./docs/capacitor-android.md). 번들 빌드만 필요할 때 `pnpm build:mobile`.
@@ -86,7 +91,8 @@ Windows 최초 환경 구성은 `setup.ps1`을 사용할 수 있습니다. 이�
 | 스토리지  | IndexedDB Repository, 스냅샷 import/export, 사용자 루틴 템플릿 DB v2                                                                    |
 | 웹 UI     | 대시보드, 루틴 카드·목록, 통계·주간 바, DateNavigator/react-datepicker 스타일·a11y, 모달 3종, 토스트                                    |
 | 디자인    | 토큰(`variables.scss`), SVG `Icon`, 다크/라이트, rem 스케일(320px 이하), 아이콘 피커(카테고리 색·의미 라벨)                             |
-| 품질      | Vitest 확장, Playwright 스모크, champion fixture 생성 스크립트, `REPORTS.md` 정리                                                       |
+| 모바일    | Capacitor APK·아이콘/스플래시, 앱 JSON 공유 내보내기, 시스템 바 safe-area, `build-apk.mjs`                                              |
+| 품질      | Vitest 확장, Playwright 스모크, champion fixture, Prettier ignore(Android 산출물), `REPORTS.md`                                         |
 | 버그 수정 | 가져오기 후 프로필·타이틀 Redux 동기화, 연속 일수 실시간 갱신, 미래 날짜 완료 차단, 타이틀 갤러리 닫기, ESLint `set-state-in-effect` 등 |
 
 에이전트는 **`AGENTS.md`에 적힌 스택·비용·기능 범위를 벗어나지 않도록** 작업합니다.
@@ -109,7 +115,7 @@ Windows 최초 환경 구성은 `setup.ps1`을 사용할 수 있습니다. 이�
 
 ## 현재 완성도 (참고)
 
-웹 MVP(포트폴리오·개인 사용) 기준으로 기능 골격·정적 빌드·GitHub Pages workflow까지 갖춘 상태입니다. **E2E 케이스 확대·Android 본개발**은 선택·후속입니다. CI나 Pages가 빨간불이면 Actions 로그와 함께 Agent에게 말하면 됩니다. 자세한 내역은 `REPORTS.md`를 참고하세요.
+웹 MVP(포트폴리오·개인 사용) 기준으로 기능 골격·정적 빌드·GitHub Pages workflow까지 갖춘 상태입니다. **E2E 확대·Expo 본개발**은 후속이며, 그 이후 향후 확장은 **`AGENTS.md` 9장**대로 **DB 연동·앱 푸시만** 검토합니다. 자세한 이력은 `REPORTS.md`를 참고하세요.
 
 ## 라이선스·배포
 
