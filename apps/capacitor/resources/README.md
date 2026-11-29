@@ -8,3 +8,21 @@
 - APK 반영: `node scripts\build-apk.mjs`
 
 색상: 배경 `#F5F6F8`, 포인트 `#0D9668`, 링 `#D5D9E0`, 체크 `#101418`
+
+## 스플래시 애니메이션 미리보기 (APK 빌드 전)
+
+브라우저에서 `splash-preview.html`을 열면 **AVD와 같은 순서**(호 그리기 → 체크 → 페이드)를 볼 수 있습니다.
+
+```text
+apps/capacitor/resources/splash-preview.html
+```
+
+PowerShell: `Invoke-Item .\apps\capacitor\resources\splash-preview.html`
+
+실기 확인: `node scripts/build-apk.mjs` 후 재설치 (API 31+ 에서 아이콘 AVD 동작).
+
+워드마크 벡터 재생성(Windows, Segoe UI → path):
+
+```text
+python scripts/generate-splash-branding-wordmark.py
+```

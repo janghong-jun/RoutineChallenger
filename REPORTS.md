@@ -1,6 +1,6 @@
 # Routine Challenger — 프로젝트 리포트
 
-최종 갱신: **2026-11-29 (접근성·TalkBack 후속)**
+최종 갱신: **2026-11-29 (스플래시 AVD·워드마크)**
 
 ## 진행 현황 요약
 
@@ -17,22 +17,23 @@
 
 ## 산출물 맵 (참고)
 
-| 영역                           | 경로                                                                                              |
-| ------------------------------ | ------------------------------------------------------------------------------------------------- |
-| 코어·테스트                    | `packages/core/`                                                                                  |
-| 스토리지(IndexedDB v2, 템플릿) | `packages/storage/`                                                                               |
-| UI 토큰·아이콘·뱃지            | `packages/ui/`                                                                                    |
-| 미완료 토스트                  | `apps/web/src/hooks/usePendingRoutineToast.ts`, `reminderPlanner.ts`                              |
-| 날짜 피커                      | `apps/web/src/components/DateNavigator/`                                                          |
-| 루틴 만들기 모달               | `apps/web/src/components/CreateRoutineModal/`                                                     |
-| rem 스케일(좁은 뷰포트)        | `apps/web/src/app/globals.css`                                                                    |
-| 디자인 토큰                    | `apps/web/src/styles/variables.scss`                                                              |
-| JSON 백업·가져오기·초기화      | `apps/web/src/components/DataModal/`, `apps/web/src/lib/exportJsonFile.ts` (앱 공유 저장)         |
-| TalkBack·Next 마커 정리        | `reactFrameworkMarkers.ts`, `ReactFrameworkMarkerCleanup.tsx`, `strip-next-streaming-markers.mjs` |
-| 스크린리더 날짜 문구           | `apps/web/src/lib/formatDateA11y.ts`                                                              |
-| Capacitor APK·브랜딩           | `apps/capacitor/`, `scripts/build-apk.mjs`, `docs/capacitor-android.md`                           |
-| 데모 스냅샷(전 타이틀)         | `data/fixtures/all-titles-champion.snapshot.json`, `scripts/generate-champion-snapshot.mjs`       |
-| 프로젝트 소개 문서             | `README.md` (루트)                                                                                |
+| 영역                           | 경로                                                                                                                    |
+| ------------------------------ | ----------------------------------------------------------------------------------------------------------------------- |
+| 코어·테스트                    | `packages/core/`                                                                                                        |
+| 스토리지(IndexedDB v2, 템플릿) | `packages/storage/`                                                                                                     |
+| UI 토큰·아이콘·뱃지            | `packages/ui/`                                                                                                          |
+| 미완료 토스트                  | `apps/web/src/hooks/usePendingRoutineToast.ts`, `reminderPlanner.ts`                                                    |
+| 날짜 피커                      | `apps/web/src/components/DateNavigator/`                                                                                |
+| 루틴 만들기 모달               | `apps/web/src/components/CreateRoutineModal/`                                                                           |
+| rem 스케일(좁은 뷰포트)        | `apps/web/src/app/globals.css`                                                                                          |
+| 디자인 토큰                    | `apps/web/src/styles/variables.scss`                                                                                    |
+| JSON 백업·가져오기·초기화      | `apps/web/src/components/DataModal/`, `apps/web/src/lib/exportJsonFile.ts` (앱 공유 저장)                               |
+| TalkBack·Next 마커 정리        | `reactFrameworkMarkers.ts`, `ReactFrameworkMarkerCleanup.tsx`, `strip-next-streaming-markers.mjs`                       |
+| 스크린리더 날짜 문구           | `apps/web/src/lib/formatDateA11y.ts`                                                                                    |
+| Capacitor APK·브랜딩           | `apps/capacitor/`, `scripts/build-apk.mjs`, `docs/capacitor-android.md`                                                 |
+| 스플래시 AVD·미리보기          | `apps/capacitor/.../splash_brand_animated.xml`, `resources/splash-preview.html`, `generate-splash-branding-wordmark.py` |
+| 데모 스냅샷(전 타이틀)         | `data/fixtures/all-titles-champion.snapshot.json`, `scripts/generate-champion-snapshot.mjs`                             |
+| 프로젝트 소개 문서             | `README.md` (루트)                                                                                                      |
 
 ---
 
@@ -175,7 +176,7 @@
 - **JSON 내보내기(앱)**: WebView는 `<a download>` 미지원 → `@capacitor/filesystem` + `@capacitor/share` 공유 시트로 저장 (`exportJsonFile.ts`).
 - **상·하단 시스템 바**: `MainActivity` `setDecorFitsSystemWindows(true)`, 내비·상태바 색 통일, 웹 `viewport-fit` + 헤더/`mainLayout` safe-area (Pages 배포 필요).
 - **브랜딩**: 헤더 로고 벡터 → 적응형 아이콘·`splash_screen.xml`, `rasterize-capacitor-icons.ps1`.
-- **스플래시**: 3초 유지, 그라데이션·링 장식 drawable.
+- **스플래시**: 3초 유지, 그라데이션·링 장식 drawable. **애니·워드마크**는 아래 「Day 04 스플래시 애니」 참고.
 
 ### APK 빌드·도구
 
@@ -263,3 +264,27 @@
 - Pages 배포 후 **Capacitor + TalkBack**으로 헤더 → 주간 카드 → 달성률 → 차트 순 스윕.
 - 거슬리는 항목(화면·순서) 알려주면 해당 컴포넌트만 추가 조정.
 - 접근성 변경 커밋 후 CI `format:check` 통과 확인.
+
+---
+
+## Day 04 — 2026-11-29 스플래시 애니메이션 (Capacitor)
+
+### 동작
+
+- **중앙 아이콘 (API 31+ AVD)**: 회색 링 → 초록 링 **한 바퀴**(`trimPathEnd` ~0.92s) → 체크 그리기(~0.34s). 아이콘 뒤 **동그란 배경 없음**(`IconBackgroundColor` 투명).
+- **하단 워드마크**: `windowSplashScreenBrandingImage` — 초록 점 + **ROUTINE** / **CHALLENGER** (자간·심볼 톤). **중앙에는 앱 이름 없음.**
+- **종료**: `MainActivity` 3초 유지 후 **아이콘만** 페이드(`getIconView()`), 하단 워드마크는 페이드 없이 고정 표시 → 스플래시 `remove()`.
+- **미리보기**: `apps/capacitor/resources/splash-preview.html` (`Invoke-Item`으로 APK 빌드 전 확인).
+
+### 파일
+
+| 구분      | 경로                                                                                                          |
+| --------- | ------------------------------------------------------------------------------------------------------------- |
+| AVD       | `splash_brand_vector.xml`, `splash_brand_animated.xml`, `res/anim/splash_*_draw.xml`                          |
+| 하단 이름 | `splash_branding_wordmark.xml` (재생성: `python scripts/generate-splash-branding-wordmark.py`, Windows Segoe) |
+| 테마·배경 | `styles.xml`, `splash_screen.xml`(중앙 로고만, halo 제거)                                                     |
+| Exit      | `MainActivity.java` — `setOnExitAnimationListener`                                                            |
+
+### 확인
+
+- APK: 루트 `node scripts/build-apk.mjs` (JDK 21). 스플래시 변경은 **Pages 배포 불필요**.

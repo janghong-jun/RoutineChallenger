@@ -5,11 +5,8 @@
         android:drawable="@drawable/splash_decor_rings"
         android:gravity="center" />
     <item
-        android:drawable="@drawable/splash_halo"
-        android:gravity="center" />
-    <item
-        android:width="160dp"
-        android:height="160dp"
+        android:width="108dp"
+        android:height="108dp"
         android:drawable="@drawable/splash_brand_large"
         android:gravity="center" />
 </layer-list>

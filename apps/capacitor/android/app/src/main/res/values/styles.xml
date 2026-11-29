@@ -25,8 +25,9 @@
         <item name="android:background">@drawable/splash_screen</item>
         <item name="postSplashScreenTheme">@style/AppTheme.NoActionBar</item>
         <item name="android:windowSplashScreenBackground">@color/splash_background</item>
-        <item name="windowSplashScreenAnimatedIcon">@drawable/splash_brand_large</item>
-        <item name="windowSplashScreenIconBackgroundColor">#1A0D9668</item>
-        <item name="android:windowSplashScreenAnimationDuration">800</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/splash_brand_animated</item>
+        <item name="windowSplashScreenIconBackgroundColor">@android:color/transparent</item>
+        <item name="android:windowSplashScreenBrandingImage">@drawable/splash_branding_wordmark</item>
+        <item name="android:windowSplashScreenAnimationDuration">1200</item>
     </style>
 </resources>
