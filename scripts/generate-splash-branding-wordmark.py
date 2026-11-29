@@ -97,27 +97,27 @@ def main() -> int:
 
     font_bold = TTFont(r"C:\Windows\Fonts\segoeuib.ttf")
     font_reg = TTFont(r"C:\Windows\Fonts\segoeui.ttf")
-    # 하단 branding 슬롯: 화면 하단 고정 폭(미리보기 0.68rem / 0.52rem 비율에 맞춤)
-    vw, vh = 200, 38
+    # Android 12 branding: 200×80dp 캔버스(높이를 맞춰야 시스템이 확대하지 않음)
+    vw, vh = 200, 80
     cx = vw / 2
-
+    # 미리보기 대비 작은 블록을 캔버스 중앙에 배치
     line1 = text_to_path(
         font_bold,
         "ROUTINE",
-        scale=0.0072,
+        scale=0.0049,
         center_x=cx,
-        baseline_y=16,
-        tracking=10,
+        baseline_y=38,
+        tracking=7,
     )
     line2 = text_to_path(
         font_reg,
         "CHALLENGER",
-        scale=0.0058,
+        scale=0.0039,
         center_x=cx,
-        baseline_y=32,
-        tracking=7,
+        baseline_y=52,
+        tracking=5,
     )
-    dot = "M100,4 m-1.6,0 a1.6,1.6 0 1,1 3.2,0 a1.6,1.6 0 1,1 -3.2,0"
+    dot = "M100,27 m-1.1,0 a1.1,1.1 0 1,1 2.2,0 a1.1,1.1 0 1,1 -2.2,0"
 
     xml = f"""<?xml version="1.0" encoding="utf-8"?>
 <vector xmlns:android="http://schemas.android.com/apk/res/android"

@@ -5,7 +5,7 @@
 - 벡터: `android/app/src/main/res/drawable/rc_brand_mark.xml`
 - 런처·스플래시 재생성(PNG): 저장소 루트에서  
   `powershell -ExecutionPolicy Bypass -File scripts\rasterize-capacitor-icons.ps1`
-- APK 반영: `node scripts\build-apk.mjs`
+- APK 반영: `apps/capacitor/android` 에서 `gradlew.bat assembleDebug` (보조: `node scripts/build-apk.mjs`)
 
 색상: 배경 `#F5F6F8`, 포인트 `#0D9668`, 링 `#D5D9E0`, 체크 `#101418`
 
@@ -19,7 +19,7 @@ apps/capacitor/resources/splash-preview.html
 
 PowerShell: `Invoke-Item .\apps\capacitor\resources\splash-preview.html`
 
-실기 확인: `node scripts/build-apk.mjs` 후 재설치 (API 31+ 에서 아이콘 AVD 동작).
+실기 확인: `assembleDebug` 후 재설치. 중앙 아이콘은 **288dp 슬롯 안 108dp** 그래픽, 하단 이름은 **200×80dp** 브랜딩 캔버스 안 작은 워드마크(API 31+).
 
 워드마크 벡터 재생성(Windows, Segoe UI → path):
 
