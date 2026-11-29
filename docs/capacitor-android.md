@@ -108,11 +108,11 @@ pnpm build:mobile
 
 ## 문제 해결
 
-| 증상      | 조치                                                    |
-| --------- | ------------------------------------------------------- |
+| 증상                    | 조치                                                                    |
+| ----------------------- | ----------------------------------------------------------------------- |
 | 상단이 시계 영역과 겹침 | APK 재빌드(`build-apk.cmd`). 웹 safe-area 반영은 Pages **배포 후** 적용 |
-| 하얀 화면 | Pages URL·인터넷 확인, `.env` URL 끝 슬래시 있어도 무관 |
-| 주소 변경 | `.env` 수정 후 `pnpm mobile:sync`                       |
-| Gradle    | Android Studio에서 SDK 동기화                           |
+| 하얀 화면               | Pages URL·인터넷 확인, `.env` URL 끝 슬래시 있어도 무관                 |
+| 주소 변경               | `.env` 수정 후 `pnpm mobile:sync`                                       |
+| Gradle                  | Android Studio에서 SDK 동기화                                           |
 
 CI·Pages는 웹 전용. Capacitor APK는 로컬 빌드만 (무료 원칙).

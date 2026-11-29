@@ -13,12 +13,10 @@ const jdkCandidates = [
   'C:\\Program Files\\Android\\Android Studio\\jbr',
 ].filter(Boolean);
 
-const javaHome = jdkCandidates.find((candidate) => existsSync(candidate));
+const javaHome = jdkCandidates.find(candidate => existsSync(candidate));
 
 if (!javaHome) {
-  console.error(
-    'JDK를 찾지 못했습니다. JAVA_HOME을 설정하거나 Microsoft JDK 21을 설치하세요.',
-  );
+  console.error('JDK를 찾지 못했습니다. JAVA_HOME을 설정하거나 Microsoft JDK 21을 설치하세요.');
   process.exit(1);
 }
 
@@ -40,5 +38,5 @@ console.log(`JAVA_HOME=${javaHome}`);
 run('npx', ['cap', 'sync'], capacitorDir);
 run('gradlew.bat', ['assembleDebug'], androidDir);
 console.log(
-  `\nAPK: ${path.join(androidDir, 'app', 'build', 'outputs', 'apk', 'debug', 'app-debug.apk')}`,
+  `\nAPK: ${path.join(androidDir, 'app', 'build', 'outputs', 'apk', 'debug', 'app-debug.apk')}`
 );
