@@ -3,11 +3,11 @@
   flex-direction: column;
   box-sizing: border-box;
   width: 100%;
-  min-height: 100vh;
-  min-height: 100dvh;
+  height: 100vh;
+  height: calc(100dvh - env(safe-area-inset-bottom, 0px));
 
   padding-inline: env(safe-area-inset-left, 0) env(safe-area-inset-right, 0);
-  padding-bottom: env(safe-area-inset-bottom, 0);
+  overflow-y: auto;
   background-color: var(--bg-canvas);
 }
 
@@ -69,7 +69,7 @@
 
 .toastRegion {
   position: fixed;
-  bottom: 2.4rem;
+  bottom: calc(2.4rem + env(safe-area-inset-bottom, 0));
   left: 50%;
   z-index: 200;
   pointer-events: none;
