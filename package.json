@@ -18,6 +18,8 @@
     "mobile:sync": "pnpm --filter mobile sync",
     "mobile:android": "pnpm --filter mobile open:android",
     "mobile:run": "pnpm --filter mobile run:android",
+    "mobile:apk:debug": "cmd /c apps\\capacitor\\android\\assemble-debug.cmd",
+    "mobile:apk:release": "cmd /c apps\\capacitor\\android\\assemble-release.cmd",
     "mobile:apk": "node scripts/build-apk.mjs"
   },
   "devDependencies": {

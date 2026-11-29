@@ -30,7 +30,7 @@
 | JSON 백업·가져오기·초기화      | `apps/web/src/components/DataModal/`, `apps/web/src/lib/exportJsonFile.ts` (앱 공유 저장)                               |
 | TalkBack·Next 마커 정리        | `reactFrameworkMarkers.ts`, `ReactFrameworkMarkerCleanup.tsx`, `strip-next-streaming-markers.mjs`                       |
 | 스크린리더 날짜 문구           | `apps/web/src/lib/formatDateA11y.ts`                                                                                    |
-| Capacitor APK·브랜딩           | `apps/capacitor/`, `scripts/build-apk.mjs`, `docs/capacitor-android.md`                                                 |
+| Capacitor APK·브랜딩           | `apps/capacitor/android` `gradlew assemble*`, `docs/capacitor-android.md` (보조: `scripts/build-apk.mjs`)               |
 | 스플래시 AVD·미리보기          | `apps/capacitor/.../splash_brand_animated.xml`, `resources/splash-preview.html`, `generate-splash-branding-wordmark.py` |
 | 데모 스냅샷(전 타이틀)         | `data/fixtures/all-titles-champion.snapshot.json`, `scripts/generate-champion-snapshot.mjs`                             |
 | 프로젝트 소개 문서             | `README.md` (루트)                                                                                                      |
@@ -180,24 +180,25 @@
 
 ### APK 빌드·도구
 
-- `scripts/build-apk.mjs`, 루트 `build-apk.cmd`, `apps/capacitor/android/build-apk.cmd`
+- **기본:** `apps/capacitor/android` → `gradlew.bat assembleDebug` / `assembleRelease`, `assemble-*.cmd`, 루트 `build-apk.cmd`
+- **보조:** `scripts/build-apk.mjs` (`cap sync` + gradlew), `pnpm mobile:apk`
 - JDK 21 (`JAVA_HOME`), Gradle은 `apps/capacitor/android`에서 실행
 
 ### 이슈·해결 (체크리스트)
 
-| 증상 / 원인                                             | 해결                                                                                                       |
-| ------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
-| PowerShell에서 `pnpm` 실행 정책 차단                    | CMD 사용, `Set-ExecutionPolicy -Scope Process Bypass`, 또는 **`node scripts/build-apk.mjs`** (pnpm 불필요) |
-| `android` 폴더에서 `node scripts/build-apk.mjs` 실패    | 스크립트는 **루트** 또는 `build-apk.cmd`                                                                   |
-| CMD에서 `$env:JAVA_HOME=...` 구문 오류                  | CMD는 `set "JAVA_HOME=..."`                                                                                |
-| `colors.xml` 주석에 `--` 포함                           | XML 주석 규칙 — 하이픈 연속 금지, 문구 수정                                                                |
-| `pnpm format:check`가 `build/`, `.cxx/` 검사            | `.prettierignore`·`.gitignore`에 Android 산출물 제외                                                       |
-| Gradle 병렬 + Studio → 파일 잠금 빌드 실패              | Studio 닫고 재빌드 또는 `gradlew clean`                                                                    |
-| 앱 내보내기 후 파일 없음                                | 공유 시트로 Downloads 등에 저장 (배포 웹에 `exportJsonFile` 반영 필요)                                     |
-| PC 브라우저와 앱 데이터 불일치                          | IndexedDB 출처 다름 (`github.io` vs `localhost`) — JSON 이전으로 해결                                      |
-| 웹만 고쳤는데 앱 UI 안 바뀜                             | **Pages CI 배포 후** 앱 재실행 (APK 재설치 불필요)                                                         |
-| `onCreate`에서 WebView null + edge-to-edge 시 상단 겹침 | `decorFitsSystemWindows(true)`를 **`super.onCreate` 전**, 웹 safe-area 병행                                |
-| 구 Capacitor 기본 `splash.png` (11개) 미사용            | **`splash_screen.xml`로 대체 후 삭제**                                                                     |
+| 증상 / 원인                                             | 해결                                                                         |
+| ------------------------------------------------------- | ---------------------------------------------------------------------------- |
+| PowerShell에서 `pnpm` 실행 정책 차단                    | CMD에서 `gradlew assembleDebug`, 또는 `assemble-debug.cmd` / `build-apk.cmd` |
+| Node 보조 스크립트                                      | `node scripts/build-apk.mjs` 는 **루트**에서만 (`cap sync` 포함)             |
+| CMD에서 `$env:JAVA_HOME=...` 구문 오류                  | CMD는 `set "JAVA_HOME=..."`                                                  |
+| `colors.xml` 주석에 `--` 포함                           | XML 주석 규칙 — 하이픈 연속 금지, 문구 수정                                  |
+| `pnpm format:check`가 `build/`, `.cxx/` 검사            | `.prettierignore`·`.gitignore`에 Android 산출물 제외                         |
+| Gradle 병렬 + Studio → 파일 잠금 빌드 실패              | Studio 닫고 재빌드 또는 `gradlew clean`                                      |
+| 앱 내보내기 후 파일 없음                                | 공유 시트로 Downloads 등에 저장 (배포 웹에 `exportJsonFile` 반영 필요)       |
+| PC 브라우저와 앱 데이터 불일치                          | IndexedDB 출처 다름 (`github.io` vs `localhost`) — JSON 이전으로 해결        |
+| 웹만 고쳤는데 앱 UI 안 바뀜                             | **Pages CI 배포 후** 앱 재실행 (APK 재설치 불필요)                           |
+| `onCreate`에서 WebView null + edge-to-edge 시 상단 겹침 | `decorFitsSystemWindows(true)`를 **`super.onCreate` 전**, 웹 safe-area 병행  |
+| 구 Capacitor 기본 `splash.png` (11개) 미사용            | **`splash_screen.xml`로 대체 후 삭제**                                       |
 
 ### 정리·삭제 (Day 04)
 
@@ -287,4 +288,4 @@
 
 ### 확인
 
-- APK: 루트 `node scripts/build-apk.mjs` (JDK 21). 스플래시 변경은 **Pages 배포 불필요**.
+- APK: `apps/capacitor/android` → `gradlew assembleDebug` (JDK 21). 스플래시 변경은 **Pages 배포 불필요**.

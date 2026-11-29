@@ -97,26 +97,27 @@ def main() -> int:
 
     font_bold = TTFont(r"C:\Windows\Fonts\segoeuib.ttf")
     font_reg = TTFont(r"C:\Windows\Fonts\segoeui.ttf")
-    vw, vh = 280, 56
+    # 하단 branding 슬롯: 화면 하단 고정 폭(미리보기 0.68rem / 0.52rem 비율에 맞춤)
+    vw, vh = 200, 38
     cx = vw / 2
 
     line1 = text_to_path(
         font_bold,
         "ROUTINE",
-        scale=0.011,
+        scale=0.0072,
         center_x=cx,
-        baseline_y=28,
-        tracking=12,
+        baseline_y=16,
+        tracking=10,
     )
     line2 = text_to_path(
         font_reg,
         "CHALLENGER",
-        scale=0.0095,
+        scale=0.0058,
         center_x=cx,
-        baseline_y=48,
-        tracking=8,
+        baseline_y=32,
+        tracking=7,
     )
-    dot = "M140,6 m-2.2,0 a2.2,2.2 0 1,1 4.4,0 a2.2,2.2 0 1,1 -4.4,0"
+    dot = "M100,4 m-1.6,0 a1.6,1.6 0 1,1 3.2,0 a1.6,1.6 0 1,1 -3.2,0"
 
     xml = f"""<?xml version="1.0" encoding="utf-8"?>
 <vector xmlns:android="http://schemas.android.com/apk/res/android"

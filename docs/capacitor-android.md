@@ -14,13 +14,13 @@ Expo WebView(`apps/android`)와 같은 생각이고, 껍데기만 Capacitor + An
 
 ## 배포 버전 vs 개발 버전 (헷갈리기 쉬운 부분)
 
-|                            | **배포 앱 (기본)**                                                   | **개발 앱**                                  |
-| -------------------------- | -------------------------------------------------------------------- | -------------------------------------------- |
-| WebView가 여는 UI          | GitHub Pages **최신 main 배포분**                                    | PC `pnpm dev` 주소 (`apps/capacitor/.env`)   |
-| 변경 반영                  | `main` push → CI 배포 후 **앱만 재실행** (APK 재설치 불필요)         | `pnpm mobile:sync` 후 APK 재설치 또는 재실행 |
-| 아이콘·스플래시·상태표시줄 | **APK(네이티브)** 에만 있음 → `node scripts/build-apk.mjs`           | 동일                                         |
-| IndexedDB 데이터           | `github.io` 출처 (PC Chrome과 **별도**)                              | dev URL 출처 (또 별도)                       |
-| JSON 내보내기              | 배포된 웹에 내보내기 수정이 있어야 함. 앱에서는 **공유 시트**로 저장 | 로컬 웹이면 PC와 동일 동작                   |
+|                            | **배포 앱 (기본)**                                                        | **개발 앱**                                  |
+| -------------------------- | ------------------------------------------------------------------------- | -------------------------------------------- |
+| WebView가 여는 UI          | GitHub Pages **최신 main 배포분**                                         | PC `pnpm dev` 주소 (`apps/capacitor/.env`)   |
+| 변경 반영                  | `main` push → CI 배포 후 **앱만 재실행** (APK 재설치 불필요)              | `pnpm mobile:sync` 후 APK 재설치 또는 재실행 |
+| 아이콘·스플래시·상태표시줄 | **APK(네이티브)** 에만 있음 → `gradlew assembleDebug` / `assembleRelease` | 동일                                         |
+| IndexedDB 데이터           | `github.io` 출처 (PC Chrome과 **별도**)                                   | dev URL 출처 (또 별도)                       |
+| JSON 내보내기              | 배포된 웹에 내보내기 수정이 있어야 함. 앱에서는 **공유 시트**로 저장      | 로컬 웹이면 PC와 동일 동작                   |
 
 로컬에서 웹만 고쳤는데 앱이 예전 화면이면 **Pages가 아직 옛날 JS**를 쓰는 것입니다.  
 개발 중 빠르게 보려면 `.env`에 `CAPACITOR_SERVER_URL=http://10.0.2.2:3000`(에뮬레이터) 등을 넣고 `pnpm mobile:sync` → APK 재빌드.
@@ -91,23 +91,48 @@ PC에서 `pnpm dev` 실행 후 `pnpm mobile:sync` → 앱 재실행.
 
 ## 5. APK (로컬)
 
-Android Studio **Build → Build APK(s)** 또는 저장소 **루트**에서 아래 **한 줄** (PowerShell 실행 정책 때문에 `pnpm`이 막혀도 됨):
+**기본:** `apps/capacitor/android` 에서 **Gradle Wrapper** (JDK **21** 권장).
 
-저장소 **루트**(`routine-calendar`)에서만:
+```text
+cd apps\capacitor\android
+gradlew.bat assembleDebug
+gradlew.bat assembleRelease
+```
+
+| 결과              | 경로                                                     |
+| ----------------- | -------------------------------------------------------- |
+| Debug             | `app\build\outputs\apk\debug\app-debug.apk`              |
+| Release (서명 전) | `app\build\outputs\apk\release\app-release-unsigned.apk` |
+
+**CMD 단축** (JAVA_HOME 자동 시도 포함):
+
+| 실행 파일                                     | 동작              |
+| --------------------------------------------- | ----------------- |
+| 루트 `build-apk.cmd`                          | `assembleDebug`   |
+| 루트 `build-apk-release.cmd`                  | `assembleRelease` |
+| `apps\capacitor\android\assemble-debug.cmd`   | `assembleDebug`   |
+| `apps\capacitor\android\assemble-release.cmd` | `assembleRelease` |
+
+**Android Studio:** `apps/capacitor/android` 열기 → **Build → Build APK(s)** 또는 **Build → Generate Signed Bundle / APK** (Release 서명 시).
+
+**pnpm** (Windows, Gradle과 동일):
+
+```text
+pnpm mobile:apk:debug
+pnpm mobile:apk:release
+```
+
+**보조 (Node):** `cap sync`까지 한 번에 — 저장소 **루트**에서만:
 
 ```text
 node scripts/build-apk.mjs
+node scripts/build-apk.mjs release
 ```
 
-또는 루트의 `build-apk.cmd` 더블클릭 / 실행.  
-`apps\capacitor\android`에 있을 때는 `build-apk.cmd` (그 폴더에도 있음) — **`node scripts/build-apk.mjs`는 루트가 아니면 실패**합니다.
+(`pnpm mobile:apk` = 위 debug 보조 스크립트와 동일.)
 
-(`pnpm`도 되는 환경이면 `pnpm mobile:apk` 동일.)
-
-PowerShell에서 `pnpm`이 “스크립트를 실행할 수 없습니다”로 막히면: 터미널을 **명령 프롬프트(CMD)** 로 바꾸거나, 한 번만  
-`Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass` 후 `pnpm` 사용.
-
-수동으로 할 때: **PowerShell**은 `$env:JAVA_HOME = "C:\Program Files\Microsoft\jdk-21.0.13.103-hotspot"` / **CMD**는 `set "JAVA_HOME=C:\Program Files\Microsoft\jdk-21.0.13.103-hotspot"` 후 `apps\capacitor\android`에서 `gradlew.bat assembleDebug`.
+PowerShell에서 `pnpm`이 막히면 **CMD** 또는 `assemble-*.cmd` 더블클릭.  
+`JAVA_HOME`이 없으면: `set "JAVA_HOME=C:\Program Files\Microsoft\jdk-21.0.13.103-hotspot"` (경로는 설치에 맞게).
 
 ## 6. (선택) 앱 안에 HTML 번들
 
@@ -127,6 +152,8 @@ pnpm build:mobile
 | 내보내기 했는데 파일 없음 | WebView는 `download` 미지원. 배포 웹의 **공유 시트 저장** 사용. 네이티브 플러그인은 APK `cap sync` 후 필요 |
 | 하얀 화면                 | Pages URL·인터넷 확인, `.env` URL 끝 슬래시 있어도 무관                                                    |
 | 주소 변경                 | `.env` 수정 후 `pnpm mobile:sync`                                                                          |
+| 스플래시가 미리보기와 다름 (링·로고 겹침) | API 31+는 `splash_screen` 배경만 + 중앙 AVD + 하단 `branding` — 배경 layer-list에 로고·장식 넣으면 **이중 표시**됨. `splash-preview.html`과 동일 구성. |
 | Gradle                    | Android Studio에서 SDK 동기화                                                                              |
+| `mergeReleaseResources` / `merger.xml` 쓰기 실패 (한글: **다른 프로세스가 파일 사용 중**) | ① **Android Studio 종료** ② `gradlew --stop` ③ `app\build` 폴더 삭제 ④ **OneDrive** 해당 폴더 동기화 일시 중지(프로젝트가 `OneDrive\Desktop`에 있음) ⑤ `gradlew assembleRelease` **한 번만** 재실행. Studio와 CLI를 **동시에** 돌리지 않음. |
 
 CI·Pages는 웹 전용. Capacitor APK는 로컬 빌드만 (무료 원칙).

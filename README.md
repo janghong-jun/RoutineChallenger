@@ -15,7 +15,7 @@
 
 **Android**
 
-- **Capacitor** (`apps/capacitor`): GitHub Pages URL WebView **APK 로컬 빌드** 가능 → [`docs/capacitor-android.md`](./docs/capacitor-android.md), `node scripts/build-apk.mjs`
+- **Capacitor** (`apps/capacitor`): GitHub Pages URL WebView **APK 로컬 빌드** 가능 → [`docs/capacitor-android.md`](./docs/capacitor-android.md), `gradlew assembleDebug` / `assembleRelease`
 - **Expo** (`apps/android`): WebView 스캐폴드만, SQLite·로컬 알림 등 본개발은 후속
 
 ## 기술 스택 (요약)
@@ -57,8 +57,9 @@ pnpm type-check
 pnpm format       # Prettier (--write)
 pnpm format:check
 pnpm mobile:sync      # Capacitor에 배포 URL 반영 (기본 GitHub Pages)
-pnpm mobile:android   # Android Studio 열기 (SDK 필요)
-node scripts/build-apk.mjs   # Windows: build-apk.cmd — debug APK 빌드 (JDK 21)
+pnpm mobile:android       # Android Studio 열기 (SDK 필요)
+# APK: apps/capacitor/android 에서 gradlew.bat assembleDebug | assembleRelease
+# 보조: node scripts/build-apk.mjs  /  루트 build-apk.cmd (debug)
 ```
 
 Android 앱은 **배포 URL WebView** — [`docs/capacitor-android.md`](./docs/capacitor-android.md). 번들 빌드만 필요할 때 `pnpm build:mobile`.
@@ -91,7 +92,7 @@ Windows 최초 환경 구성은 `setup.ps1`을 사용할 수 있습니다. 이�
 | 스토리지  | IndexedDB Repository, 스냅샷 import/export, 사용자 루틴 템플릿 DB v2                                                                    |
 | 웹 UI     | 대시보드, 루틴 카드·목록, 통계·주간 바, DateNavigator/react-datepicker 스타일·a11y, 모달 3종, 토스트                                    |
 | 디자인    | 토큰(`variables.scss`), SVG `Icon`, 다크/라이트, rem 스케일(320px 이하), 아이콘 피커(카테고리 색·의미 라벨)                             |
-| 모바일    | Capacitor APK·아이콘/스플래시, 앱 JSON 공유 내보내기, 시스템 바 safe-area, `build-apk.mjs`                                              |
+| 모바일    | Capacitor APK·아이콘/스플래시, 앱 JSON 공유 내보내기, 시스템 바 safe-area, `gradlew assembleDebug` / Release                            |
 | 품질      | Vitest 확장, Playwright 스모크, champion fixture, Prettier ignore(Android 산출물), `REPORTS.md`                                         |
 | 버그 수정 | 가져오기 후 프로필·타이틀 Redux 동기화, 연속 일수 실시간 갱신, 미래 날짜 완료 차단, 타이틀 갤러리 닫기, ESLint `set-state-in-effect` 등 |
 

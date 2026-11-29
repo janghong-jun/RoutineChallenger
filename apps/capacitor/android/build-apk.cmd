@@ -1,4 +1,3 @@
 @echo off
-cd /d "%~dp0..\..\.."
-node scripts\build-apk.mjs
-if errorlevel 1 exit /b %errorlevel%
+REM 기본: debug APK (gradlew assembleDebug)
+call "%~dp0assemble-debug.cmd"
