@@ -1,3 +1,6 @@
+# Markdown — 본문 줄바꿈·표는 수동 유지 (Prettier 미적용)
+**/*.md
+
 node_modules
 .next
 next-env.d.ts

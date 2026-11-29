@@ -146,14 +146,14 @@ pnpm build:mobile
 
 ## 문제 해결
 
-| 증상                      | 조치                                                                                                       |
-| ------------------------- | ---------------------------------------------------------------------------------------------------------- |
-| 상·하단 시스템 바와 겹침  | ① APK 재빌드(`setDecorFitsSystemWindows`·내비 바) ② Pages safe-area **배포**                               |
-| 내보내기 했는데 파일 없음 | WebView는 `download` 미지원. 배포 웹의 **공유 시트 저장** 사용. 네이티브 플러그인은 APK `cap sync` 후 필요 |
-| 하얀 화면                 | Pages URL·인터넷 확인, `.env` URL 끝 슬래시 있어도 무관                                                    |
-| 주소 변경                 | `.env` 수정 후 `pnpm mobile:sync`                                                                          |
-| 스플래시가 미리보기와 다름 (링·로고 겹침) | API 31+는 `splash_screen` 배경만 + 중앙 AVD + 하단 `branding` — 배경 layer-list에 로고·장식 넣으면 **이중 표시**됨. `splash-preview.html`과 동일 구성. |
-| Gradle                    | Android Studio에서 SDK 동기화                                                                              |
+| 증상                                                                                      | 조치                                                                                                                                                                                                                                        |
+| ----------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 상·하단 시스템 바와 겹침                                                                  | ① APK 재빌드(`setDecorFitsSystemWindows`·내비 바) ② Pages safe-area **배포**                                                                                                                                                                |
+| 내보내기 했는데 파일 없음                                                                 | WebView는 `download` 미지원. 배포 웹의 **공유 시트 저장** 사용. 네이티브 플러그인은 APK `cap sync` 후 필요                                                                                                                                  |
+| 하얀 화면                                                                                 | Pages URL·인터넷 확인, `.env` URL 끝 슬래시 있어도 무관                                                                                                                                                                                     |
+| 주소 변경                                                                                 | `.env` 수정 후 `pnpm mobile:sync`                                                                                                                                                                                                           |
+| 스플래시가 미리보기와 다름 (링·로고 겹침)                                                 | API 31+는 `splash_screen` 배경만 + 중앙 AVD + 하단 `branding` — 배경 layer-list에 로고·장식 넣으면 **이중 표시**됨. `splash-preview.html`과 동일 구성.                                                                                      |
+| Gradle                                                                                    | Android Studio에서 SDK 동기화                                                                                                                                                                                                               |
 | `mergeReleaseResources` / `merger.xml` 쓰기 실패 (한글: **다른 프로세스가 파일 사용 중**) | ① **Android Studio 종료** ② `gradlew --stop` ③ `app\build` 폴더 삭제 ④ **OneDrive** 해당 폴더 동기화 일시 중지(프로젝트가 `OneDrive\Desktop`에 있음) ⑤ `gradlew assembleRelease` **한 번만** 재실행. Studio와 CLI를 **동시에** 돌리지 않음. |
 
 CI·Pages는 웹 전용. Capacitor APK는 로컬 빌드만 (무료 원칙).
