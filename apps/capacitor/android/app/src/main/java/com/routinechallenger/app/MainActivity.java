@@ -4,9 +4,7 @@ import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 import androidx.core.splashscreen.SplashScreen;
-import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowCompat;
-import androidx.core.view.WindowInsetsCompat;
 import com.getcapacitor.BridgeActivity;
 import java.util.concurrent.atomic.AtomicBoolean;
 
@@ -25,15 +23,7 @@ public class MainActivity extends BridgeActivity {
 
         super.onCreate(savedInstanceState);
 
-        // 상태표시줄 영역 회피를 위한 Edge-to-Edge 및 상단 인셋 패딩 설정
-        WindowCompat.setDecorFitsSystemWindows(getWindow(), false);
-
-        if (getBridge() != null && getBridge().getWebView() != null) {
-            ViewCompat.setOnApplyWindowInsetsListener(getBridge().getWebView(), (v, windowInsets) -> {
-                int statusBarHeight = windowInsets.getInsets(WindowInsetsCompat.Type.statusBars()).top;
-                v.setPadding(v.getPaddingLeft(), statusBarHeight, v.getPaddingRight(), v.getPaddingBottom());
-                return windowInsets;
-            });
-        }
+        // 상태표시줄 영역을 앱 영역에서 완전히 제외 (시스템 윈도우 인셋 자동 적용)
+        WindowCompat.setDecorFitsSystemWindows(getWindow(), true);
     }
 }
