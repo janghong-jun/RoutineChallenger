@@ -12,3 +12,13 @@ Thumbs.db
 *.log
 data/routine-challenger.json
 apps/web/public/data/routine-challenger.json
+
+# Android / Gradle
+**/.cxx/
+**/android/**/build/
+apps/android/android/build/
+
+# Capacitor (cap sync)
+apps/capacitor/android/app/src/main/assets/capacitor.config.json
+apps/capacitor/android/app/src/main/assets/capacitor.plugins.json
+apps/capacitor/android/capacitor-cordova-android-plugins/

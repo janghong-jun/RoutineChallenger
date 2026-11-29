@@ -7,3 +7,13 @@ coverage
 .turbo
 *.log
 pnpm-lock.yaml
+
+# Android Gradle / NDK (로컬 빌드 산출물 — prettier 대상 아님)
+**/.cxx/
+**/android/**/build/
+apps/android/android/build/
+
+# Capacitor sync로 생성되는 네이티브 에셋
+apps/capacitor/android/app/src/main/assets/capacitor.config.json
+apps/capacitor/android/app/src/main/assets/capacitor.plugins.json
+apps/capacitor/android/capacitor-cordova-android-plugins/

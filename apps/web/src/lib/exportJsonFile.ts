@@ -9,7 +9,10 @@ function getCapacitor() {
 /**
  * 브라우저: a[download]. Android WebView/Capacitor: Filesystem + Share(저장·공유 시트).
  */
-export async function exportJsonFile(filename: string, json: string): Promise<'download' | 'share'> {
+export async function exportJsonFile(
+  filename: string,
+  json: string
+): Promise<'download' | 'share'> {
   const cap = getCapacitor();
   if (cap?.isNativePlatform?.()) {
     const { Filesystem, Directory, Encoding } = await import('@capacitor/filesystem');
