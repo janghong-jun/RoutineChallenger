@@ -5,7 +5,9 @@
   width: 100%;
   min-height: 100vh;
   min-height: 100dvh;
-  padding-bottom: env(safe-area-inset-bottom, 0px);
+
+  padding-inline: env(safe-area-inset-left, 0) env(safe-area-inset-right, 0);
+  padding-bottom: env(safe-area-inset-bottom, 0);
   background-color: var(--bg-canvas);
 }
 
