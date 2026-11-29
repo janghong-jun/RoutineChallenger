@@ -75,15 +75,24 @@ export const CreateRoutineModal: React.FC<CreateRoutineModalProps> = ({
 
   useModalAccessibility(true, dialogRef, onClose, { initialFocusRef: templatesTabRef });
 
-  const loadUserTemplates = useCallback(async () => {
+  const refreshUserTemplates = useCallback(async () => {
     const storage = getStorageContainer();
     const items = await storage.userRoutineTemplates.getAll();
     setUserTemplates(items);
   }, []);
 
   useEffect(() => {
-    void loadUserTemplates();
-  }, [loadUserTemplates]);
+    let cancelled = false;
+    const storage = getStorageContainer();
+
+    void storage.userRoutineTemplates.getAll().then(items => {
+      if (!cancelled) setUserTemplates(items);
+    });
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   useEffect(() => {
     const moveFocus = () => {
@@ -235,7 +244,7 @@ export const CreateRoutineModal: React.FC<CreateRoutineModalProps> = ({
       resetForm();
       setActiveTab('templates');
     }
-    await loadUserTemplates();
+    await refreshUserTemplates();
   };
 
   const handleUpdateUserTemplate = async (e: React.FormEvent) => {
@@ -250,7 +259,7 @@ export const CreateRoutineModal: React.FC<CreateRoutineModalProps> = ({
 
     const storage = getStorageContainer();
     await storage.userRoutineTemplates.update(payload);
-    await loadUserTemplates();
+    await refreshUserTemplates();
     resetForm();
     setActiveTab('templates');
   };
