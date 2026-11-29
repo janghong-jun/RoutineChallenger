@@ -13,7 +13,7 @@
 | 3 | EXP·타이틀·공휴일·테스트 | 완료 |
 | 4 | 일 마감·누락 복구·미완료 토스트 | 완료 |
 | 5 | 통계·차트·JSON 백업 | 완료 |
-| 6 | Vitest·E2E·CI·Pages 배포 | 완료 |
+| 6 | Vitest·CI·Pages 배포 | 완료 |
 | 7 | Capacitor APK (Pages WebView) | 1차 완료 |
 
 ## 시간순 요약
@@ -30,7 +30,7 @@
 
 ### 2026-11-29 (낮)
 
-- Phase 3~6: EXP 정산, 마감·토스트, 통계, Playwright·Pages workflow
+- Phase 3~6: EXP 정산, 마감·토스트, 통계, Vitest·Pages workflow
 - DatePicker·아이콘 피커·템플릿·DataModal(내보내기/가져오기/초기화)
 - 버그: JSON 가져오기 후 타이틀 동기화, 연속일 즉시 반영, 미래일 완료 차단 등
 - Prettier·CI `format:check`, README 정리
@@ -72,7 +72,11 @@
 
 - 웹: OS 푸시 없음, 진입 시 미완료 토스트만
 - 앱(URL 모드): 오프라인 불가, UI 변경은 **Pages 배포** 후 앱 재실행
-- E2E 확대, 향후 **DB·앱 푸시** (Capacitor, `AGENTS.md` 9장)
+- 향후 **DB·앱 푸시** (Capacitor, `AGENTS.md` 9장)
+
+### 2026-11-30 (정리)
+
+- Playwright E2E(`e2e/`, `test:e2e`) 제거 — CI 미사용, Vitest로 검증 유지
 
 ### 2026-11-30 (Expo 제거)
 

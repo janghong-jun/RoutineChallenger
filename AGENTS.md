@@ -37,7 +37,6 @@ Routine Challenger는 사용자의 자기관리 및 습관 형성을 지원하�
 - pnpm
 - Turborepo
 - Vitest
-- Playwright
 - ESLint
 - Prettier
 - Git
@@ -383,12 +382,11 @@ routine-challenger/
 ### Phase 6. 웹 테스트 및 배포
 
 1. Vitest 단위 테스트
-2. Playwright E2E 테스트
-3. 주요 기능 통합 테스트
-4. Next.js 정적 내보내기 설정
-5. GitHub Actions CI/CD 구성
-6. GitHub Pages 배포
-7. 실제 배포 환경 검증
+2. 주요 기능 통합 테스트(Vitest)
+3. Next.js 정적 내보내기 설정
+4. GitHub Actions CI/CD 구성
+5. GitHub Pages 배포
+6. 실제 배포 환경 검증
 
 GitHub Pages 배포는 Next.js 정적 내보내기(output: 'export')를 기준으로 한다.
 
@@ -450,7 +448,7 @@ Routine Challenger는 웹과 Android에서 동일한 루틴 및 성장 규칙을
 - 비즈니스 로직과 UI 분리
 - IndexedDB 로컬 데이터 관리 (웹·Capacitor WebView)
 - Apache ECharts 데이터 시각화
-- Vitest 및 Playwright 테스트
+- Vitest 테스트
 - GitHub Actions CI/CD
 - Capacitor 기반 Android APK (WebView)
 

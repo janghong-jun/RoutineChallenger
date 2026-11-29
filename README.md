@@ -15,7 +15,7 @@
 
 ## 스택·구조 (짧게)
 
-Next.js · TypeScript · Redux Toolkit · ECharts · pnpm/Turborepo · Vitest · Playwright
+Next.js · TypeScript · Redux Toolkit · ECharts · pnpm/Turborepo · Vitest
 
 `apps/web` · `packages/{core,store,storage,types,ui}` · `data/` · `apps/capacitor`
 
