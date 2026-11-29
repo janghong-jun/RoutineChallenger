@@ -10,7 +10,8 @@
     "test": "turbo run test",
     "test:e2e": "playwright test",
     "type-check": "turbo run type-check",
-    "dev:android": "pnpm --filter android dev"
+    "dev:android": "pnpm --filter android start",
+    "dev:app": "pnpm --filter android start:clear"
   },
   "devDependencies": {
     "@playwright/test": "^1.56.1",

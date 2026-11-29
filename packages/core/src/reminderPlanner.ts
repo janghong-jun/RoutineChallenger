@@ -51,6 +51,39 @@ export function getDueReminderSlot(
   return null;
 }
 
+/** 개발·검증용: `NEXT_PUBLIC_REMINDER_TEST=12:26` 형식, 해당 시각부터 5분 구간 */
+export function getDueTestReminderSlot(
+  testTime: string,
+  now: Date = new Date(),
+): { slot: ReminderSlot; date: string } | null {
+  const parts = testTime.trim().split(':');
+  if (parts.length !== 2) return null;
+
+  const hour = Number(parts[0]);
+  const minuteStart = Number(parts[1]);
+  if (
+    Number.isNaN(hour) ||
+    Number.isNaN(minuteStart) ||
+    hour < 0 ||
+    hour > 23 ||
+    minuteStart < 0 ||
+    minuteStart > 59
+  ) {
+    return null;
+  }
+
+  const { date, hour: curHour, minute: curMinute } = getKoreaTimeParts(now);
+  if (curHour !== hour || curMinute < minuteStart || curMinute > minuteStart + 4) {
+    return null;
+  }
+
+  return { slot: '23:00', date };
+}
+
+export function reminderTestStorageKey(date: string, testTime: string): string {
+  return `rc_reminder_test_${date}_${testTime.replace(':', '')}`;
+}
+
 export function buildReminderMessage(slot: ReminderSlot, pendingCount: number): string {
   if (pendingCount <= 0) return '';
   if (slot === '23:00') {

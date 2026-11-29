@@ -5,8 +5,10 @@ import { useAppSelector } from '@routine-challenger/store';
 import {
   buildReminderMessage,
   getDueReminderSlot,
+  getDueTestReminderSlot,
   listPendingRoutinesForDate,
   reminderStorageKey,
+  reminderTestStorageKey,
 } from '@routine-challenger/core';
 
 export interface RoutineReminderPayload {
@@ -15,6 +17,12 @@ export interface RoutineReminderPayload {
 }
 
 const POLL_MS = 30_000;
+const TEST_POLL_MS = 5_000;
+
+const reminderTestTime =
+  typeof process.env.NEXT_PUBLIC_REMINDER_TEST === 'string'
+    ? process.env.NEXT_PUBLIC_REMINDER_TEST.trim()
+    : '';
 
 export function useRoutineReminders(onReminder: (payload: RoutineReminderPayload) => void) {
   const { todayDate, selectedDate } = useAppSelector(state => state.date);
@@ -30,14 +38,18 @@ export function useRoutineReminders(onReminder: (payload: RoutineReminderPayload
     if (selectedDate !== todayDate) return;
 
     const check = () => {
-      const due = getDueReminderSlot(new Date());
+      const now = new Date();
+      const testDue = reminderTestTime ? getDueTestReminderSlot(reminderTestTime, now) : null;
+      const due = testDue ?? getDueReminderSlot(now);
       if (!due || due.date !== todayDate) return;
 
       const records = Object.values(recordsMap);
       const pending = listPendingRoutinesForDate(routines, records, todayDate);
       if (pending.length === 0) return;
 
-      const storageKey = reminderStorageKey(due.date, due.slot);
+      const storageKey = testDue
+        ? reminderTestStorageKey(due.date, reminderTestTime)
+        : reminderStorageKey(due.date, due.slot);
       if (sessionStorage.getItem(storageKey)) return;
 
       sessionStorage.setItem(storageKey, '1');
@@ -55,7 +67,7 @@ export function useRoutineReminders(onReminder: (payload: RoutineReminderPayload
     };
 
     check();
-    const timer = window.setInterval(check, POLL_MS);
+    const timer = window.setInterval(check, reminderTestTime ? TEST_POLL_MS : POLL_MS);
     return () => window.clearInterval(timer);
   }, [recordsMap, routines, selectedDate, todayDate]);
 }

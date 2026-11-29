@@ -1,117 +1,142 @@
-# Android 하이브리드 앱 가이드
+# React Native(Expo) 하이브리드 앱 가이드
 
-Routine Challenger Android는 **1단계 하이브리드(WebView)** → **2단계 네이티브 UI + SQLite** 순으로 확장합니다.  
-서버 연동·계정 동기화는 포함하지 않습니다.
+> **현재: Phase 7 보류** — 웹만 `pnpm dev`로 개발합니다. Expo는 필요할 때만 `pnpm dev:android`로 별도 실행하세요.
+
+Routine Challenger의 모바일 앱은 **Android Studio 네이티브 프로젝트가 아니라**  
+`apps/android`의 **React Native + Expo** 앱입니다.
+
+| 구분 | 이 프로젝트 |
+|------|-------------|
+| 스택 | **React Native**, **Expo 58** (Play Store Expo Go와 동일), TypeScript |
+| 1단계 UI | RN `WebAppShell` + `react-native-webview` (웹 앱 표시) |
+| 서버 | 없음 (로컬·WebView IndexedDB) |
+
+**Android Studio는 필수가 아닙니다.**  
+폰에 **Expo Go**만 설치하고, 배포된 **HTTPS 웹 URL**을 WebView에 넣는 방식이 기본 흐름입니다.
+
+---
 
 ## 준비된 것
 
 | 경로 | 내용 |
 |------|------|
-| `apps/android` | Expo 52 + React Native, `WebAppShell`(WebView) |
-| `packages/storage/sqlite` | SQLite 저장소 스텁 (7b에서 구현) |
-| `packages/core`, `types` | 웹과 동일 비즈니스 규칙 재사용 |
+| `apps/android` | Expo + RN, `App.tsx`, `WebAppShell` |
+| `packages/storage/sqlite` | 2단계용 SQLite 스텁 |
+| `packages/core`, `types` | 웹과 공유 비즈니스 로직 |
 
 ## 하이브리드란?
 
-- **지금(1단계)**: 네이티브 **껍데기** 안에 **웹 앱 전체**를 `react-native-webview`로 표시합니다.
-- 데이터·루틴·EXP는 웹과 동일하게 **브라우저 저장소(IndexedDB)** 를 씁니다(WebView 내부).
-- **나중(2단계)**: 화면은 RN으로 직접 그리고, 저장은 `packages/storage/sqlite`, 차트만 WebView(ECharts) 등으로 나눕니다.
+1. **지금(1단계)**: RN 앱 껍데기 → WebView에 **웹앱 전체** 로드  
+2. **나중(2단계)**: RN 화면 + SQLite, 차트만 WebView 등
 
-## 사전 요구사항 (Windows)
+---
 
-웹 개발이 끝난 뒤 Android를 시작할 때만 설치합니다 (`AGENTS.md`).
+## 권장: React Native + Expo Go (Android Studio 없음)
 
-1. **Android Studio** (SDK, Platform Tools, Emulator)
-2. **JDK 17** (Android Studio 번들 또는 별도 설치)
-3. 환경 변수: `ANDROID_HOME`, PATH에 `platform-tools`
-4. (선택) USB 디버깅 가능한 실제 기기
+### 사전 준비
 
-Expo Go만으로는 **로컬 IP/WebView + IndexedDB** 테스트가 제한될 수 있어, APK/개발 빌드(`expo run:android`)를 권장합니다.
+1. PC: Node.js, pnpm (이미 웹 개발 환경)
+2. **Android 폰**: [Expo Go](https://play.google.com/store/apps/details?id=host.exp.exponent) 설치
+3. PC와 폰이 **같은 Wi‑Fi** (QR 로 Metro 연결)
+4. **GitHub Pages 등 HTTPS**에 올라간 웹 앱 URL (로컬 `http://`는 Expo Go WebView에서 막히는 경우가 많음)
 
-## 1. 의존성 설치
-
-저장소 루트에서:
+### 1) 설치
 
 ```powershell
 cd C:\Users\kbhj0\OneDrive\Desktop\routine-calendar
 pnpm install
 ```
 
-## 2. 웹 URL 설정
+### 2) 웹 URL
 
-`apps/android/.env.example`을 복사해 `apps/android/.env` 생성:
+```powershell
+copy apps\android\.env.example apps\android\.env
+```
+
+`.env` 예 (끝에 `/` 없이):
 
 ```env
 EXPO_PUBLIC_WEB_APP_URL=https://YOUR_USER.github.io/routine-challenger
 ```
 
-로컬 개발 시:
-
-| 환경 | URL |
-|------|-----|
-| 안드로이드 **에뮬레이터** + PC에서 `pnpm dev` (웹) | `http://10.0.2.2:3000` |
-| **실기기** + PC와 같은 Wi‑Fi | `http://PC의_LAN_IP:3000` |
-
-Next dev 서버는 루트에서 `pnpm dev`로 띄웁니다. `next dev`는 기본적으로 `0.0.0.0`이 아니면 LAN에서 접속이 안 될 수 있으므로, 실기기 테스트 시 웹 `package.json`의 dev를 `next dev -H 0.0.0.0`으로 바꾸거나 GitHub Pages 빌드 URL을 쓰는 편이 낫습니다.
-
-## 3. 앱 실행
+### 3) RN 개발 서버 실행
 
 ```powershell
-# 터미널 1 — 웹 (로컬 URL 쓸 때)
-pnpm dev
-
-# 터미널 2 — Expo
 pnpm dev:android
 ```
 
-또는:
+`pnpm dev`는 **웹(Next)만** 띄웁니다. 예전처럼 `turbo run dev`가 Expo까지 같이 켜지 않습니다.
+
+터미널에 **QR 코드**가 뜨면 Expo Go로 스캔합니다.  
+앱이 열리면 WebView에 위 URL의 웹이 표시됩니다.
+
+> Metro는 JS 번들만 제공합니다. **실제 기능·데이터는 WebView 안 웹앱**이 담당합니다.
+
+### 4) 확인
+
+- 홈, 루틴 체크, 날짜, 통계가 웹과 동일하게 동작하는지
+- 앱 재실행 후 WebView 안 데이터(IndexedDB) 유지 여부
+
+---
+
+## 로컬 웹(`pnpm dev`)으로 RN에서 보고 싶을 때
+
+Expo Go + `http://LAN_IP:3000` 조합은 기기·버전에 따라 불안정할 수 있습니다.  
+**우선 GitHub Pages(HTTPS)로 배포 URL을 쓰는 것을 권장**합니다.
+
+로컬을 꼭 쓸 경우:
 
 ```powershell
-cd apps/android
+# 터미널 1
 pnpm dev
 ```
 
-- 터미널에서 `a` → Android 에뮬레이터
-- QR 코드 → Expo Go (배포 HTTPS URL일 때만 간단)
+`.env`:
 
-**개발 빌드(APK on device/emulator):**
-
-```powershell
-cd apps/android
-pnpm android
+```env
+EXPO_PUBLIC_WEB_APP_URL=http://192.168.x.x:3000
 ```
 
-최초 1회는 `expo prebuild`가 필요할 수 있습니다(`expo run:android`가 처리).
+PC LAN IP는 `ipconfig`로 확인하고, Next가 외부 접속을 받도록 `next dev -H 0.0.0.0` 설정이 필요할 수 있습니다(웹 `package.json` dev 스크립트).
 
-## 4. 동작 확인
+---
 
-1. WebView에 웹 홈이 뜨는지
-2. 루틴 체크, 날짜 변경, 통계 등 웹과 동일하게 동작하는지
-3. 앱을 껐다 켜도 WebView 안 데이터가 유지되는지 (IndexedDB)
+## 선택: 로컬 APK / 에뮬레이터 (Android Studio + Gradle)
 
-## 5. 로컬 APK (무료, AGENTS 정책)
+**React Native 경로를 바꾸는 것이 아니라**, 같은 `apps/android` 프로젝트를 **네이티브 빌드**하는 추가 단계입니다.  
+Expo Go만으로 충분하면 **설치하지 않아도 됩니다** (`AGENTS.md`).
 
-```powershell
-cd apps/android
-npx expo run:android --variant release
-```
+필요할 때만:
 
-생성된 APK는 `android/app/build/outputs/apk/` 아래를 확인합니다. Play 스토어·유료 빌드 서비스는 사용하지 않습니다.
+1. Android Studio (SDK), JDK 17
+2. `cd apps/android` → `pnpm android` (`expo run:android`)
+3. 릴리스 APK: `npx expo run:android --variant release`  
+   출력: `android/app/build/outputs/apk/` (유료 빌드 서비스·Play 스토어 배포 없음)
 
-## 6. 이후 로드맵 (2단계)
+에뮬레이터에서 로컬 웹 테스트: `http://10.0.2.2:3000`
 
-- `expo-notifications`로 **백그라운드 리마인더** (웹은 포그라운드 한계)
-- `packages/storage/src/sqlite`에 Repository 구현 + `@routine-challenger/store` 연결
-- RN 화면으로 루틴 목록·체크 UI 이전, 통계 차트만 WebView
+---
+
+## 이후 로드맵 (RN 2단계)
+
+- `expo-notifications` — 백그라운드 리마인더
+- `packages/storage/src/sqlite` + Redux store
+- RN 컴포넌트로 화면 이전 (웹 SCSS/Next UI는 그대로 두지 않음)
+
+---
 
 ## 문제 해결
 
-- **흰 화면**: `EXPO_PUBLIC_WEB_APP_URL` 오타, HTTP 차단(일부 기기는 HTTPS만), PC 방화벽
-- **10.0.2.2 안 됨**: 에뮬레이터인지 확인 (실기기면 LAN IP)
-- **IndexedDB 초기화**: WebView 데이터 삭제 시 웹과 동일하게 초기화됨 → JSON 백업 사용
+| 증상 | 조치 |
+|------|------|
+| **파란 화면 / SDK mismatch** | Play Store에서 **Expo Go 최신 업데이트** · 프로젝트는 **Expo 58** (`apps/android`). 업데이트 후 `pnpm install` → `pnpm dev:android` **캐시 삭제**: `pnpm exec expo start -c` |
+| **DevTools 500 + MIME `application/json`** | Metro 번들 실패. 루트 `pnpm install` 후 `pnpm start:clear` (apps/android). pnpm 모노레포는 루트 `.npmrc`의 `public-hoist-pattern` 필요 — 저장소에 이미 포함됨 |
+| 흰 화면 | `EXPO_PUBLIC_WEB_APP_URL` 확인, **HTTPS** 권장 |
+| Expo Go 연결 실패 | 같은 Wi‑Fi, 방화벽, `pnpm dev:android` 재시작 |
+| 웹만 되고 앱만 안 됨 | Metro 로그·WebView HTTP 오류(HTTPS로 전환) |
 
-## 모노레포 참고
+## 모노레포
 
-- Metro: `apps/android/metro.config.js`가 `packages/*` watch
-- 웹 전용 패키지(`@routine-challenger/ui` SCSS, Next)는 앱에서 import하지 않습니다
-- React 버전: **웹 19 / 앱 18** (Expo 52). 공유 로직은 `core`·`types` 중심으로 맞춥니다.
+- Metro: `apps/android/metro.config.js` → `packages/*` watch
+- 앱에서 `@routine-challenger/ui`(SCSS), Next 코드 import 금지
+- React **웹 19 / RN 19.3** (Expo 58) — 공유는 `core`·`types` 위주

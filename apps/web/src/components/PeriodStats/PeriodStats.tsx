@@ -214,7 +214,7 @@ function buildChartOption(
 }
 
 export const PeriodStats: React.FC = () => {
-  const [period, setPeriod] = useState<StatsPeriod>('month');
+  const [period, setPeriod] = useState<StatsPeriod>('week');
   const { todayDate } = useAppSelector(state => state.date);
   const routines = useAppSelector(state => state.routine.routines);
   const recordsMap = useAppSelector(state => state.record.recordsMap);

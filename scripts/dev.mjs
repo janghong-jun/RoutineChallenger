@@ -7,10 +7,10 @@ const devProcess =
   process.platform === 'win32'
     ? spawn(
         process.env.ComSpec || 'cmd.exe',
-        ['/d', '/s', '/c', 'pnpm.cmd exec turbo run dev --ui=stream'],
+        ['/d', '/s', '/c', 'pnpm.cmd exec turbo run dev --filter=web --ui=stream'],
         { stdio: 'inherit' },
       )
-    : spawn(pnpmCommand, ['exec', 'turbo', 'run', 'dev', '--ui=stream'], {
+    : spawn(pnpmCommand, ['exec', 'turbo', 'run', 'dev', '--filter=web', '--ui=stream'], {
         stdio: 'inherit',
       });
 

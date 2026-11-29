@@ -1,5 +1,6 @@
 .expo/
 dist/
+export/
 web-build/
 *.jks
 *.p8

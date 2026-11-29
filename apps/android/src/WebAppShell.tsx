@@ -6,14 +6,18 @@ import {
   Text,
   View,
 } from 'react-native';
-import { WebView, type WebViewMessageEvent } from 'react-native-webview';
+import WebView from 'react-native-webview';
+import type { WebViewMessageEvent, WebViewProps } from 'react-native-webview';
+
+/** RN 0.88 + React 19에서 WebView JSX 타입 충돌 우회 */
+const HybridWebView = WebView as unknown as React.ComponentType<WebViewProps>;
 
 export interface WebAppShellProps {
   url: string;
 }
 
 export const WebAppShell: React.FC<WebAppShellProps> = ({ url }) => {
-  const webRef = useRef<WebView>(null);
+  const webRef = useRef<React.ElementRef<typeof WebView>>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -41,7 +45,8 @@ export const WebAppShell: React.FC<WebAppShellProps> = ({ url }) => {
         </View>
       ) : null}
 
-      <WebView
+      <HybridWebView
+        // @ts-expect-error react-native-webview ref types vs React 19
         ref={webRef}
         source={{ uri: url }}
         style={styles.webview}
@@ -50,13 +55,13 @@ export const WebAppShell: React.FC<WebAppShellProps> = ({ url }) => {
           setError(null);
         }}
         onLoadEnd={() => setLoading(false)}
-        onError={syntheticEvent => {
+        onError={event => {
           setLoading(false);
-          setError(syntheticEvent.nativeEvent.description || '페이지를 불러오지 못했습니다.');
+          setError(event.nativeEvent.description || '페이지를 불러오지 못했습니다.');
         }}
-        onHttpError={syntheticEvent => {
-          if (syntheticEvent.nativeEvent.statusCode >= 400) {
-            setError(`HTTP ${syntheticEvent.nativeEvent.statusCode}`);
+        onHttpError={event => {
+          if (event.nativeEvent.statusCode >= 400) {
+            setError(`HTTP ${event.nativeEvent.statusCode}`);
           }
         }}
         onMessage={onMessage}
@@ -87,7 +92,7 @@ const styles = StyleSheet.create({
     backgroundColor: 'transparent',
   },
   loadingOverlay: {
-    ...StyleSheet.absoluteFillObject,
+    ...StyleSheet.absoluteFill,
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: 'rgba(245, 246, 248, 0.75)',
