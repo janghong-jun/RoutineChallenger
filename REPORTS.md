@@ -1,5 +1,17 @@
 # 프로젝트 데일리 리포트
 
+## 작업 진행 플로우
+
+| 순서 | 작업 진행 | 상태 |
+| --- | --- | --- |
+| 1 | 웹 개발 환경, 모노레포, 공통 코어·스토리지·상태 관리 구성 | 완료 |
+| 2 | 웹 UI 개편, 반응형 DatePicker, 키보드 접근성 개선 | 완료 |
+| 3 | EXP 정산, 타이틀·공휴일 정책, 중복 정산 방지 및 테스트 | 완료 |
+| 4 | 일일 마감, 누락일 복구, 미달성 루틴 알림 | 완료 |
+| 5 | 주·월·연·전체 통계, 연간 월별 달성률 차트, JSON 가져오기·내보내기 | 완료 |
+| 6 | E2E·CI 검증, 정적 빌드, GitHub Pages 배포 확인 | 진행 중 |
+| 7 | Android 앱 확장 | 웹 안정화 후 |
+
 ## Day 01 (2026-11-27 ~ 11-28)
 
 ### 금일 작업
@@ -50,35 +62,6 @@
 
 ---
 
-## Day 03 (2026-11-29)
-
-### 금일 작업
-
-**Phase 4 — 일일 마감·알림**
-
-- 지난 날짜 미실천 자동 정산(`planDayCloseSettlements`), 완료·취소 시 차감 역정산 연결
-- 앱 실행 중 23:00·23:30 미완료 루틴 알림(토스트, Notification 권한 시 OS 알림)
-- 한국 시각 공통 모듈(`koreaTime`), Vitest 38건 통과
-
-**Phase 5 — 통계**
-
-- 주·월·연·전체 기간 통계·요약(`statsCalculator`)
-- 사이드바 `PeriodStats` 달력 히트맵(ECharts)
-- JSON 가져오기·내보내기 기존 유지
-
-**Phase 6 — 검증·배포 준비**
-
-- Playwright E2E 스모크 2건, CI에 `pnpm test` 단계 추가
-- 로컬 `next build` 정적 빌드 성공
-
-### 미완 / 한계
-
-- 브라우저 종료 상태 정시 알림: 웹 한계(Android는 Expo Notifications 예정)
-- GitHub Pages 실제 배포 검증: push 후 확인 필요
-- **Phase 7 Android**: 웹 안정화 후
-
----
-
 ## Day 02
 
 ### 금일 작업
@@ -112,14 +95,44 @@
 - `apps/web/pnpm-workspace.yaml`, `apps/web/pnpm-lock.yaml`이 남아 있어 `apps/web`에서 `pnpm dev` 실행 시 workspace 오류가 발생할 수 있음 (루트에서 실행하면 정상)
 - `apps/web/src/app/page.module.css`는 사용하지 않는 파일
 
-### 업데이트된 계획표
+---
 
-| 순서 | 작업 범위 | 상태 |
-| --- | --- | --- |
-| Day 01 | 웹 개발 환경, 모노레포, 공통 코어·스토리지·상태 관리 구성 | 완료 |
-| Day 02 | UI 개편, 반응형 DatePicker, 키보드 접근성, 차트 hover 대비 보강 | 완료 |
-| Phase 3 | 성공·취소 정산, 타이틀, 공휴일, 중복 정산 테스트 | 완료 |
-| Phase 4 | 미실천 마감·재정산, 23:00/23:30 실행 중 알림(토스트·Notification) | 완료 |
-| Phase 5 | 주·월·연·전체 통계, 달력 히트맵, JSON 가져오기·내보내기 | 완료 |
-| Phase 6 | Playwright E2E, CI 단위 테스트, 정적 빌드·Pages 워크플로 | 진행 중 |
-| Phase 7 | 웹 안정화 후 Android 앱 확장 | 웹 완료 후 |
+## Day 03 (2026-11-29)
+
+### 금일 작업
+
+**Phase 3 — 경험치 정산 보강**
+
+- 루틴 완료·취소 경험치 정산을 공통 코어 로직(`expSettlement`)으로 분리하고 `RoutineCard`에 연결
+- 같은 루틴·날짜의 중복 지급 방지, 취소 시 실제 잔액 기준 역정산 및 0 하한선 처리
+- 재완료 시 경험치 이력 일관성, 대표 타이틀·프로필 생성 시각 보존 테스트 추가
+
+**Phase 4 — 일일 마감·알림**
+
+- 지난 날짜 미실천 자동 정산(`planDayCloseSettlements`), 완료·취소 시 차감 역정산 연결
+- 앱 실행 중 23:00·23:30 미완료 루틴 알림(토스트, Notification 권한 시 OS 알림)
+- 한국 시각 공통 모듈(`koreaTime`)
+
+**Phase 5 — 통계**
+
+- 주·월·연·전체 기간 통계·요약(`statsCalculator`)과 JSON 가져오기·내보내기 유지
+- 연간 달력 히트맵을 1~12월 월별 달성률 막대 차트로 교체
+- 예정 루틴이 없는 달은 0%와 구분해 회색 막대와 대시로 표시하고, 툴팁에 완료/예정 개수와 달성률 제공
+- 연간 월별 집계 테스트 추가; core 테스트 40건 통과
+
+**Phase 6 — 검증·배포 준비**
+
+- Playwright E2E 스모크 2건, CI에 `pnpm test` 단계 추가
+- 로컬 `next build` 정적 빌드 성공
+
+### 미완 / 한계
+
+- 브라우저 종료 상태 정시 알림: 웹 한계(Android는 Expo Notifications 예정)
+- GitHub Pages 실제 배포 검증: push 후 확인 필요
+- **Phase 7 Android**: 웹 안정화 후
+
+**Phase 7 준비 — Android 하이브리드 스캐폴드**
+
+- `apps/android` Expo 52 + WebView 쉘 (`WebAppShell`)
+- `packages/storage/sqlite` 스텁, `docs/android-hybrid.md` 가이드
+- 루트 `pnpm dev:android`

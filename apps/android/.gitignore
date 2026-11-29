@@ -1,0 +1,10 @@
+.expo/
+dist/
+web-build/
+*.jks
+*.p8
+*.p12
+*.mobileprovision
+.metro-health-check*
+.env
+.env.local
