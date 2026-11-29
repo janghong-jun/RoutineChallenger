@@ -17,12 +17,13 @@ Android는 **Expo + WebView 스캐폴드**만 있으며, 본기능은 웹 완성
 
 ## 기술 스택 (요약)
 
-| 구분 | 스택                                                                          |
-| ---- | ----------------------------------------------------------------------------- |
-| 웹   | Next.js (App Router), React, TypeScript, Redux Toolkit, SCSS Modules, ECharts |
-| 공통 | pnpm, Turborepo, Vitest, Playwright, ESLint, Prettier                         |
-| 저장 | IndexedDB (`packages/storage`), JSON export/import (`schemaVersion` 2)        |
-| 배포 | GitHub Actions, GitHub Pages (`GITHUB_PAGES=true` 빌드)                       |
+| 구분      | 스택                                                                          |
+| --------- | ----------------------------------------------------------------------------- |
+| 웹        | Next.js (App Router), React, TypeScript, Redux Toolkit, SCSS Modules, ECharts |
+| 공통      | pnpm, Turborepo, Vitest, Playwright, ESLint, Prettier                         |
+| 저장      | IndexedDB (`packages/storage`), JSON export/import (`schemaVersion` 2)        |
+| 배포      | GitHub Actions, GitHub Pages (`GITHUB_PAGES=true` 빌드)                       |
+| 모바일 앱 | Capacitor (`apps/capacitor`) — `docs/capacitor-android.md`                    |
 
 ## 저장소 구조
 
@@ -51,7 +52,11 @@ pnpm test:e2e
 pnpm type-check
 pnpm format       # Prettier (--write)
 pnpm format:check
+pnpm mobile:sync      # Capacitor에 배포 URL 반영 (기본 GitHub Pages)
+pnpm mobile:android   # Android Studio 열기 (SDK 필요)
 ```
+
+Android 앱은 **배포 URL WebView** — [`docs/capacitor-android.md`](./docs/capacitor-android.md). 번들 빌드만 필요할 때 `pnpm build:mobile`.
 
 Windows 최초 환경 구성은 `setup.ps1`을 사용할 수 있습니다. 이후 일상 개발은 **반드시 루트**에서 `pnpm dev`를 쓰는 것이 좋습니다 (`apps/web` 단독 실행 시 workspace 경로 이슈 가능).
 
@@ -114,5 +119,6 @@ Windows 최초 환경 구성은 `setup.ps1`을 사용할 수 있습니다. 이�
 
 - [`AGENTS.md`](./AGENTS.md) — Agent·개발자 공통 지침
 - [`REPORTS.md`](./REPORTS.md) — 일자별 작업 리포트
-- [`docs/android-hybrid.md`](./docs/android-hybrid.md) — Android WebView 연동 (예정)
+- [`docs/capacitor-android.md`](./docs/capacitor-android.md) — Capacitor Android (권장)
+- [`docs/android-hybrid.md`](./docs/android-hybrid.md) — Expo WebView (대안)
 - [`data/fixtures/README.md`](./data/fixtures/README.md) — 스냅샷 픽스처

@@ -97,6 +97,7 @@
 **Phase 7 준비**
 
 - `apps/android` Expo WebView 쉘, SQLite 스텁, `docs/android-hybrid.md`
+- **Capacitor** `apps/capacitor` — 기본 **GitHub Pages URL** WebView, `pnpm mobile:sync`, Android 플랫폼, `docs/capacitor-android.md`
 
 ### UI·UX 후속 (Day 03 오후)
 

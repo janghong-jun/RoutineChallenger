@@ -13,7 +13,11 @@
     "format": "prettier --write \"**/*.{ts,tsx,js,mjs,cjs,json,css,scss,md,yml,yaml}\"",
     "format:check": "prettier --check \"**/*.{ts,tsx,js,mjs,cjs,json,css,scss,md,yml,yaml}\"",
     "dev:android": "pnpm --filter android start",
-    "dev:app": "pnpm --filter android start:clear"
+    "dev:app": "pnpm --filter android start:clear",
+    "build:mobile": "pnpm --filter web build:capacitor && pnpm --filter mobile sync",
+    "mobile:sync": "pnpm --filter mobile sync",
+    "mobile:android": "pnpm --filter mobile open:android",
+    "mobile:run": "pnpm --filter mobile run:android"
   },
   "devDependencies": {
     "@playwright/test": "^1.56.1",

@@ -1,0 +1,4 @@
+# Local Capacitor / Android build outputs (platform folder is committed; these are extras)
+.idea/
+*.iml
+local.properties

@@ -1,0 +1,23 @@
+{
+  "name": "mobile",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Capacitor shell for Routine Challenger (loads apps/web static export)",
+  "scripts": {
+    "sync": "cap sync",
+    "copy": "cap copy",
+    "open:android": "cap open android",
+    "run:android": "cap run android",
+    "lint": "echo \"(no lint)\"",
+    "type-check": "echo \"(no types)\"",
+    "build": "echo \"Use pnpm build:mobile from repo root\""
+  },
+  "dependencies": {
+    "@capacitor/android": "^7.4.2",
+    "@capacitor/core": "^7.4.2"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^7.4.2",
+    "dotenv": "^16.4.7"
+  }
+}
