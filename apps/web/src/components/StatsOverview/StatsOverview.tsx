@@ -5,6 +5,7 @@ import dynamic from 'next/dynamic';
 import { useAppSelector } from '@routine-challenger/store';
 import { filterRoutinesForDate } from '@routine-challenger/core';
 import { Icon, IconName } from '@routine-challenger/ui';
+import { formatDateLabelA11y } from '@/lib/formatDateA11y';
 import surfaceStyles from '@/styles/surface.module.scss';
 import styles from './StatsOverview.module.scss';
 
@@ -159,7 +160,7 @@ export const StatsOverview: React.FC = () => {
           {STAT_ITEMS.map(item => (
             <div key={item.key} className={styles.statRow}>
               <dt className={styles.label}>
-                <span className={`${styles.statIcon} ${styles[item.tone]}`}>
+                <span className={`${styles.statIcon} ${styles[item.tone]}`} aria-hidden="true">
                   <Icon name={item.icon} size={16} />
                 </span>
                 {item.label}
@@ -180,8 +181,8 @@ export const StatsOverview: React.FC = () => {
           role="img"
           aria-label={
             hasScheduledToday
-              ? `${selectedDate} 루틴 실천 현황: ${scheduledToday.length}개 중 ${completedToday}개 완료, ${pendingToday}개 남음`
-              : `${selectedDate}에 예정된 루틴이 없습니다`
+              ? `${formatDateLabelA11y(selectedDate)} 루틴 실천 현황: ${scheduledToday.length}개 중 ${completedToday}개 완료, ${pendingToday}개 남음`
+              : `${formatDateLabelA11y(selectedDate)}에 예정된 루틴이 없습니다`
           }
         >
           <ReactECharts
@@ -190,7 +191,7 @@ export const StatsOverview: React.FC = () => {
             opts={{ renderer: 'svg' }}
             style={{ height: '100%', width: '100%' }}
           />
-          <div className={styles.chartCenter}>
+          <div className={styles.chartCenter} aria-hidden="true">
             {hasScheduledToday ? (
               <>
                 <span className={styles.chartPercent}>{progressPercent}%</span>

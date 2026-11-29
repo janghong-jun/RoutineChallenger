@@ -1,13 +1,13 @@
 # Routine Challenger — 프로젝트 리포트
 
-최종 갱신: **2026-11-29**
+최종 갱신: **2026-11-29 (접근성·TalkBack 후속)**
 
 ## 진행 현황 요약
 
 | Phase | 내용                                                                           | 상태                       |
 | ----- | ------------------------------------------------------------------------------ | -------------------------- |
 | 1     | 웹 개발 환경, 모노레포, 공통 타입·스토리지·상태                                | 완료                       |
-| 2     | 웹 UI, DateNavigator·DatePicker, 키보드 접근성                                 | 완료 (후속 UI 다듬기 지속) |
+| 2     | 웹 UI, DateNavigator·DatePicker, 키보드·TalkBack 접근성                        | 완료 (후속 UI 다듬기 지속) |
 | 3     | EXP 정산, 타이틀·공휴일, 중복 정산 방지·테스트                                 | 완료                       |
 | 4     | 일일 마감·누락 복구, 미완료 루틴 안내(토스트)                                  | 완료                       |
 | 5     | 기간별 통계, 연간 월별 달성률 차트, JSON 백업                                  | 완료                       |
@@ -17,20 +17,22 @@
 
 ## 산출물 맵 (참고)
 
-| 영역                           | 경로                                                                                        |
-| ------------------------------ | ------------------------------------------------------------------------------------------- |
-| 코어·테스트                    | `packages/core/`                                                                            |
-| 스토리지(IndexedDB v2, 템플릿) | `packages/storage/`                                                                         |
-| UI 토큰·아이콘·뱃지            | `packages/ui/`                                                                              |
-| 미완료 토스트                  | `apps/web/src/hooks/usePendingRoutineToast.ts`, `reminderPlanner.ts`                        |
-| 날짜 피커                      | `apps/web/src/components/DateNavigator/`                                                    |
-| 루틴 만들기 모달               | `apps/web/src/components/CreateRoutineModal/`                                               |
-| rem 스케일(좁은 뷰포트)        | `apps/web/src/app/globals.css`                                                              |
-| 디자인 토큰                    | `apps/web/src/styles/variables.scss`                                                        |
-| JSON 백업·가져오기·초기화      | `apps/web/src/components/DataModal/`, `apps/web/src/lib/exportJsonFile.ts` (앱 공유 저장)   |
-| Capacitor APK·브랜딩           | `apps/capacitor/`, `scripts/build-apk.mjs`, `docs/capacitor-android.md`                     |
-| 데모 스냅샷(전 타이틀)         | `data/fixtures/all-titles-champion.snapshot.json`, `scripts/generate-champion-snapshot.mjs` |
-| 프로젝트 소개 문서             | `README.md` (루트)                                                                          |
+| 영역                           | 경로                                                                                              |
+| ------------------------------ | ------------------------------------------------------------------------------------------------- |
+| 코어·테스트                    | `packages/core/`                                                                                  |
+| 스토리지(IndexedDB v2, 템플릿) | `packages/storage/`                                                                               |
+| UI 토큰·아이콘·뱃지            | `packages/ui/`                                                                                    |
+| 미완료 토스트                  | `apps/web/src/hooks/usePendingRoutineToast.ts`, `reminderPlanner.ts`                              |
+| 날짜 피커                      | `apps/web/src/components/DateNavigator/`                                                          |
+| 루틴 만들기 모달               | `apps/web/src/components/CreateRoutineModal/`                                                     |
+| rem 스케일(좁은 뷰포트)        | `apps/web/src/app/globals.css`                                                                    |
+| 디자인 토큰                    | `apps/web/src/styles/variables.scss`                                                              |
+| JSON 백업·가져오기·초기화      | `apps/web/src/components/DataModal/`, `apps/web/src/lib/exportJsonFile.ts` (앱 공유 저장)         |
+| TalkBack·Next 마커 정리        | `reactFrameworkMarkers.ts`, `ReactFrameworkMarkerCleanup.tsx`, `strip-next-streaming-markers.mjs` |
+| 스크린리더 날짜 문구           | `apps/web/src/lib/formatDateA11y.ts`                                                              |
+| Capacitor APK·브랜딩           | `apps/capacitor/`, `scripts/build-apk.mjs`, `docs/capacitor-android.md`                           |
+| 데모 스냅샷(전 타이틀)         | `data/fixtures/all-titles-champion.snapshot.json`, `scripts/generate-champion-snapshot.mjs`       |
+| 프로젝트 소개 문서             | `README.md` (루트)                                                                                |
 
 ---
 
@@ -217,3 +219,47 @@
 - Pages 배포 완료 후 앱에서 safe-area·내보내기(공유) 재검증
 - `pnpm format:check` 로컬 = CI와 동일하게 (빌드 폴더 생성 후에도 통과 확인)
 - 기능 변경 시 `docs/capacitor-android.md` 배포 vs 개발 표 유지
+
+---
+
+## Day 04 — 2026-11-29 저녁 (TalkBack·웹 접근성)
+
+### Next.js 스트리밍 마커 (앱 WebView / TalkBack)
+
+- 증상: `<div hidden=""><!--$--><!--/$--></div>` 등 **React/Next 16 정적 HTML 마커**가 TalkBack에서 잡음처럼 읽힘.
+- 대응
+  - 빌드 후 `scripts/strip-next-streaming-markers.mjs` — `out/*.html`에서 hidden 셸·Suspense 주석 묶음 제거 (`web build` / `build:capacitor` 후 자동 실행).
+  - 런타임: `layout` `beforeInteractive` 스크립트 + `ReactFrameworkMarkerCleanup`(MutationObserver)로 하이드레이션 후 재생성 분도 정리.
+- 커밋: `88196c5`, Prettier 후속 `b2b57cf`.
+
+### 텍스트·중복 읽기 개선 (WeeklyTracker 패턴 전역 확산)
+
+**원칙:** 시각용 글자·아이콘은 `aria-hidden`, 의미는 **`aria-label` / `aria-valuetext` / `role="img"` 한 곳**만. `title`만으로 보조 설명하던 부분은 라벨로 통합해 TalkBack 중복 완화.
+
+| 영역                                | 내용                                                                                                |
+| ----------------------------------- | --------------------------------------------------------------------------------------------------- |
+| `WeeklyTracker`                     | 요일·일자·인디케이터 `aria-hidden`, 버튼 `aria-label`에 상태·날짜 통합                              |
+| `Header`                            | 대표 타이틀·EXP·연속일 — 컨테이너 `aria-label`, 숫자·단위 시각 전용                                 |
+| `RoutineList`                       | 카테고리 탭 `aria-label`+`aria-pressed`; 달성 요약 시각 블록 숨김, `progressbar`에 `aria-valuetext` |
+| `StatsOverview` / `PeriodStats`     | 도넛·막대 중앙·연도 안내 문구 시각 전용; 차트는 `aria-label`                                        |
+| `RoutineCard`                       | `aria-label` 있는 액션 버튼 내부 글자 숨김, 삭제·완료 등 `title` 제거·라벨 보강                     |
+| `DateNavigator`                     | `formatDateLabelA11y`, 요일 `aria-describedby`, 달력 헤더 `h3`→`p`                                  |
+| `page` 토스트 / `TitleGalleryModal` | 장식 아이콘·「대표 설정」 중복 텍스트 숨김                                                          |
+
+- 공통: `apps/web/src/lib/formatDateA11y.ts` — ISO → `YYYY년 M월 D일` (스크린리더용).
+
+### 기타 정리 (동일일)
+
+- `data/fixtures/*.lnk` Windows 바로가기 삭제, `.gitignore`에 `*.lnk` (`7140067`).
+- **상태:** 위 접근성 diff는 로컬 반영·리포트 기준; **커밋·푸시는 사용자 요청 시** 진행.
+
+### 미완·한계 (접근성)
+
+- ECharts SVG 내부는 여전히 `role="img"` + 요약 라벨 수준 (세부 막대/조각 포커스는 미제공).
+- `react-datepicker` 달력 그리드 — 키보드·TalkBack 실기 재검증 권장 (좁은 단말·앱 WebView).
+
+### 다음에 보면 좋은 것 (Day 04 저녁 기준)
+
+- Pages 배포 후 **Capacitor + TalkBack**으로 헤더 → 주간 카드 → 달성률 → 차트 순 스윕.
+- 거슬리는 항목(화면·순서) 알려주면 해당 컴포넌트만 추가 조정.
+- 접근성 변경 커밋 후 CI `format:check` 통과 확인.

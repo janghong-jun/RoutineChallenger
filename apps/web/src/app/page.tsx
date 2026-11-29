@@ -102,7 +102,7 @@ export default function Home() {
       <div className={styles.toastRegion} role="status" aria-live="polite" aria-atomic="true">
         {toast?.type === 'title' && (
           <div className={styles.toast}>
-            <span className={styles.toastIcon}>
+            <span className={styles.toastIcon} aria-hidden="true">
               <Icon name="trophy" size={18} />
             </span>
             <div className={styles.toastBody}>
@@ -124,7 +124,7 @@ export default function Home() {
 
         {toast?.type === 'reminder' && (
           <div className={styles.toast}>
-            <span className={`${styles.toastIcon} ${styles.toastIconNotice}`}>
+            <span className={`${styles.toastIcon} ${styles.toastIconNotice}`} aria-hidden="true">
               <Icon name="bell" size={18} />
             </span>
             <div className={styles.toastBody}>

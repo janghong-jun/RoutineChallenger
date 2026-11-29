@@ -52,10 +52,9 @@ export const Header: React.FC<HeaderProps> = ({ onOpenTitleModal, onOpenDataModa
             className={styles.titleButton}
             onClick={onOpenTitleModal}
             aria-label={`대표 타이틀 ${currentTitle?.name || '첫걸음'}. 전체 타이틀 보기`}
-            title="전체 타이틀 확인 및 대표 타이틀 변경"
           >
             <Icon name={getTitleIconName(currentTitle?.id || 'first_step')} size={16} />
-            <span>{currentTitle?.name || '첫걸음'}</span>
+            <span aria-hidden="true">{currentTitle?.name || '첫걸음'}</span>
           </button>
 
           <div
@@ -63,11 +62,15 @@ export const Header: React.FC<HeaderProps> = ({ onOpenTitleModal, onOpenDataModa
             role="status"
             aria-live="polite"
             aria-atomic="true"
-            title="현재 보유 경험치 (성공 시 획득, 일반일 미실천 시 차감)"
+            aria-label={`경험치 ${totalExp.toLocaleString()} EXP. 성공 시 획득, 일반일 미실천 시 차감`}
           >
             <Icon name="zap" size={16} className={styles.expIcon} />
-            <span className={styles.statValue}>{totalExp.toLocaleString()}</span>
-            <span className={styles.statUnit}>EXP</span>
+            <span className={styles.statValue} aria-hidden="true">
+              {totalExp.toLocaleString()}
+            </span>
+            <span className={styles.statUnit} aria-hidden="true">
+              EXP
+            </span>
           </div>
 
           <div
@@ -75,11 +78,15 @@ export const Header: React.FC<HeaderProps> = ({ onOpenTitleModal, onOpenDataModa
             role="status"
             aria-live="polite"
             aria-atomic="true"
-            title="현재 연속 실천 일수"
+            aria-label={`연속 실천 ${currentStreak}일`}
           >
             <Icon name="flame" size={16} className={styles.streakIcon} />
-            <span className={styles.statValue}>{currentStreak}</span>
-            <span className={`${styles.statUnit} ${styles.statUnitTight}`}>일 연속</span>
+            <span className={styles.statValue} aria-hidden="true">
+              {currentStreak}
+            </span>
+            <span className={`${styles.statUnit} ${styles.statUnitTight}`} aria-hidden="true">
+              일 연속
+            </span>
           </div>
         </div>
 
@@ -88,8 +95,7 @@ export const Header: React.FC<HeaderProps> = ({ onOpenTitleModal, onOpenDataModa
             type="button"
             className={styles.themeButton}
             onClick={onOpenDataModal}
-            aria-label="JSON 데이터 관리 열기"
-            title="JSON 데이터 내보내기 및 가져오기"
+            aria-label="JSON 데이터 관리 열기. 내보내기 및 가져오기"
           >
             <Icon name="save" size={18} />
           </button>
@@ -99,7 +105,6 @@ export const Header: React.FC<HeaderProps> = ({ onOpenTitleModal, onOpenDataModa
             onClick={toggleTheme}
             aria-label={theme === 'dark' ? '라이트 모드로 전환' : '다크 모드로 전환'}
             aria-pressed={theme === 'dark'}
-            title={theme === 'dark' ? '라이트 모드로 전환' : '다크 모드로 전환'}
           >
             <Icon name={theme === 'dark' ? 'sun' : 'moon'} size={18} />
           </button>

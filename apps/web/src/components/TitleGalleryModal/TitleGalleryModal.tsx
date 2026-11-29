@@ -62,7 +62,9 @@ export const TitleGalleryModal: React.FC<TitleGalleryModalProps> = ({ isOpen, on
         </div>
 
         <div className={styles.notice} id="title-gallery-notice">
-          <Icon name="info" size={16} />
+          <span aria-hidden="true">
+            <Icon name="info" size={16} />
+          </span>
           <span>
             한 번 획득한 타이틀은 경험치가 차감되더라도 절대 회수되지 않으며 영구 보존됩니다.
           </span>
@@ -81,7 +83,7 @@ export const TitleGalleryModal: React.FC<TitleGalleryModalProps> = ({ isOpen, on
                 }`}
               >
                 <div className={styles.left}>
-                  <div className={styles.icon}>
+                  <div className={styles.icon} aria-hidden="true">
                     <Icon name={isUnlocked ? getTitleIconName(title.id) : 'lock'} size={20} />
                   </div>
                   <div className={styles.info}>
@@ -101,7 +103,7 @@ export const TitleGalleryModal: React.FC<TitleGalleryModalProps> = ({ isOpen, on
                       onClick={() => void handleEquip(title.id)}
                       aria-label={`${title.name} 대표 타이틀로 설정`}
                     >
-                      대표 설정
+                      <span aria-hidden="true">대표 설정</span>
                     </button>
                   )
                 ) : (

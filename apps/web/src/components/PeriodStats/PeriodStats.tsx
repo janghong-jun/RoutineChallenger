@@ -330,7 +330,7 @@ export const PeriodStats: React.FC = () => {
           )}
         </div>
         {period === 'year' && (
-          <p className={styles.chartNote}>
+          <p className={styles.chartNote} aria-hidden="true">
             막대는 월별 달성률입니다. 회색 막대와 —는 예정된 루틴이 없는 달을 뜻합니다.
           </p>
         )}

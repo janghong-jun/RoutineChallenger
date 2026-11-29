@@ -3,6 +3,7 @@
 import React, { useSyncExternalStore } from 'react';
 import { useAppDispatch, useAppSelector, setSelectedDate } from '@routine-challenger/store';
 import { defaultHolidayService } from '@routine-challenger/core';
+import { formatDateLabelA11y } from '@/lib/formatDateA11y';
 import styles from './WeeklyTracker.module.scss';
 
 export const WeeklyTracker: React.FC = () => {
@@ -70,7 +71,7 @@ export const WeeklyTracker: React.FC = () => {
             day.isToday ? styles.isToday : ''
           }`}
           onClick={() => dispatch(setSelectedDate(day.dateString))}
-          aria-label={`${day.dateString}, ${day.dayLabel}요일${
+          aria-label={`${formatDateLabelA11y(day.dateString)}, ${day.dayLabel}요일${
             day.isToday ? ', 오늘' : ''
           }${day.isSelected ? ', 선택됨' : ''}${
             day.hasCompleted ? ', 완료 기록 있음' : day.isHoliday ? ', 휴식일' : ''
@@ -81,12 +82,14 @@ export const WeeklyTracker: React.FC = () => {
             className={`${styles.dayName} ${
               day.isHoliday && !day.isWeekend ? styles.isHolidayLabel : ''
             }`}
+            aria-hidden="true"
           >
             {day.dayLabel}
           </span>
-          <span className={styles.dateNum}>{day.dayNumber}</span>
+          <span className={styles.dateNum} aria-hidden="true">
+            {day.dayNumber}
+          </span>
           <div
-            title={day.hasCompleted ? '루틴 완료' : day.isHoliday ? '휴일' : '미완료'}
             aria-hidden="true"
             className={`${styles.indicator} ${
               day.hasCompleted ? styles.hasDone : day.isHoliday ? styles.isHoliday : ''

@@ -307,13 +307,6 @@ export const RoutineCard: React.FC<RoutineCardProps> = ({
               ? '완료 취소'
               : '완료로 표시'
         }`}
-        title={
-          isFutureDay && !isCompleted
-            ? '해당 날짜가 되기 전에는 완료할 수 없습니다'
-            : isCompleted
-              ? '완료 취소'
-              : '실천 완료 체크'
-        }
       >
         {/* 체크 표시는 완료 시 선이 그려지는 모션으로 나타난다. */}
         <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" className={styles.checkIcon}>
@@ -337,8 +330,10 @@ export const RoutineCard: React.FC<RoutineCardProps> = ({
           <DifficultyBadge level={routine.difficultyLevel} />
           <span className={styles.metaItem}>
             <Icon name={routine.targetType === 'TIME' ? 'clock' : 'target'} size={14} />
-            {routine.targetValue}
-            {routine.targetUnit}
+            <span>
+              {routine.targetValue}
+              {routine.targetUnit}
+            </span>
           </span>
           <span className={styles.metaItem}>누적 성공 {cumulativeCompletions}회</span>
         </div>
@@ -357,10 +352,9 @@ export const RoutineCard: React.FC<RoutineCardProps> = ({
               className={styles.levelUpButton}
               onClick={handleLevelUp}
               aria-label={`${routine.title} 난이도 ${nextDifficulty}단계로 승급`}
-              title={`Lv.${nextDifficulty}로 승급하고 목표를 올립니다.`}
             >
               <Icon name="arrow-up" size={14} strokeWidth={2.2} />
-              <span>난이도 승급</span>
+              <span aria-hidden="true">난이도 승급</span>
             </button>
           )}
 
@@ -369,7 +363,6 @@ export const RoutineCard: React.FC<RoutineCardProps> = ({
             className={styles.actionButton}
             onClick={handleTogglePause}
             aria-label={`${routine.title} ${routine.status === 'ACTIVE' ? '일시정지' : '다시 시작'}`}
-            title={routine.status === 'ACTIVE' ? '루틴 일시정지' : '루틴 다시 시작'}
           >
             <Icon name={routine.status === 'ACTIVE' ? 'pause' : 'play'} size={16} />
           </button>
@@ -378,8 +371,7 @@ export const RoutineCard: React.FC<RoutineCardProps> = ({
             type="button"
             className={`${styles.actionButton} ${styles.dangerAction}`}
             onClick={handleDelete}
-            aria-label={`${routine.title} 삭제`}
-            title="루틴 삭제 (기존 기록 보존)"
+            aria-label={`${routine.title} 삭제. 기존 실천 기록은 보존됩니다`}
           >
             <Icon name="trash" size={16} />
           </button>

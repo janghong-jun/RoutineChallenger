@@ -58,10 +58,11 @@ export const RoutineList: React.FC<RoutineListProps> = ({ onOpenCreateModal, onT
                 selectedCategory === tab.value ? styles.active : ''
               }`}
               aria-pressed={selectedCategory === tab.value}
+              aria-label={`${tab.label} 카테고리${selectedCategory === tab.value ? ', 선택됨' : ''}`}
               onClick={() => dispatch(setSelectedCategory(tab.value))}
             >
               {tab.icon && <Icon name={tab.icon} size={14} />}
-              <span>{tab.label}</span>
+              <span aria-hidden="true">{tab.label}</span>
             </button>
           ))}
         </div>
@@ -74,7 +75,7 @@ export const RoutineList: React.FC<RoutineListProps> = ({ onOpenCreateModal, onT
 
       {totalCount > 0 && (
         <section className={styles.summary} aria-label="오늘의 달성 현황">
-          <div className={styles.summaryInfo}>
+          <div className={styles.summaryInfo} aria-hidden="true">
             <span className={styles.summaryTitle}>
               {isAllDone ? (
                 <>
@@ -96,8 +97,17 @@ export const RoutineList: React.FC<RoutineListProps> = ({ onOpenCreateModal, onT
             aria-valuemin={0}
             aria-valuemax={100}
             aria-valuenow={progressPercent}
+            aria-valuetext={
+              isAllDone
+                ? `오늘 루틴을 모두 완료했습니다. ${completedCount}개 중 ${totalCount}개 완료, ${progressPercent}퍼센트`
+                : `${completedCount}개 중 ${totalCount}개 완료, ${progressPercent}퍼센트`
+            }
           >
-            <span className={styles.fill} style={{ width: `${progressPercent}%` }} />
+            <span
+              className={styles.fill}
+              style={{ width: `${progressPercent}%` }}
+              aria-hidden="true"
+            />
           </div>
         </section>
       )}
@@ -117,7 +127,7 @@ export const RoutineList: React.FC<RoutineListProps> = ({ onOpenCreateModal, onT
         </ul>
       ) : (
         <div className={styles.emptyState}>
-          <span className={styles.emptyIcon}>
+          <span className={styles.emptyIcon} aria-hidden="true">
             <Icon name="target" size={24} />
           </span>
           <h2 className={styles.emptyTitle}>

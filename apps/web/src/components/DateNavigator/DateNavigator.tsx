@@ -12,6 +12,7 @@ import {
   setSelectedDate,
 } from '@routine-challenger/store';
 import { HolidayBadge, Icon } from '@routine-challenger/ui';
+import { formatDateLabelA11y } from '@/lib/formatDateA11y';
 import { lockPageScroll } from '../../hooks/useModalAccessibility';
 import styles from './DateNavigator.module.scss';
 
@@ -107,7 +108,8 @@ export const DateNavigator: React.FC = () => {
               popperPlacement="bottom"
               popperProps={{ strategy: 'fixed' }}
               calendarIconClassName={styles.calendarIcon}
-              ariaLabel="날짜 선택, 달력 열기"
+              ariaLabel={`${formatDateLabelA11y(selectedDate)}, 달력에서 날짜 변경`}
+              ariaDescribedBy="date-nav-weekday"
               showPopperArrow={false}
               withPortal={isMobileLayout}
               onCalendarOpen={() => {
@@ -143,7 +145,9 @@ export const DateNavigator: React.FC = () => {
                   >
                     <Icon name="chevron-left" size={16} />
                   </button>
-                  <h3 className={styles.calendarMonth}>{formatCalendarYearMonth(date)}</h3>
+                  <p className={styles.calendarMonth} aria-live="polite">
+                    {formatCalendarYearMonth(date)}
+                  </p>
                   <button
                     type="button"
                     className={styles.calendarNavButton}
@@ -158,6 +162,7 @@ export const DateNavigator: React.FC = () => {
           </h2>
           <p className={styles.dateMeta}>
             <span
+              id="date-nav-weekday"
               className={styles.weekday}
               data-weekend={weekdayIndex === 0 ? 'sun' : weekdayIndex === 6 ? 'sat' : undefined}
             >
