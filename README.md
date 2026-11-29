@@ -11,7 +11,7 @@
 - 타이틀, 통계·차트, JSON 백업/복원
 - 미완료 안내: **앱 진입 시 토스트** (푸시 없음)
 
-**Android:** Capacitor APK → GitHub Pages WebView ([`docs/capacitor-android.md`](./docs/capacitor-android.md)). Expo(`apps/android`)는 스캐폴드만.
+**Android:** Capacitor APK → GitHub Pages WebView ([`docs/capacitor-android.md`](./docs/capacitor-android.md)).
 
 ## 스택·구조 (짧게)
 
@@ -48,6 +48,5 @@ APK: `apps/capacitor/android`에서 `gradlew.bat assembleDebug` (JDK 21). 보조
 | [`AGENTS.md`](./AGENTS.md) | 프로젝트 규칙 |
 | [`REPORTS.md`](./REPORTS.md) | 시간순 작업 요약 |
 | [`docs/capacitor-android.md`](./docs/capacitor-android.md) | APK·URL·스플래시 |
-| [`docs/android-hybrid.md`](./docs/android-hybrid.md) | Expo WebView (예정) |
 
 배포: GitHub Actions → Pages (`deploy.yml`).

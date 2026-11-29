@@ -24,16 +24,13 @@ Routine Challenger는 사용자의 자기관리 및 습관 형성을 지원하�
 - Apache ECharts
 - IndexedDB
 
-### Android (웹 완성 후 진행)
+### Android (Capacitor)
 
-- React Native
-- Expo
-- TypeScript
-- Redux Toolkit
-- SQLite
-- AsyncStorage (간단한 설정 데이터)
-- Expo Notifications
-- React Native WebView + ECharts
+- Capacitor 7 (`apps/capacitor`)
+- GitHub Pages URL WebView (기본) 또는 정적 `webDir` 번들
+- APK 로컬 빌드 (`gradlew assembleDebug` / `assembleRelease`)
+- 앱 데이터: WebView 내 **IndexedDB** (웹과 동일 출처·스키마)
+- 향후 로컬 알림·푸시는 Capacitor 플러그인 검토 (9장)
 
 ### Development
 
@@ -210,7 +207,7 @@ Routine Challenger는 사용자의 자기관리 및 습관 형성을 지원하�
 
 웹에서는 echarts-for-react를 활용한다.
 
-Android에서는 React Native WebView를 통해 ECharts를 표시하는 방식을 사용한다.
+Android(Capacitor WebView)에서는 웹과 같이 echarts-for-react로 ECharts를 표시한다.
 
 차트 데이터 계산 로직은 공통 패키지에서 관리한다.
 
@@ -222,11 +219,11 @@ Android에서는 React Native WebView를 통해 ECharts를 표시하는 방식�
 - 저장소 접근은 Repository 패턴으로 추상화
 - UI에서 IndexedDB에 직접 접근하지 않음
 
-### Android
+### Android (Capacitor WebView)
 
-- SQLite를 기본 저장소로 사용
-- AsyncStorage는 간단한 설정 데이터에 한정하여 사용
-- 저장소 접근은 Repository 패턴으로 추상화
+- 루틴·실천 등 앱 데이터는 **IndexedDB** (웹과 동일, Pages 출처 기준)
+- 저장소 접근은 Repository 패턴 유지 (`packages/storage` IndexedDB 구현)
+- 오프라인 번들·로컬 전용 저장이 필요해지면 그때 Capacitor·저장 전략을 별도 확정
 
 ### 공통 정책
 
@@ -256,8 +253,8 @@ routine-challenger/
 ├── apps/
 │   ├── web/
 │   │   └── Next.js
-│   └── android/
-│       └── React Native + Expo
+│   └── capacitor/
+│       └── Capacitor Android (APK)
 │
 ├── packages/
 │   ├── core/
@@ -401,20 +398,11 @@ GitHub Pages 배포는 Next.js 정적 내보내기(output: 'export')를 기준�
 
 웹 버전의 주요 기능이 완성된 후 진행한다.
 
-**Capacitor APK**( `apps/capacitor` · `docs/capacitor-android.md` )는 GitHub Pages URL WebView 껍데기로 1차 완료했다. Expo 본앱·SQLite·로컬 알림은 아래 순서를 따른다.
+**Capacitor APK**(`apps/capacitor` · `docs/capacitor-android.md`)는 GitHub Pages URL WebView로 **1차 완료**다.
 
-1. Android 개발 환경 설치
-2. Android Studio 및 SDK 설정
-3. React Native + Expo 프로젝트 구성
-4. 공통 비즈니스 로직 연결
-5. SQLite 저장소 구현
-6. Android 화면 구성
-7. 로컬 알림 구현
-8. ECharts WebView 연결
-9. Android 테스트
-10. Gradle 기반 APK 로컬 빌드
+유지·보강 예: 아이콘·스플래시·safe-area, JSON 공유 내보내기, (선택) `webDir` 오프라인 번들, 로컬 알림 플러그인.
 
-Android 개발을 시작할 시점에 필요한 프로그램과 설치 방법을 별도로 안내한다.
+Android 빌드: JDK 21, `apps/capacitor/android`에서 Gradle. 상세는 `docs/capacitor-android.md`.
 
 ## 9. 향후 확장
 
@@ -460,10 +448,10 @@ Routine Challenger는 웹과 Android에서 동일한 루틴 및 성장 규칙을
 - Redux Toolkit 상태 관리
 - 모노레포 및 공통 패키지 설계
 - 비즈니스 로직과 UI 분리
-- IndexedDB 및 SQLite 로컬 데이터 관리
+- IndexedDB 로컬 데이터 관리 (웹·Capacitor WebView)
 - Apache ECharts 데이터 시각화
 - Vitest 및 Playwright 테스트
 - GitHub Actions CI/CD
-- React Native 기반 Android 확장
+- Capacitor 기반 Android APK (WebView)
 
 초기 목표는 완성도 높은 웹 서비스를 구현하고 무료 환경에서 안정적으로 배포하는 것이다.

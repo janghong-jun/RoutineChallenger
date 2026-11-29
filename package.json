@@ -12,8 +12,6 @@
     "type-check": "turbo run type-check",
     "format": "prettier --write \"**/*.{ts,tsx,js,mjs,cjs,json,css,scss,yml,yaml}\"",
     "format:check": "prettier --check \"**/*.{ts,tsx,js,mjs,cjs,json,css,scss,yml,yaml}\"",
-    "dev:android": "pnpm --filter android start",
-    "dev:app": "pnpm --filter android start:clear",
     "build:mobile": "pnpm --filter web build:capacitor && pnpm --filter mobile sync",
     "mobile:sync": "pnpm --filter mobile sync",
     "mobile:android": "pnpm --filter mobile open:android",

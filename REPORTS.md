@@ -14,8 +14,7 @@
 | 4 | 일 마감·누락 복구·미완료 토스트 | 완료 |
 | 5 | 통계·차트·JSON 백업 | 완료 |
 | 6 | Vitest·E2E·CI·Pages 배포 | 완료 |
-| 7a | Capacitor APK (Pages WebView) | 1차 완료 |
-| 7b | Expo 본앱·SQLite·알림 | 예정 |
+| 7 | Capacitor APK (Pages WebView) | 1차 완료 |
 
 ## 시간순 요약
 
@@ -73,4 +72,8 @@
 
 - 웹: OS 푸시 없음, 진입 시 미완료 토스트만
 - 앱(URL 모드): 오프라인 불가, UI 변경은 **Pages 배포** 후 앱 재실행
-- Expo 본앱(7b), E2E 확대, 향후 **DB·앱 푸시만** (`AGENTS.md` 9장)
+- E2E 확대, 향후 **DB·앱 푸시** (Capacitor, `AGENTS.md` 9장)
+
+### 2026-11-30 (Expo 제거)
+
+- 미사용 `apps/android`(Expo)·`docs/android-hybrid.md` 삭제, Android는 **Capacitor만** 유지
