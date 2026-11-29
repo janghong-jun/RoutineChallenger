@@ -1,6 +1,9 @@
 import type { Metadata } from 'next';
+import Script from 'next/script';
 import 'react-datepicker/dist/react-datepicker.css';
 import './globals.css';
+import { ReactFrameworkMarkerCleanup } from '@/components/ReactFrameworkMarkerCleanup';
+import { FRAMEWORK_MARKER_CLEANUP_SCRIPT } from '@/lib/reactFrameworkMarkers';
 import { StoreProvider } from '@/providers/StoreProvider';
 
 export const metadata: Metadata = {
@@ -18,6 +21,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="ko" data-theme="light" suppressHydrationWarning>
       <body>
+        <Script id="rc-framework-marker-cleanup" strategy="beforeInteractive">
+          {FRAMEWORK_MARKER_CLEANUP_SCRIPT}
+        </Script>
+        <ReactFrameworkMarkerCleanup />
         <a href="#main-content" className="skip-link">
           본문 바로가기
         </a>

@@ -4,8 +4,8 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "next build",
-    "build:capacitor": "cross-env CAPACITOR=true next build",
+    "build": "next build && node ../../scripts/strip-next-streaming-markers.mjs",
+    "build:capacitor": "cross-env CAPACITOR=true next build && node ../../scripts/strip-next-streaming-markers.mjs",
     "start": "next start",
     "lint": "eslint .",
     "type-check": "tsc --noEmit"
