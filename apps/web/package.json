@@ -11,6 +11,9 @@
     "type-check": "tsc --noEmit"
   },
   "dependencies": {
+    "@capacitor/core": "^7.4.2",
+    "@capacitor/filesystem": "^7.1.4",
+    "@capacitor/share": "^7.0.2",
     "@reduxjs/toolkit": "^2.15.0",
     "@routine-challenger/core": "workspace:*",
     "@routine-challenger/data": "workspace:*",

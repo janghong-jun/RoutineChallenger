@@ -9,21 +9,17 @@ import com.getcapacitor.BridgeActivity;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 public class MainActivity extends BridgeActivity {
-    private static final long MIN_SPLASH_MS = 3_000L; // 3초
+    private static final long MIN_SPLASH_MS = 3_000L;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
-        // 스플래시 화면 3초 유지
         SplashScreen splashScreen = SplashScreen.installSplashScreen(this);
         AtomicBoolean keepSplash = new AtomicBoolean(true);
         splashScreen.setKeepOnScreenCondition(keepSplash::get);
-
         new Handler(Looper.getMainLooper())
             .postDelayed(() -> keepSplash.set(false), MIN_SPLASH_MS);
 
-        super.onCreate(savedInstanceState);
-
-        // 상태표시줄 영역을 앱 영역에서 완전히 제외 (시스템 윈도우 인셋 자동 적용)
         WindowCompat.setDecorFitsSystemWindows(getWindow(), true);
+        super.onCreate(savedInstanceState);
     }
 }

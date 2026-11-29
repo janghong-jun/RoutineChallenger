@@ -12,6 +12,19 @@ Expo WebView(`apps/android`)와 같은 생각이고, 껍데기만 Capacitor + An
 | 설정     | `apps/capacitor/capacitor.config.ts`, `apps/capacitor/.env`                      |
 | Android  | `apps/capacitor/android/`                                                        |
 
+## 배포 버전 vs 개발 버전 (헷갈리기 쉬운 부분)
+
+| | **배포 앱 (기본)** | **개발 앱** |
+| --- | --- | --- |
+| WebView가 여는 UI | GitHub Pages **최신 main 배포분** | PC `pnpm dev` 주소 (`apps/capacitor/.env`) |
+| 변경 반영 | `main` push → CI 배포 후 **앱만 재실행** (APK 재설치 불필요) | `pnpm mobile:sync` 후 APK 재설치 또는 재실행 |
+| 아이콘·스플래시·상태표시줄 | **APK(네이티브)** 에만 있음 → `node scripts/build-apk.mjs` | 동일 |
+| IndexedDB 데이터 | `github.io` 출처 (PC Chrome과 **별도**) | dev URL 출처 (또 별도) |
+| JSON 내보내기 | 배포된 웹에 내보내기 수정이 있어야 함. 앱에서는 **공유 시트**로 저장 | 로컬 웹이면 PC와 동일 동작 |
+
+로컬에서 웹만 고쳤는데 앱이 예전 화면이면 **Pages가 아직 옛날 JS**를 쓰는 것입니다.  
+개발 중 빠르게 보려면 `.env`에 `CAPACITOR_SERVER_URL=http://10.0.2.2:3000`(에뮬레이터) 등을 넣고 `pnpm mobile:sync` → APK 재빌드.
+
 ## 1. URL 지정 (한 번)
 
 ```powershell
@@ -110,7 +123,8 @@ pnpm build:mobile
 
 | 증상                    | 조치                                                                    |
 | ----------------------- | ----------------------------------------------------------------------- |
-| 상단이 시계 영역과 겹침 | APK 재빌드(`build-apk.cmd`). 웹 safe-area 반영은 Pages **배포 후** 적용 |
+| 상단이 시계 영역과 겹침 | ① APK 재빌드(`MainActivity` `setDecorFitsSystemWindows`) ② Pages에 헤더 safe-area **배포** |
+| 내보내기 했는데 파일 없음 | WebView는 `download` 미지원. 배포 웹의 **공유 시트 저장** 사용. 네이티브 플러그인은 APK `cap sync` 후 필요 |
 | 하얀 화면               | Pages URL·인터넷 확인, `.env` URL 끝 슬래시 있어도 무관                 |
 | 주소 변경               | `.env` 수정 후 `pnpm mobile:sync`                                       |
 | Gradle                  | Android Studio에서 SDK 동기화                                           |

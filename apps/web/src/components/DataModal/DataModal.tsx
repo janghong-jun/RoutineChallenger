@@ -5,6 +5,7 @@ import { getStorageContainer, isAppDataSnapshot } from '@routine-challenger/stor
 import { Icon } from '@routine-challenger/ui';
 import type { AppDataSnapshot } from '@routine-challenger/types';
 import { useModalAccessibility } from '@/hooks/useModalAccessibility';
+import { exportJsonFile } from '@/lib/exportJsonFile';
 import styles from './DataModal.module.scss';
 
 interface DataModalProps {
@@ -34,16 +35,13 @@ export const DataModal: React.FC<DataModalProps> = ({ onClose }) => {
 
     try {
       const snapshot = await getStorageContainer().exportSnapshot();
-      const blob = new Blob([JSON.stringify(snapshot, null, 2)], {
-        type: 'application/json',
-      });
-      const url = URL.createObjectURL(blob);
-      const link = document.createElement('a');
-      link.href = url;
-      link.download = `routine-challenger-${new Date().toISOString().slice(0, 10)}.json`;
-      link.click();
-      URL.revokeObjectURL(url);
-      setStatus('JSON 파일을 내보냈습니다.');
+      const filename = `routine-challenger-${new Date().toISOString().slice(0, 10)}.json`;
+      const mode = await exportJsonFile(filename, JSON.stringify(snapshot, null, 2));
+      setStatus(
+        mode === 'share'
+          ? '공유·저장 메뉴에서 JSON을 Downloads 등에 저장하세요.'
+          : 'JSON 파일을 내보냈습니다.'
+      );
     } catch (error) {
       setStatus(error instanceof Error ? error.message : '내보내기에 실패했습니다.');
     } finally {
