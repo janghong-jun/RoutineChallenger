@@ -51,7 +51,7 @@ export function getDueReminderSlot(
   return null;
 }
 
-/** 개발·검증용: `NEXT_PUBLIC_REMINDER_TEST=12:26` 형식, 해당 시각부터 5분 구간 */
+/** 개발·검증용: `NEXT_PUBLIC_REMINDER_TEST=12:26` — 당일 그 시각 이후~자정 전까지 대상 */
 export function getDueTestReminderSlot(
   testTime: string,
   now: Date = new Date(),
@@ -73,9 +73,9 @@ export function getDueTestReminderSlot(
   }
 
   const { date, hour: curHour, minute: curMinute } = getKoreaTimeParts(now);
-  if (curHour !== hour || curMinute < minuteStart || curMinute > minuteStart + 4) {
-    return null;
-  }
+  const nowTotal = curHour * 60 + curMinute;
+  const testTotal = hour * 60 + minuteStart;
+  if (nowTotal < testTotal) return null;
 
   return { slot: '23:00', date };
 }

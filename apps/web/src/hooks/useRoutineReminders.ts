@@ -17,7 +17,7 @@ export interface RoutineReminderPayload {
 }
 
 const POLL_MS = 30_000;
-const TEST_POLL_MS = 5_000;
+const TEST_POLL_MS = 60_000;
 
 const reminderTestTime =
   typeof process.env.NEXT_PUBLIC_REMINDER_TEST === 'string'
