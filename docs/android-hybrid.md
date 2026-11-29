@@ -5,11 +5,11 @@
 Routine Challenger의 모바일 앱은 **Android Studio 네이티브 프로젝트가 아니라**  
 `apps/android`의 **React Native + Expo** 앱입니다.
 
-| 구분 | 이 프로젝트 |
-|------|-------------|
-| 스택 | **React Native**, **Expo 58** (Play Store Expo Go와 동일), TypeScript |
-| 1단계 UI | RN `WebAppShell` + `react-native-webview` (웹 앱 표시) |
-| 서버 | 없음 (로컬·WebView IndexedDB) |
+| 구분     | 이 프로젝트                                                           |
+| -------- | --------------------------------------------------------------------- |
+| 스택     | **React Native**, **Expo 58** (Play Store Expo Go와 동일), TypeScript |
+| 1단계 UI | RN `WebAppShell` + `react-native-webview` (웹 앱 표시)                |
+| 서버     | 없음 (로컬·WebView IndexedDB)                                         |
 
 **Android Studio는 필수가 아닙니다.**  
 폰에 **Expo Go**만 설치하고, 배포된 **HTTPS 웹 URL**을 WebView에 넣는 방식이 기본 흐름입니다.
@@ -18,15 +18,15 @@ Routine Challenger의 모바일 앱은 **Android Studio 네이티브 프로젝�
 
 ## 준비된 것
 
-| 경로 | 내용 |
-|------|------|
-| `apps/android` | Expo + RN, `App.tsx`, `WebAppShell` |
-| `packages/storage/sqlite` | 2단계용 SQLite 스텁 |
-| `packages/core`, `types` | 웹과 공유 비즈니스 로직 |
+| 경로                      | 내용                                |
+| ------------------------- | ----------------------------------- |
+| `apps/android`            | Expo + RN, `App.tsx`, `WebAppShell` |
+| `packages/storage/sqlite` | 2단계용 SQLite 스텁                 |
+| `packages/core`, `types`  | 웹과 공유 비즈니스 로직             |
 
 ## 하이브리드란?
 
-1. **지금(1단계)**: RN 앱 껍데기 → WebView에 **웹앱 전체** 로드  
+1. **지금(1단계)**: RN 앱 껍데기 → WebView에 **웹앱 전체** 로드
 2. **나중(2단계)**: RN 화면 + SQLite, 차트만 WebView 등
 
 ---
@@ -127,13 +127,13 @@ Expo Go만으로 충분하면 **설치하지 않아도 됩니다** (`AGENTS.md`)
 
 ## 문제 해결
 
-| 증상 | 조치 |
-|------|------|
-| **파란 화면 / SDK mismatch** | Play Store에서 **Expo Go 최신 업데이트** · 프로젝트는 **Expo 58** (`apps/android`). 업데이트 후 `pnpm install` → `pnpm dev:android` **캐시 삭제**: `pnpm exec expo start -c` |
-| **DevTools 500 + MIME `application/json`** | Metro 번들 실패. 루트 `pnpm install` 후 `pnpm start:clear` (apps/android). pnpm 모노레포는 루트 `.npmrc`의 `public-hoist-pattern` 필요 — 저장소에 이미 포함됨 |
-| 흰 화면 | `EXPO_PUBLIC_WEB_APP_URL` 확인, **HTTPS** 권장 |
-| Expo Go 연결 실패 | 같은 Wi‑Fi, 방화벽, `pnpm dev:android` 재시작 |
-| 웹만 되고 앱만 안 됨 | Metro 로그·WebView HTTP 오류(HTTPS로 전환) |
+| 증상                                       | 조치                                                                                                                                                                         |
+| ------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **파란 화면 / SDK mismatch**               | Play Store에서 **Expo Go 최신 업데이트** · 프로젝트는 **Expo 58** (`apps/android`). 업데이트 후 `pnpm install` → `pnpm dev:android` **캐시 삭제**: `pnpm exec expo start -c` |
+| **DevTools 500 + MIME `application/json`** | Metro 번들 실패. 루트 `pnpm install` 후 `pnpm start:clear` (apps/android). pnpm 모노레포는 루트 `.npmrc`의 `public-hoist-pattern` 필요 — 저장소에 이미 포함됨                |
+| 흰 화면                                    | `EXPO_PUBLIC_WEB_APP_URL` 확인, **HTTPS** 권장                                                                                                                               |
+| Expo Go 연결 실패                          | 같은 Wi‑Fi, 방화벽, `pnpm dev:android` 재시작                                                                                                                                |
+| 웹만 되고 앱만 안 됨                       | Metro 로그·WebView HTTP 오류(HTTPS로 전환)                                                                                                                                   |
 
 ## 모노레포
 

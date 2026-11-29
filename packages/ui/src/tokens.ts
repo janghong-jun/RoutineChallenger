@@ -42,5 +42,5 @@ export const TARGET_TYPE_OPTIONS = (Object.keys(TARGET_TYPE_METADATA) as TargetT
   value => ({
     value,
     ...TARGET_TYPE_METADATA[value],
-  }),
+  })
 );

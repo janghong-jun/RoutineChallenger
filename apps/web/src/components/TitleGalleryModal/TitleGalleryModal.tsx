@@ -14,7 +14,9 @@ interface TitleGalleryModalProps {
 
 export const TitleGalleryModal: React.FC<TitleGalleryModalProps> = ({ isOpen, onClose }) => {
   const dispatch = useAppDispatch();
-  const { titles, selectedTitleId, unlockedTitleIds, totalExp } = useAppSelector(state => state.user);
+  const { titles, selectedTitleId, unlockedTitleIds, totalExp } = useAppSelector(
+    state => state.user
+  );
 
   const dialogRef = useRef<HTMLDivElement>(null);
   useModalAccessibility(isOpen, dialogRef, onClose);
@@ -23,6 +25,7 @@ export const TitleGalleryModal: React.FC<TitleGalleryModalProps> = ({ isOpen, on
 
   const handleEquip = async (titleId: string) => {
     const storage = getStorageContainer();
+    const existing = await storage.userProfile.get();
     dispatch(setSelectedTitle(titleId));
 
     await storage.userProfile.save({
@@ -30,9 +33,11 @@ export const TitleGalleryModal: React.FC<TitleGalleryModalProps> = ({ isOpen, on
       totalExp,
       selectedTitleId: titleId,
       unlockedTitleIds,
-      createdAt: new Date().toISOString(),
+      createdAt: existing?.createdAt ?? new Date().toISOString(),
       updatedAt: new Date().toISOString(),
     });
+
+    onClose();
   };
 
   return (
@@ -93,7 +98,7 @@ export const TitleGalleryModal: React.FC<TitleGalleryModalProps> = ({ isOpen, on
                     <button
                       type="button"
                       className={styles.equipBtn}
-                      onClick={() => handleEquip(title.id)}
+                      onClick={() => void handleEquip(title.id)}
                       aria-label={`${title.name} 대표 타이틀로 설정`}
                     >
                       대표 설정

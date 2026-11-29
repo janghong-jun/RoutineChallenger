@@ -75,7 +75,9 @@ export class IndexedDbExpRepository implements IExpRepository {
   }
 
   async getByRoutineAndDate(routineId: string, date: string): Promise<ExpHistory[]> {
-    const items = await (await getDatabase()).getAllFromIndex('exp_history', 'by-routine', routineId);
+    const items = await (
+      await getDatabase()
+    ).getAllFromIndex('exp_history', 'by-routine', routineId);
     return items.filter(item => item.date === date);
   }
 
@@ -90,7 +92,9 @@ export class IndexedDbUserProfileRepository implements IUserProfileRepository {
   }
 
   async save(profile: UserProfile): Promise<void> {
-    await (await getDatabase()).put('user_profile', {
+    await (
+      await getDatabase()
+    ).put('user_profile', {
       ...profile,
       id: 'current_user_profile',
       updatedAt: new Date().toISOString(),
@@ -103,7 +107,7 @@ export class IndexedDbHolidayRepository implements IHolidayRepository {
     const custom = await (await getDatabase()).getAll('custom_holidays');
     const base = [2025, 2026, 2027].flatMap(year => getHolidaysForYear(year, custom));
     return Array.from(
-      new Map([...base, ...custom].map(holiday => [holiday.date, holiday])).values(),
+      new Map([...base, ...custom].map(holiday => [holiday.date, holiday])).values()
     ).sort((a, b) => a.date.localeCompare(b.date));
   }
 
@@ -154,7 +158,7 @@ export async function replaceDatabaseData(snapshot: {
       'custom_holidays',
       'user_routine_templates',
     ],
-    'readwrite',
+    'readwrite'
   );
   const routines = tx.objectStore('routines');
   const records = tx.objectStore('records');

@@ -56,7 +56,7 @@ export default function Home() {
         reminderTimerRef.current = null;
       }, REMINDER_TOAST_MS);
     },
-    [clearReminderTimer],
+    [clearReminderTimer]
   );
 
   usePendingRoutineToast(handlePendingRoutineToast);
@@ -92,22 +92,12 @@ export default function Home() {
       </div>
 
       {activeModal === 'create' && (
-        <CreateRoutineModal
-          onClose={() => setActiveModal(null)}
-          selectedDate={selectedDate}
-        />
+        <CreateRoutineModal onClose={() => setActiveModal(null)} selectedDate={selectedDate} />
       )}
 
-      <TitleGalleryModal
-        isOpen={activeModal === 'titles'}
-        onClose={() => setActiveModal(null)}
-      />
+      <TitleGalleryModal isOpen={activeModal === 'titles'} onClose={() => setActiveModal(null)} />
 
-      {activeModal === 'data' && (
-        <DataModal
-          onClose={() => setActiveModal(null)}
-        />
-      )}
+      {activeModal === 'data' && <DataModal onClose={() => setActiveModal(null)} />}
 
       <div className={styles.toastRegion} role="status" aria-live="polite" aria-atomic="true">
         {toast?.type === 'title' && (

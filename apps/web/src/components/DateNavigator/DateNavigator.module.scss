@@ -34,7 +34,7 @@
   color: var(--text-secondary);
   background-color: var(--bg-surface-elevated);
   border: 0;
-  border-radius:var(--radius-control);
+  border-radius: var(--radius-control);
   transition:
     color 0.15s ease,
     background-color 0.15s ease;
@@ -111,7 +111,7 @@
   &:focus-visible {
     outline: 0.2rem solid var(--accent);
     outline-offset: 0.2rem;
-    border-radius: var(--radius-control);
+    border-radius: 0.4rem;
   }
 }
 
@@ -135,7 +135,7 @@
   line-height: 1;
   color: var(--text-secondary);
   background-color: var(--bg-surface-elevated);
-  border-radius:var(--radius-control);
+  border-radius: var(--radius-control);
 
   &[data-weekend='sun'] {
     color: var(--weekend-sun);
@@ -155,7 +155,6 @@
   color: var(--border-medium);
 }
 
-
 .todayButton {
   justify-self: end;
   height: 3.6rem;
@@ -165,7 +164,7 @@
   color: var(--ink-text);
   background-color: var(--ink);
   border: 0;
-  border-radius:var(--radius-control);
+  border-radius: var(--radius-control);
   transition:
     background-color 0.15s ease,
     color 0.15s ease;
@@ -205,7 +204,7 @@
   --datepicker-radius: var(--radius-datepicker);
   --datepicker-shell-radius: var(--radius-datepicker-shell);
 
-  margin-top: 0.8rem;
+  margin-top: 0.4rem;
   font-family: inherit;
   font-size: 1.6rem;
   color: var(--text-primary);
@@ -263,7 +262,7 @@
 .calendar :global(.react-datepicker__day--range-end),
 .calendar :global(.react-datepicker__day--outside-month),
 .calendar :global(.react-datepicker__day--disabled) {
-  border-radius: var(--datepicker-radius) !important; 
+  border-radius: var(--datepicker-radius) !important;
 }
 
 .calendar :global(.react-datepicker__header) {
@@ -279,6 +278,7 @@
 
 .calendar :global(.react-datepicker__month-container) {
   width: 100%;
+  padding: 1rem;
 }
 
 .calendar :global(.react-datepicker__day-names),
@@ -384,8 +384,7 @@
 }
 
 /* 키보드 포커스(선택 전): 초록 배경 + 링 — 선택과 구분 */
-.calendar
-  :global(.react-datepicker__day--keyboard-selected:not(.react-datepicker__day--selected)) {
+.calendar :global(.react-datepicker__day--keyboard-selected:not(.react-datepicker__day--selected)) {
   color: var(--accent-text);
   font-weight: 600;
   background-color: var(--cal-day-focus-bg);
@@ -394,9 +393,7 @@
 }
 
 .calendar
-  :global(
-    .react-datepicker__day--keyboard-selected:not(.react-datepicker__day--selected):hover
-  ) {
+  :global(.react-datepicker__day--keyboard-selected:not(.react-datepicker__day--selected):hover) {
   color: var(--accent-text);
   background-color: var(--cal-day-focus-bg);
 }

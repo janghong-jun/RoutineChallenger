@@ -2,11 +2,7 @@
 
 import React from 'react';
 import { RoutineCategory } from '@routine-challenger/types';
-import {
-  useAppDispatch,
-  useAppSelector,
-  setSelectedCategory,
-} from '@routine-challenger/store';
+import { useAppDispatch, useAppSelector, setSelectedCategory } from '@routine-challenger/store';
 import { filterRoutinesForDate } from '@routine-challenger/core';
 import { Icon, CATEGORY_ICON_NAMES, IconName } from '@routine-challenger/ui';
 import { RoutineCard } from '../RoutineCard/RoutineCard';
@@ -25,10 +21,7 @@ const CATEGORY_TABS: { label: string; value: RoutineCategory | 'ALL'; icon?: Ico
   { label: '생활습관', value: 'HABIT', icon: CATEGORY_ICON_NAMES.HABIT },
 ];
 
-export const RoutineList: React.FC<RoutineListProps> = ({
-  onOpenCreateModal,
-  onTitleUnlocked,
-}) => {
+export const RoutineList: React.FC<RoutineListProps> = ({ onOpenCreateModal, onTitleUnlocked }) => {
   const dispatch = useAppDispatch();
   const routines = useAppSelector(state => state.routine.routines);
   const selectedCategory = useAppSelector(state => state.routine.selectedCategory);

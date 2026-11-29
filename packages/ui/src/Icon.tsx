@@ -81,20 +81,18 @@ const ICON_PATHS = {
   sparkles: (
     <path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3zM19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8L19 16z" />
   ),
-  sprout: (
-    <path d="M12 21v-8M12 13c0-4-3-6-7-6 0 4 3 6 7 6zM12 15c0-3 2-5 6-5 0 3-2 5-6 5z" />
-  ),
+  sprout: <path d="M12 21v-8M12 13c0-4-3-6-7-6 0 4 3 6 7 6zM12 15c0-3 2-5 6-5 0 3-2 5-6 5z" />,
   layers: <path d="M12 3l9 5-9 5-9-5 9-5zM3 13l9 5 9-5" />,
   gem: <path d="M6 4h12l4 6-10 11L2 10l4-6zM2 10h20M9 4l-2 6 5 11 5-11-2-6" />,
   crown: <path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5L3 8z" />,
 
   // 카테고리 / 템플릿
   dumbbell: <path d="M6 8v8M3 10v4M18 8v8M21 10v4M6 12h12" />,
-  'book-open': <path d="M12 7c-2-1.5-5-2-8-2v13c3 0 6 .5 8 2 2-1.5 5-2 8-2V5c-3 0-6 .5-8 2zM12 7v13" />,
-  leaf: <path d="M5 19c0-8 5-14 14-14 0 9-6 14-14 14zM5 19c3-5 6-8 10-10" />,
-  repeat: (
-    <path d="M17 3l3 3-3 3M4 11V9a3 3 0 0 1 3-3h13M7 21l-3-3 3-3M20 13v2a3 3 0 0 1-3 3H4" />
+  'book-open': (
+    <path d="M12 7c-2-1.5-5-2-8-2v13c3 0 6 .5 8 2 2-1.5 5-2 8-2V5c-3 0-6 .5-8 2zM12 7v13" />
   ),
+  leaf: <path d="M5 19c0-8 5-14 14-14 0 9-6 14-14 14zM5 19c3-5 6-8 10-10" />,
+  repeat: <path d="M17 3l3 3-3 3M4 11V9a3 3 0 0 1 3-3h13M7 21l-3-3 3-3M20 13v2a3 3 0 0 1-3 3H4" />,
   activity: <path d="M3 12h4l3-8 4 16 3-8h4" />,
   heart: <path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.5-7 10-7 10z" />,
   message: <path d="M4 5h16v11H9l-5 4V5z" />,
@@ -188,7 +186,7 @@ export function isIconName(value: string): value is IconName {
 export function resolveRoutineIconName(
   iconName: string | undefined,
   category: RoutineCategory,
-  templateId?: string,
+  templateId?: string
 ): IconName {
   if (iconName && isIconName(iconName)) {
     return iconName;
@@ -255,8 +253,8 @@ const ROUTINE_ICON_PICKER_LABELS: Record<RoutineIconPickerOption, string> = {
 const ROUTINE_ICON_PICKER_CATEGORY: Record<RoutineIconPickerOption, RoutineCategory> =
   Object.fromEntries(
     ROUTINE_ICON_PICKER_GROUPS.flatMap(group =>
-      group.icons.map(icon => [icon, group.category] as const),
-    ),
+      group.icons.map(icon => [icon, group.category] as const)
+    )
   ) as Record<RoutineIconPickerOption, RoutineCategory>;
 
 export function getRoutineIconPickerCategory(icon: IconName): RoutineCategory {

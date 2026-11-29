@@ -24,10 +24,7 @@ export class TitleEvaluator {
    * 유저의 달성 기록을 바탕으로 신규 해금 가능한 타이틀 목록 판정
    * 이미 획득한 타이틀은 경험치 차감이나 스트릭 리셋이 발생해도 절대 회수되지 않음 (영구 보존 원칙)
    */
-  public evaluateNewUnlocks(
-    alreadyUnlockedIds: string[],
-    stats: UserStatsForTitles
-  ): Title[] {
+  public evaluateNewUnlocks(alreadyUnlockedIds: string[], stats: UserStatsForTitles): Title[] {
     const newlyUnlocked: Title[] = [];
     const unlockedSet = new Set(alreadyUnlockedIds);
 

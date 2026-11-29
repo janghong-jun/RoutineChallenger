@@ -15,10 +15,13 @@ export interface CompletionSettlementInput {
   isHoliday: boolean;
   currentBalance: number;
   completedAt?: string;
+  /** YYYY-MM-DD. 주면 `date`가 오늘보다 미래일 때 완료 정산을 하지 않는다. */
+  today?: string;
 }
 
 export type CompletionSettlement =
   | { status: 'duplicate' }
+  | { status: 'not_allowed'; reason: 'future_date' }
   | {
       status: 'awarded';
       record: RoutineRecord;
@@ -55,7 +58,8 @@ export type CancellationSettlement =
       nextBalance: number;
     };
 
-export type FailureSettlementResult = { status: 'alreadySettled' } | ({ status: 'deducted' } & FailureSettlement);
+export type FailureSettlementResult =
+  { status: 'alreadySettled' } | ({ status: 'deducted' } & FailureSettlement);
 
 /**
  * 같은 루틴·날짜에서 마지막 역정산 이후의 이력.
@@ -64,7 +68,7 @@ export type FailureSettlementResult = { status: 'alreadySettled' } | ({ status: 
 export function historySinceLastReversal(
   history: ExpHistory[],
   routineId: string,
-  date: string,
+  date: string
 ): ExpHistory[] {
   const matched = history.filter(item => item.routineId === routineId && item.date === date);
   let lastReversalIndex = -1;
@@ -78,9 +82,11 @@ export function historySinceLastReversal(
   return matched.slice(lastReversalIndex + 1);
 }
 
-export function planCompletionSettlement(
-  input: CompletionSettlementInput,
-): CompletionSettlement {
+export function planCompletionSettlement(input: CompletionSettlementInput): CompletionSettlement {
+  if (input.today && input.date > input.today) {
+    return { status: 'not_allowed', reason: 'future_date' };
+  }
+
   const activeHistory = historySinceLastReversal(input.history, input.routineId, input.date);
   const openEarn = [...activeHistory].reverse().find(item => EARN_TYPES.has(item.type));
   if (openEarn) {
@@ -211,9 +217,14 @@ export function planDayCloseSettlements(input: DayCloseInput): {
     }
   }
 
-  slots.sort((left, right) => left.date.localeCompare(right.date) || left.routine.id.localeCompare(right.routine.id));
+  slots.sort(
+    (left, right) =>
+      left.date.localeCompare(right.date) || left.routine.id.localeCompare(right.routine.id)
+  );
 
-  const completedIds = new Set(input.records.filter(record => record.completed).map(record => record.id));
+  const completedIds = new Set(
+    input.records.filter(record => record.completed).map(record => record.id)
+  );
 
   for (const slot of slots) {
     if (completedIds.has(`${slot.routine.id}_${slot.date}`)) continue;
@@ -242,7 +253,7 @@ export function planDayCloseSettlements(input: DayCloseInput): {
 }
 
 export function planCancellationSettlement(
-  input: CancellationSettlementInput,
+  input: CancellationSettlementInput
 ): CancellationSettlement {
   const activeHistory = historySinceLastReversal(input.history, input.routineId, input.date);
   const openEarn = [...activeHistory].reverse().find(item => EARN_TYPES.has(item.type));
@@ -264,7 +275,7 @@ export function planCancellationSettlement(
 
   const { nextBalance, reversalRecord } = input.calculator.calculateReversal(
     previousTx,
-    input.currentBalance,
+    input.currentBalance
   );
 
   if (!input.reclose) {
@@ -312,7 +323,7 @@ export function profileWithExp(
   profile: UserProfile,
   nextBalance: number,
   unlockedTitleIds: string[],
-  updatedAt: string,
+  updatedAt: string
 ): UserProfile {
   return {
     ...profile,
@@ -326,10 +337,10 @@ export function profileWithExp(
 export function replayExpBalance(
   calculator: ExpCalculator,
   history: ExpHistory[],
-  startingBalance = 0,
+  startingBalance = 0
 ): number {
   return history.reduce(
     (balance, item) => calculator.applyExpDelta(balance, item.amount).nextBalance,
-    startingBalance,
+    startingBalance
   );
 }

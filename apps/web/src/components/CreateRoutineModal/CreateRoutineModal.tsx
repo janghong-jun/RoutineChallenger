@@ -122,9 +122,7 @@ export const CreateRoutineModal: React.FC<CreateRoutineModalProps> = ({
     setTitle(tpl.title);
     setDescription(tpl.description ?? '');
     setCategory(tpl.category);
-    setIconName(
-      resolveRoutineIconName(tpl.iconName, tpl.category) as IconName,
-    );
+    setIconName(resolveRoutineIconName(tpl.iconName, tpl.category) as IconName);
     setTargetType(tpl.targetType);
     setTargetValue(tpl.targetValue);
     setTargetUnit(tpl.targetUnit || TARGET_TYPE_METADATA[tpl.targetType].defaultUnit);
@@ -132,7 +130,7 @@ export const CreateRoutineModal: React.FC<CreateRoutineModalProps> = ({
     setSelectedDays(
       tpl.frequencyType === 'WEEKLY_DAYS' && tpl.targetDaysOfWeek.length
         ? [...tpl.targetDaysOfWeek]
-        : initialSelectedDays,
+        : initialSelectedDays
     );
   };
 
@@ -181,7 +179,9 @@ export const CreateRoutineModal: React.FC<CreateRoutineModalProps> = ({
   const buildDaysOfWeek = () =>
     frequencyType === 'DAILY' ? ([0, 1, 2, 3, 4, 5, 6] as DayOfWeek[]) : selectedDays;
 
-  const buildRoutineFromTemplateFields = (tpl: TemplateListItem): Omit<Routine, 'id' | 'createdAt' | 'updatedAt' | 'startDate'> => ({
+  const buildRoutineFromTemplateFields = (
+    tpl: TemplateListItem
+  ): Omit<Routine, 'id' | 'createdAt' | 'updatedAt' | 'startDate'> => ({
     title: tpl.title,
     description: tpl.description,
     iconName: tpl.iconName,
@@ -191,9 +191,7 @@ export const CreateRoutineModal: React.FC<CreateRoutineModalProps> = ({
     targetValue: tpl.targetValue,
     targetUnit: tpl.targetUnit || TARGET_TYPE_METADATA[tpl.targetType].defaultUnit,
     frequencyType: tpl.frequencyType,
-    targetDaysOfWeek: tpl.targetDaysOfWeek?.length
-      ? tpl.targetDaysOfWeek
-      : [0, 1, 2, 3, 4, 5, 6],
+    targetDaysOfWeek: tpl.targetDaysOfWeek?.length ? tpl.targetDaysOfWeek : [0, 1, 2, 3, 4, 5, 6],
     status: 'ACTIVE',
   });
 
@@ -215,7 +213,7 @@ export const CreateRoutineModal: React.FC<CreateRoutineModalProps> = ({
   };
 
   const buildUserTemplateFromForm = (
-    existing?: Pick<UserRoutineTemplate, 'templateId' | 'createdAt'>,
+    existing?: Pick<UserRoutineTemplate, 'templateId' | 'createdAt'>
   ): UserRoutineTemplate | null => {
     if (!title.trim()) return null;
     const now = new Date().toISOString();
@@ -318,7 +316,7 @@ export const CreateRoutineModal: React.FC<CreateRoutineModalProps> = ({
     const icon = resolveRoutineIconName(
       tpl.iconName,
       tpl.category,
-      isUserTemplate(tpl) ? undefined : tpl.templateId,
+      isUserTemplate(tpl) ? undefined : tpl.templateId
     );
 
     return (
@@ -430,7 +428,10 @@ export const CreateRoutineModal: React.FC<CreateRoutineModalProps> = ({
               aria-labelledby={templatesTabId}
               tabIndex={-1}
             >
-              <section className={styles.templateSection} aria-labelledby={`${formId}-my-templates`}>
+              <section
+                className={styles.templateSection}
+                aria-labelledby={`${formId}-my-templates`}
+              >
                 <h3 id={`${formId}-my-templates`} className={styles.templateSectionTitle}>
                   내 템플릿
                 </h3>
@@ -444,7 +445,10 @@ export const CreateRoutineModal: React.FC<CreateRoutineModalProps> = ({
                   )}
                 </ul>
               </section>
-              <section className={styles.templateSection} aria-labelledby={`${formId}-builtin-templates`}>
+              <section
+                className={styles.templateSection}
+                aria-labelledby={`${formId}-builtin-templates`}
+              >
                 <h3 id={`${formId}-builtin-templates`} className={styles.templateSectionTitle}>
                   추천 템플릿
                 </h3>
@@ -454,188 +458,182 @@ export const CreateRoutineModal: React.FC<CreateRoutineModalProps> = ({
               </section>
             </div>
           ) : (
-            <div
-              id={customPanelId}
-              role="tabpanel"
-              aria-labelledby={customTabId}
-              tabIndex={-1}
-            >
-            <form
-              id="custom-routine-form"
-              className={styles.form}
-              onSubmit={editingTemplateId ? handleUpdateUserTemplate : handleCreateCustom}
-            >
-              <div className={styles.formGroup}>
-                <label htmlFor={`${formId}-title`}>루틴 이름</label>
-                <input
-                  ref={titleInputRef}
-                  id={`${formId}-title`}
-                  type="text"
-                  placeholder="예: 하루 30분 기술 독서"
-                  value={title}
-                  onChange={e => setTitle(e.target.value)}
-                  required
-                />
-              </div>
-
-              <div className={styles.formGroup}>
-                <label htmlFor={`${formId}-desc`}>설명 (선택)</label>
-                <input
-                  id={`${formId}-desc`}
-                  type="text"
-                  placeholder="예: 꾸준한 개발 역량 강화를 위한 독서"
-                  value={description}
-                  onChange={e => setDescription(e.target.value)}
-                />
-              </div>
-
-              <div className={styles.formGroup}>
-                <span id={`${formId}-icon-label`} className={styles.groupLabel}>
-                  아이콘
-                </span>
-                <div
-                  className={styles.iconPicker}
-                  role="radiogroup"
-                  aria-labelledby={`${formId}-icon-label`}
-                >
-                  {ROUTINE_ICON_PICKER_GROUPS.map(group => (
-                    <section
-                      key={group.category}
-                      className={styles.iconPickerGroup}
-                      data-category={group.category}
-                      aria-label={CATEGORY_METADATA[group.category].label}
-                    >
-                      <h4 className={styles.iconPickerGroupTitle}>
-                        {CATEGORY_METADATA[group.category].label}
-                      </h4>
-                      <div className={styles.iconPickerGrid}>
-                        {group.icons.map(option => (
-                          <button
-                            key={option}
-                            type="button"
-                            className={`${styles.iconOption} ${
-                              iconName === option ? styles.iconOptionSelected : ''
-                            }`}
-                            data-category={getRoutineIconPickerCategory(option)}
-                            role="radio"
-                            aria-checked={iconName === option}
-                            onClick={() => setIconName(option)}
-                          >
-                            <Icon name={option} size={18} />
-                            <span className={styles.iconOptionLabel}>
-                              {getRoutineIconPickerLabel(option)}
-                            </span>
-                          </button>
-                        ))}
-                      </div>
-                    </section>
-                  ))}
-                </div>
-              </div>
-
-              <div className={styles.row}>
+            <div id={customPanelId} role="tabpanel" aria-labelledby={customTabId} tabIndex={-1}>
+              <form
+                id="custom-routine-form"
+                className={styles.form}
+                onSubmit={editingTemplateId ? handleUpdateUserTemplate : handleCreateCustom}
+              >
                 <div className={styles.formGroup}>
-                  <label htmlFor={`${formId}-category`}>카테고리</label>
-                  <select
-                    id={`${formId}-category`}
-                    value={category}
-                    onChange={e => {
-                      const next = e.target.value as RoutineCategory;
-                      setCategory(next);
-                      if (iconName === CATEGORY_ICON_NAMES[category]) {
-                        setIconName(CATEGORY_ICON_NAMES[next]);
-                      }
-                    }}
-                  >
-                    <option value="EXERCISE">운동</option>
-                    <option value="LEARNING">학습</option>
-                    <option value="SELF_CARE">자기관리</option>
-                    <option value="HABIT">생활습관</option>
-                  </select>
-                </div>
-
-                <div className={styles.formGroup}>
-                  <label htmlFor={`${formId}-type`}>목표 형태</label>
-                  <select
-                    id={`${formId}-type`}
-                    value={targetType}
-                    onChange={e => {
-                      const type = e.target.value as TargetType;
-                      setTargetType(type);
-                      setTargetUnit(TARGET_TYPE_METADATA[type].defaultUnit);
-                    }}
-                  >
-                    {TARGET_TYPE_OPTIONS.map(option => (
-                      <option key={option.value} value={option.value}>
-                        {option.label}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-              </div>
-
-              <div className={styles.row}>
-                <div className={styles.formGroup}>
-                  <label htmlFor={`${formId}-value`}>목표 수치</label>
+                  <label htmlFor={`${formId}-title`}>루틴 이름</label>
                   <input
-                    id={`${formId}-value`}
-                    type="number"
-                    min="1"
-                    value={targetValue}
-                    onChange={e => setTargetValue(Number(e.target.value))}
-                    required
-                  />
-                </div>
-
-                <div className={styles.formGroup}>
-                  <label htmlFor={`${formId}-unit`}>단위</label>
-                  <input
-                    id={`${formId}-unit`}
+                    ref={titleInputRef}
+                    id={`${formId}-title`}
                     type="text"
-                    value={targetUnit}
-                    onChange={e => setTargetUnit(e.target.value)}
-                    placeholder={TARGET_TYPE_METADATA[targetType].unitPlaceholder}
+                    placeholder="예: 하루 30분 기술 독서"
+                    value={title}
+                    onChange={e => setTitle(e.target.value)}
                     required
                   />
                 </div>
-              </div>
 
-              <div className={styles.formGroup}>
-                <label htmlFor={`${formId}-frequency`}>반복 일정</label>
-                <select
-                  id={`${formId}-frequency`}
-                  value={frequencyType}
-                  onChange={e => setFrequencyType(e.target.value as RoutineFrequency)}
-                >
-                  <option value="DAILY">매일 반복</option>
-                  <option value="WEEKLY_DAYS">특정 요일 반복</option>
-                </select>
-              </div>
+                <div className={styles.formGroup}>
+                  <label htmlFor={`${formId}-desc`}>설명 (선택)</label>
+                  <input
+                    id={`${formId}-desc`}
+                    type="text"
+                    placeholder="예: 꾸준한 개발 역량 강화를 위한 독서"
+                    value={description}
+                    onChange={e => setDescription(e.target.value)}
+                  />
+                </div>
 
-              {frequencyType === 'WEEKLY_DAYS' && (
-                <div className={styles.formGroup} role="group" aria-labelledby={`${formId}-days`}>
-                  <span id={`${formId}-days`} className={styles.groupLabel}>
-                    실천 요일 선택
+                <div className={styles.formGroup}>
+                  <span id={`${formId}-icon-label`} className={styles.groupLabel}>
+                    아이콘
                   </span>
-                  <div className={styles.daysSelector}>
-                    {dayLabels.map(d => (
-                      <button
-                        type="button"
-                        key={d.value}
-                        className={`${styles.dayBtn} ${
-                          selectedDays.includes(d.value) ? styles.selected : ''
-                        }`}
-                        aria-pressed={selectedDays.includes(d.value)}
-                        onClick={() => handleDayToggle(d.value)}
+                  <div
+                    className={styles.iconPicker}
+                    role="radiogroup"
+                    aria-labelledby={`${formId}-icon-label`}
+                  >
+                    {ROUTINE_ICON_PICKER_GROUPS.map(group => (
+                      <section
+                        key={group.category}
+                        className={styles.iconPickerGroup}
+                        data-category={group.category}
+                        aria-label={CATEGORY_METADATA[group.category].label}
                       >
-                        {d.label}
-                      </button>
+                        <h4 className={styles.iconPickerGroupTitle}>
+                          {CATEGORY_METADATA[group.category].label}
+                        </h4>
+                        <div className={styles.iconPickerGrid}>
+                          {group.icons.map(option => (
+                            <button
+                              key={option}
+                              type="button"
+                              className={`${styles.iconOption} ${
+                                iconName === option ? styles.iconOptionSelected : ''
+                              }`}
+                              data-category={getRoutineIconPickerCategory(option)}
+                              role="radio"
+                              aria-checked={iconName === option}
+                              onClick={() => setIconName(option)}
+                            >
+                              <Icon name={option} size={18} />
+                              <span className={styles.iconOptionLabel}>
+                                {getRoutineIconPickerLabel(option)}
+                              </span>
+                            </button>
+                          ))}
+                        </div>
+                      </section>
                     ))}
                   </div>
                 </div>
-              )}
 
-            </form>
+                <div className={styles.row}>
+                  <div className={styles.formGroup}>
+                    <label htmlFor={`${formId}-category`}>카테고리</label>
+                    <select
+                      id={`${formId}-category`}
+                      value={category}
+                      onChange={e => {
+                        const next = e.target.value as RoutineCategory;
+                        setCategory(next);
+                        if (iconName === CATEGORY_ICON_NAMES[category]) {
+                          setIconName(CATEGORY_ICON_NAMES[next]);
+                        }
+                      }}
+                    >
+                      <option value="EXERCISE">운동</option>
+                      <option value="LEARNING">학습</option>
+                      <option value="SELF_CARE">자기관리</option>
+                      <option value="HABIT">생활습관</option>
+                    </select>
+                  </div>
+
+                  <div className={styles.formGroup}>
+                    <label htmlFor={`${formId}-type`}>목표 형태</label>
+                    <select
+                      id={`${formId}-type`}
+                      value={targetType}
+                      onChange={e => {
+                        const type = e.target.value as TargetType;
+                        setTargetType(type);
+                        setTargetUnit(TARGET_TYPE_METADATA[type].defaultUnit);
+                      }}
+                    >
+                      {TARGET_TYPE_OPTIONS.map(option => (
+                        <option key={option.value} value={option.value}>
+                          {option.label}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                </div>
+
+                <div className={styles.row}>
+                  <div className={styles.formGroup}>
+                    <label htmlFor={`${formId}-value`}>목표 수치</label>
+                    <input
+                      id={`${formId}-value`}
+                      type="number"
+                      min="1"
+                      value={targetValue}
+                      onChange={e => setTargetValue(Number(e.target.value))}
+                      required
+                    />
+                  </div>
+
+                  <div className={styles.formGroup}>
+                    <label htmlFor={`${formId}-unit`}>단위</label>
+                    <input
+                      id={`${formId}-unit`}
+                      type="text"
+                      value={targetUnit}
+                      onChange={e => setTargetUnit(e.target.value)}
+                      placeholder={TARGET_TYPE_METADATA[targetType].unitPlaceholder}
+                      required
+                    />
+                  </div>
+                </div>
+
+                <div className={styles.formGroup}>
+                  <label htmlFor={`${formId}-frequency`}>반복 일정</label>
+                  <select
+                    id={`${formId}-frequency`}
+                    value={frequencyType}
+                    onChange={e => setFrequencyType(e.target.value as RoutineFrequency)}
+                  >
+                    <option value="DAILY">매일 반복</option>
+                    <option value="WEEKLY_DAYS">특정 요일 반복</option>
+                  </select>
+                </div>
+
+                {frequencyType === 'WEEKLY_DAYS' && (
+                  <div className={styles.formGroup} role="group" aria-labelledby={`${formId}-days`}>
+                    <span id={`${formId}-days`} className={styles.groupLabel}>
+                      실천 요일 선택
+                    </span>
+                    <div className={styles.daysSelector}>
+                      {dayLabels.map(d => (
+                        <button
+                          type="button"
+                          key={d.value}
+                          className={`${styles.dayBtn} ${
+                            selectedDays.includes(d.value) ? styles.selected : ''
+                          }`}
+                          aria-pressed={selectedDays.includes(d.value)}
+                          onClick={() => handleDayToggle(d.value)}
+                        >
+                          {d.label}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </form>
             </div>
           )}
         </div>

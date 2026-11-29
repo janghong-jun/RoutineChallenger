@@ -1,3 +1,5 @@
+import { RoutineRecord } from '@routine-challenger/types';
+
 /**
  * 두 YYYY-MM-DD 날짜 간의 일수 차이 계산 (d1 - d2)
  */
@@ -14,12 +16,23 @@ export interface StreakResult {
 }
 
 /**
+ * Redux 등에서 아직 반영 전인 오늘 완료를 보정해, 실천한 날짜 집합을 만든다.
+ */
+export function collectCompletedPracticeDates(
+  records: RoutineRecord[] | Record<string, RoutineRecord>,
+  patch?: { addDate?: string; removeDate?: string }
+): string[] {
+  const list = Array.isArray(records) ? records : Object.values(records);
+  const dates = new Set(list.filter(record => record.completed).map(record => record.date));
+  if (patch?.addDate) dates.add(patch.addDate);
+  if (patch?.removeDate) dates.delete(patch.removeDate);
+  return [...dates];
+}
+
+/**
  * 실천 완료된 날짜 목록(YYYY-MM-DD)을 기반으로 현재 연속 실천일(Streak) 및 역대 최장 연속 실천일 계산
  */
-export function calculateStreaks(
-  completedDates: string[],
-  todayDateString: string
-): StreakResult {
+export function calculateStreaks(completedDates: string[], todayDateString: string): StreakResult {
   if (completedDates.length === 0) {
     return { currentStreak: 0, bestStreak: 0, totalActiveDays: 0 };
   }

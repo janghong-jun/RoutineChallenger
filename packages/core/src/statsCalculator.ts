@@ -29,7 +29,7 @@ export interface PeriodSummary {
 export function getStatsPeriodRange(
   period: StatsPeriod,
   anchorDate: string,
-  earliestDate?: string,
+  earliestDate?: string
 ): PeriodRange {
   if (period === 'week') {
     return { start: addCalendarDays(anchorDate, -6), end: anchorDate };
@@ -78,7 +78,7 @@ export function buildDailyActivitySeries(
   routines: Routine[],
   records: RoutineRecord[],
   expHistory: ExpHistory[],
-  range: PeriodRange,
+  range: PeriodRange
 ): DailyActivityCell[] {
   const recordMap = new Map(records.map(record => [record.id, record]));
   const expByDate = new Map<string, number>();
@@ -89,8 +89,8 @@ export function buildDailyActivitySeries(
 
   return enumerateDateRange(range).map(date => {
     const scheduledRoutines = filterRoutinesForDate(routines, date);
-    const completed = scheduledRoutines.filter(routine =>
-      recordMap.get(`${routine.id}_${date}`)?.completed,
+    const completed = scheduledRoutines.filter(
+      routine => recordMap.get(`${routine.id}_${date}`)?.completed
     ).length;
     const scheduled = scheduledRoutines.length;
 
@@ -113,8 +113,7 @@ export function summarizeActivitySeries(cells: DailyActivityCell[]): PeriodSumma
   const expNet = cells.reduce((sum, cell) => sum + cell.expNet, 0);
 
   return {
-    successRate:
-      totalScheduled > 0 ? Math.round((totalCompleted / totalScheduled) * 100) : 0,
+    successRate: totalScheduled > 0 ? Math.round((totalCompleted / totalScheduled) * 100) : 0,
     totalScheduled,
     totalCompleted,
     expGained,
@@ -162,7 +161,7 @@ export function summarizeActivityByMonth(cells: DailyActivityCell[]): MonthlyAct
 
 export function summarizeActivityByMonthForYear(
   cells: DailyActivityCell[],
-  year: number,
+  year: number
 ): YearlyMonthlyActivitySummary[] {
   const buckets = new Map<string, { scheduled: number; completed: number }>();
 
@@ -183,10 +182,7 @@ export function summarizeActivityByMonthForYear(
     return {
       month,
       ...totals,
-      rate:
-        totals.scheduled > 0
-          ? Math.round((totals.completed / totals.scheduled) * 100)
-          : null,
+      rate: totals.scheduled > 0 ? Math.round((totals.completed / totals.scheduled) * 100) : null,
     };
   });
 }
@@ -195,7 +191,8 @@ export function findEarliestRoutineDate(routines: Routine[]): string | undefined
   const active = routines.filter(routine => routine.status !== 'DELETED');
   if (active.length === 0) return undefined;
 
-  return active.reduce((earliest, routine) =>
-    routine.startDate < earliest ? routine.startDate : earliest,
-  active[0]!.startDate);
+  return active.reduce(
+    (earliest, routine) => (routine.startDate < earliest ? routine.startDate : earliest),
+    active[0]!.startDate
+  );
 }

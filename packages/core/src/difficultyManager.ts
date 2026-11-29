@@ -21,7 +21,9 @@ export const DIFFICULTY_TIERS: Record<DifficultyLevel, DifficultyTierInfo> = {
  */
 export function getUnlockedDifficulties(cumulativeCompletions: number): DifficultyLevel[] {
   const levels: DifficultyLevel[] = [1, 2, 3, 4, 5];
-  return levels.filter(level => cumulativeCompletions >= DIFFICULTY_TIERS[level].requiredCompletions);
+  return levels.filter(
+    level => cumulativeCompletions >= DIFFICULTY_TIERS[level].requiredCompletions
+  );
 }
 
 /**

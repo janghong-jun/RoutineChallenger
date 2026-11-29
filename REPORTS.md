@@ -4,28 +4,28 @@
 
 ## 진행 현황 요약
 
-| Phase | 내용 | 상태 |
-| --- | --- | --- |
-| 1 | 웹 개발 환경, 모노레포, 공통 타입·스토리지·상태 | 완료 |
-| 2 | 웹 UI, DateNavigator·DatePicker, 키보드 접근성 | 완료 (후속 UI 다듬기 지속) |
-| 3 | EXP 정산, 타이틀·공휴일, 중복 정산 방지·테스트 | 완료 |
-| 4 | 일일 마감·누락 복구, 미완료 루틴 안내(토스트) | 완료 |
-| 5 | 기간별 통계, 연간 월별 달성률 차트, JSON 백업 | 완료 |
-| 6 | Vitest·Playwright E2E, 정적 빌드, GitHub Pages CI | 진행 중 (원격 배포 확인 대기) |
-| 7 | Android(Expo WebView 스캐폴드만) | 웹 안정화 후 본 개발 |
+| Phase | 내용                                              | 상태                          |
+| ----- | ------------------------------------------------- | ----------------------------- |
+| 1     | 웹 개발 환경, 모노레포, 공통 타입·스토리지·상태   | 완료                          |
+| 2     | 웹 UI, DateNavigator·DatePicker, 키보드 접근성    | 완료 (후속 UI 다듬기 지속)    |
+| 3     | EXP 정산, 타이틀·공휴일, 중복 정산 방지·테스트    | 완료                          |
+| 4     | 일일 마감·누락 복구, 미완료 루틴 안내(토스트)     | 완료                          |
+| 5     | 기간별 통계, 연간 월별 달성률 차트, JSON 백업     | 완료                          |
+| 6     | Vitest·Playwright E2E, 정적 빌드, GitHub Pages CI | 진행 중 (원격 배포 확인 대기) |
+| 7     | Android(Expo WebView 스캐폴드만)                  | 웹 안정화 후 본 개발          |
 
 ## 산출물 맵 (참고)
 
-| 영역 | 경로 |
-| --- | --- |
-| 코어·테스트 | `packages/core/` |
-| 스토리지(IndexedDB v2, 템플릿) | `packages/storage/` |
-| UI 토큰·아이콘·뱃지 | `packages/ui/` |
-| 미완료 토스트 | `apps/web/src/hooks/usePendingRoutineToast.ts`, `reminderPlanner.ts` |
-| 날짜 피커 | `apps/web/src/components/DateNavigator/` |
-| 루틴 만들기 모달 | `apps/web/src/components/CreateRoutineModal/` |
-| rem 스케일(좁은 뷰포트) | `apps/web/src/app/globals.css` |
-| 디자인 토큰 | `apps/web/src/styles/variables.scss` |
+| 영역                           | 경로                                                                 |
+| ------------------------------ | -------------------------------------------------------------------- |
+| 코어·테스트                    | `packages/core/`                                                     |
+| 스토리지(IndexedDB v2, 템플릿) | `packages/storage/`                                                  |
+| UI 토큰·아이콘·뱃지            | `packages/ui/`                                                       |
+| 미완료 토스트                  | `apps/web/src/hooks/usePendingRoutineToast.ts`, `reminderPlanner.ts` |
+| 날짜 피커                      | `apps/web/src/components/DateNavigator/`                             |
+| 루틴 만들기 모달               | `apps/web/src/components/CreateRoutineModal/`                        |
+| rem 스케일(좁은 뷰포트)        | `apps/web/src/app/globals.css`                                       |
+| 디자인 토큰                    | `apps/web/src/styles/variables.scss`                                 |
 
 ---
 

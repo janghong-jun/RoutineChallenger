@@ -1,10 +1,8 @@
 'use client';
 
 import React, { useRef, useState } from 'react';
-import {
-  getStorageContainer,
-  isAppDataSnapshot,
-} from '@routine-challenger/storage';
+import { getStorageContainer, isAppDataSnapshot } from '@routine-challenger/storage';
+import { Icon } from '@routine-challenger/ui';
 import { useModalAccessibility } from '@/hooks/useModalAccessibility';
 import styles from './DataModal.module.scss';
 
@@ -103,7 +101,7 @@ export const DataModal: React.FC<DataModalProps> = ({ onClose }) => {
             aria-label="JSON 데이터 관리 창 닫기"
             onClick={onClose}
           >
-            ✕
+            <Icon name="x" size={18} />
           </button>
         </div>
 
@@ -122,11 +120,7 @@ export const DataModal: React.FC<DataModalProps> = ({ onClose }) => {
             JSON 내보내기
           </button>
 
-          <label
-            className={styles.importButton}
-            htmlFor="routine-data-import"
-            aria-disabled={busy}
-          >
+          <label className={styles.importButton} htmlFor="routine-data-import" aria-disabled={busy}>
             JSON 가져오기
             <input
               id="routine-data-import"

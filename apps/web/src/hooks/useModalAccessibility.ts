@@ -61,7 +61,7 @@ export function useModalAccessibility(
   isOpen: boolean,
   dialogRef: RefObject<HTMLElement | null>,
   onClose: () => void,
-  options?: ModalAccessibilityOptions,
+  options?: ModalAccessibilityOptions
 ): void {
   const onCloseRef = useRef(onClose);
 

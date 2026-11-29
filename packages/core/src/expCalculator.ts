@@ -1,8 +1,4 @@
-import {
-  ExpHistory,
-  ExpPolicyConfig,
-  ExpTransactionType,
-} from '@routine-challenger/types';
+import { ExpHistory, ExpPolicyConfig, ExpTransactionType } from '@routine-challenger/types';
 import { DEFAULT_EXP_CONFIG } from '@routine-challenger/data';
 
 export class ExpCalculator {

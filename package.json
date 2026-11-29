@@ -10,11 +10,14 @@
     "test": "turbo run test",
     "test:e2e": "playwright test",
     "type-check": "turbo run type-check",
+    "format": "prettier --write \"**/*.{ts,tsx,js,mjs,cjs,json,css,scss,md,yml,yaml}\"",
+    "format:check": "prettier --check \"**/*.{ts,tsx,js,mjs,cjs,json,css,scss,md,yml,yaml}\"",
     "dev:android": "pnpm --filter android start",
     "dev:app": "pnpm --filter android start:clear"
   },
   "devDependencies": {
     "@playwright/test": "^1.56.1",
+    "prettier": "^3.10.1",
     "turbo": "^2.5.0",
     "typescript": "^5.0.0"
   }

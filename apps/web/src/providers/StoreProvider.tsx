@@ -86,9 +86,11 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         }
         const customHolidays = await storage.holidays.getAll();
         const holidayService = new HolidayService();
-        customHolidays.filter(holiday => holiday.isCustom).forEach(holiday => {
-          holidayService.addCustomHoliday(holiday);
-        });
+        customHolidays
+          .filter(holiday => holiday.isCustom)
+          .forEach(holiday => {
+            holidayService.addCustomHoliday(holiday);
+          });
 
         const dayClose = planDayCloseSettlements({
           calculator: defaultExpCalculator,
@@ -106,17 +108,22 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
             await storage.exp.add(settlement.history);
           }
 
-          const closedRecordIds = new Set(dayClose.settlements.map(settlement => settlement.record.id));
+          const closedRecordIds = new Set(
+            dayClose.settlements.map(settlement => settlement.record.id)
+          );
           records = [
             ...records.filter(record => !closedRecordIds.has(record.id)),
             ...dayClose.settlements.map(settlement => settlement.record),
           ];
-          expHistory = [...expHistory, ...dayClose.settlements.map(settlement => settlement.history)];
+          expHistory = [
+            ...expHistory,
+            ...dayClose.settlements.map(settlement => settlement.history),
+          ];
           profile = profileWithExp(
             profile,
             dayClose.nextBalance,
             profile.unlockedTitleIds,
-            new Date().toISOString(),
+            new Date().toISOString()
           );
           await storage.userProfile.save(profile);
         }

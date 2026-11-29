@@ -134,6 +134,20 @@ describe('경험치 정산', () => {
     expect(second.status).toBe('duplicate');
   });
 
+  it('오늘보다 미래 날짜는 완료 정산을 허용하지 않는다', () => {
+    const future = planCompletionSettlement({
+      ...completionInput,
+      history: [],
+      currentBalance: 0,
+      date: '2026-12-01',
+      today: '2026-11-29',
+    });
+    expect(future.status).toBe('not_allowed');
+    if (future.status === 'not_allowed') {
+      expect(future.reason).toBe('future_date');
+    }
+  });
+
   it('취소 시 잔액 0 하한선과 실제 차감액을 역정산에 반영한다', () => {
     const earned = planCompletionSettlement({
       ...completionInput,
@@ -217,7 +231,7 @@ describe('경험치 정산', () => {
       profile,
       0,
       profile.unlockedTitleIds,
-      '2026-11-29T00:00:00.000Z',
+      '2026-11-29T00:00:00.000Z'
     );
 
     expect(updated.totalExp).toBe(0);
@@ -361,7 +375,14 @@ describe('일일 마감', () => {
   it('잔액보다 큰 차감은 0에서 멈추고 실제 차감액만 기록한다', () => {
     const closed = planDayCloseSettlements({
       calculator,
-      routines: [{ ...sampleRoutine, startDate: '2026-11-27', frequencyType: 'WEEKLY_DAYS', targetDaysOfWeek: [5] }],
+      routines: [
+        {
+          ...sampleRoutine,
+          startDate: '2026-11-27',
+          frequencyType: 'WEEKLY_DAYS',
+          targetDaysOfWeek: [5],
+        },
+      ],
       records: [],
       history: [],
       today: '2026-11-28',
@@ -472,15 +493,16 @@ describe('RoutineScheduler', () => {
   });
 
   it('일시정지(PAUSED) 및 삭제(DELETED) 루틴은 스케줄 대상에서 제외된다', () => {
-    expect(isRoutineScheduledForDate({ ...sampleRoutine, status: 'PAUSED' }, '2026-11-27')).toBe(false);
-    expect(isRoutineScheduledForDate({ ...sampleRoutine, status: 'DELETED' }, '2026-11-27')).toBe(false);
+    expect(isRoutineScheduledForDate({ ...sampleRoutine, status: 'PAUSED' }, '2026-11-27')).toBe(
+      false
+    );
+    expect(isRoutineScheduledForDate({ ...sampleRoutine, status: 'DELETED' }, '2026-11-27')).toBe(
+      false
+    );
   });
 
   it('filterRoutinesForDate는 특정 날짜에 해당하는 활성 루틴만 필터링한다', () => {
-    const list = [
-      sampleRoutine,
-      { ...sampleRoutine, id: 'paused-1', status: 'PAUSED' as const },
-    ];
+    const list = [sampleRoutine, { ...sampleRoutine, id: 'paused-1', status: 'PAUSED' as const }];
     const filtered = filterRoutinesForDate(list, '2026-11-27');
     expect(filtered).toHaveLength(1);
     expect(filtered[0]?.id).toBe('routine-1');
@@ -546,7 +568,10 @@ describe('미완료 루틴 안내', () => {
   });
 
   it('완료한 루틴은 미달성 목록에서 제외한다', () => {
-    const routines = [{ ...sampleRoutine, id: 'r1' }, { ...sampleRoutine, id: 'r2' }];
+    const routines = [
+      { ...sampleRoutine, id: 'r1' },
+      { ...sampleRoutine, id: 'r2' },
+    ];
     const records = [
       {
         id: 'r1_2026-11-29',
@@ -597,7 +622,7 @@ describe('통계', () => {
           timestamp: '2026-11-27T00:00:00.000Z',
         },
       ],
-      range,
+      range
     );
 
     const summary = summarizeActivitySeries(cells);
@@ -611,7 +636,7 @@ describe('통계', () => {
       [{ ...sampleRoutine, startDate: '2026-11-01' }],
       [],
       [],
-      { start: '2026-10-28', end: '2026-11-05' },
+      { start: '2026-10-28', end: '2026-11-05' }
     );
     const monthly = summarizeActivityByMonth(cells);
     expect(monthly.length).toBeGreaterThan(0);
@@ -626,7 +651,7 @@ describe('통계', () => {
         { date: '2026-02-01', scheduled: 1, completed: 0, rate: 0, expNet: 0 },
         { date: '2025-12-31', scheduled: 1, completed: 1, rate: 100, expNet: 0 },
       ],
-      2026,
+      2026
     );
 
     expect(monthly).toHaveLength(12);
@@ -663,8 +688,12 @@ describe('StreakCalculator', () => {
 
   it('중간에 끊긴 경우 과거 최고 스트릭을 보존하고 현재 스트릭을 바르게 계산한다', () => {
     const dates = [
-      '2026-11-10', '2026-11-11', '2026-11-12', '2026-11-13', // 4일 스트릭
-      '2026-11-26', '2026-11-27' // 2일 스트릭
+      '2026-11-10',
+      '2026-11-11',
+      '2026-11-12',
+      '2026-11-13', // 4일 스트릭
+      '2026-11-26',
+      '2026-11-27', // 2일 스트릭
     ];
     const result = calculateStreaks(dates, '2026-11-27');
     expect(result.bestStreak).toBe(4);

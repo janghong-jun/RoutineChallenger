@@ -8,7 +8,7 @@ const devProcess =
     ? spawn(
         process.env.ComSpec || 'cmd.exe',
         ['/d', '/s', '/c', 'pnpm.cmd exec turbo run dev --filter=web --ui=stream'],
-        { stdio: 'inherit' },
+        { stdio: 'inherit' }
       )
     : spawn(pnpmCommand, ['exec', 'turbo', 'run', 'dev', '--filter=web', '--ui=stream'], {
         stdio: 'inherit',
@@ -48,6 +48,6 @@ const pollServer = async () => {
 
 setTimeout(pollServer, 500);
 
-devProcess.on('exit', (code) => {
+devProcess.on('exit', code => {
   process.exitCode = code ?? 0;
 });

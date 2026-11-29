@@ -1,9 +1,5 @@
 export type ExpTransactionType =
-  | 'EARN_NORMAL'
-  | 'EARN_HOLIDAY'
-  | 'DEDUCT_NORMAL'
-  | 'DEDUCT_HOLIDAY'
-  | 'ADJUSTMENT';
+  'EARN_NORMAL' | 'EARN_HOLIDAY' | 'DEDUCT_NORMAL' | 'DEDUCT_HOLIDAY' | 'ADJUSTMENT';
 
 export interface ExpHistory {
   id: string;

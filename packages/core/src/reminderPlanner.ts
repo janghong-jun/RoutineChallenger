@@ -12,10 +12,10 @@ export interface PendingRoutineReminder {
 export function listPendingRoutinesForDate(
   routines: Routine[],
   records: RoutineRecord[],
-  date: string,
+  date: string
 ): PendingRoutineReminder[] {
   const completedIds = new Set(
-    records.filter(record => record.date === date && record.completed).map(record => record.id),
+    records.filter(record => record.date === date && record.completed).map(record => record.id)
   );
 
   return filterRoutinesForDate(routines, date)

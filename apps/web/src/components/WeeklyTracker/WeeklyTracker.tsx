@@ -9,7 +9,7 @@ export const WeeklyTracker: React.FC = () => {
   const isHydrated = useSyncExternalStore(
     () => () => {},
     () => true,
-    () => false,
+    () => false
   );
   const dispatch = useAppDispatch();
   const { selectedDate, todayDate } = useAppSelector(state => state.date);
@@ -89,11 +89,7 @@ export const WeeklyTracker: React.FC = () => {
             title={day.hasCompleted ? '루틴 완료' : day.isHoliday ? '휴일' : '미완료'}
             aria-hidden="true"
             className={`${styles.indicator} ${
-              day.hasCompleted
-                ? styles.hasDone
-                : day.isHoliday
-                ? styles.isHoliday
-                : ''
+              day.hasCompleted ? styles.hasDone : day.isHoliday ? styles.isHoliday : ''
             }`}
           />
         </button>

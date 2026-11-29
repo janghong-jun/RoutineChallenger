@@ -35,6 +35,16 @@ export const userSlice = createSlice({
       state.selectedTitleId = action.payload.selectedTitleId;
       state.unlockedTitleIds = action.payload.unlockedTitleIds;
       state.isInitialized = true;
+
+      const unlocked = new Set(action.payload.unlockedTitleIds);
+      state.titles = state.titles.map(title => {
+        const isUnlocked = unlocked.has(title.id);
+        return {
+          ...title,
+          isUnlocked,
+          unlockedAt: isUnlocked ? (title.unlockedAt ?? action.payload.updatedAt) : undefined,
+        };
+      });
     },
     setExpHistory(state, action: PayloadAction<ExpHistory[]>) {
       state.expHistory = action.payload;

@@ -53,7 +53,10 @@ export const routineSlice = createSlice({
         routine.updatedAt = new Date().toISOString();
       }
     },
-    increaseDifficulty(state, action: PayloadAction<{ id: string; newLevel: DifficultyLevel; newTargetValue: number }>) {
+    increaseDifficulty(
+      state,
+      action: PayloadAction<{ id: string; newLevel: DifficultyLevel; newTargetValue: number }>
+    ) {
       const routine = state.routines.find(r => r.id === action.payload.id);
       if (routine) {
         routine.difficultyLevel = action.payload.newLevel;

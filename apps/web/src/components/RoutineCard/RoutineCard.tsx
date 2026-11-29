@@ -21,6 +21,7 @@ import {
   isDifficultyUnlocked,
   getRecommendedTarget,
   calculateStreaks,
+  collectCompletedPracticeDates,
   planCompletionSettlement,
   planCancellationSettlement,
   profileWithExp,
@@ -54,12 +55,13 @@ export const RoutineCard: React.FC<RoutineCardProps> = ({
   const record = useAppSelector(state => state.record.recordsMap[recordId]);
   const allRecords = useAppSelector(state => state.record.recordsMap);
   const { totalExp, unlockedTitleIds, selectedTitleId, expHistory } = useAppSelector(
-    state => state.user,
+    state => state.user
   );
 
   const todayDate = useAppSelector(state => state.date.todayDate);
   const isCompleted = record?.completed ?? false;
   const isClosedDay = date < todayDate;
+  const isFutureDay = date > todayDate;
 
   // 이 루틴의 전체 누적 성공 횟수 계산
   const cumulativeCompletions = Object.values(allRecords).filter(
@@ -68,22 +70,25 @@ export const RoutineCard: React.FC<RoutineCardProps> = ({
 
   const nextDifficulty = (routine.difficultyLevel + 1) as DifficultyLevel;
   const canLevelUp =
-    routine.difficultyLevel < 5 &&
-    isDifficultyUnlocked(nextDifficulty, cumulativeCompletions);
+    routine.difficultyLevel < 5 && isDifficultyUnlocked(nextDifficulty, cumulativeCompletions);
 
   // 예상 획득 EXP 계산
   const expReward = defaultExpCalculator.getSuccessExp(isHoliday);
   const closedMissAmount = record
     ? -record.expDeducted
     : -Math.abs(defaultExpCalculator.getFailureDeduction(isHoliday).amount);
-  const badgeAmount = isCompleted ? record?.expGained || 0 : isClosedDay ? closedMissAmount : expReward.amount;
+  const badgeAmount = isCompleted
+    ? record?.expGained || 0
+    : isClosedDay
+      ? closedMissAmount
+      : expReward.amount;
 
   const persistProfile = async (nextBalance: number, nextUnlockedTitleIds: string[]) => {
     const storage = getStorageContainer();
     const existing = await storage.userProfile.get();
     const now = new Date().toISOString();
     const unlockedTitleIdsToSave = Array.from(
-      new Set([...(existing?.unlockedTitleIds ?? []), ...nextUnlockedTitleIds]),
+      new Set([...(existing?.unlockedTitleIds ?? []), ...nextUnlockedTitleIds])
     );
 
     const profile: UserProfile = existing
@@ -102,6 +107,8 @@ export const RoutineCard: React.FC<RoutineCardProps> = ({
 
   const handleToggle = async () => {
     if (settlingRef.current) return;
+    if (isFutureDay && !isCompleted) return;
+
     settlingRef.current = true;
 
     try {
@@ -117,9 +124,10 @@ export const RoutineCard: React.FC<RoutineCardProps> = ({
           targetValue: routine.targetValue,
           isHoliday,
           currentBalance: totalExp,
+          today: todayDate,
         });
 
-        if (settlement.status === 'duplicate') return;
+        if (settlement.status === 'duplicate' || settlement.status === 'not_allowed') return;
 
         for (const reversal of settlement.reversals) {
           await storage.exp.add(reversal);
@@ -127,7 +135,7 @@ export const RoutineCard: React.FC<RoutineCardProps> = ({
             addExpTransaction({
               history: reversal,
               newTotalExp: reversal.balanceAfter,
-            }),
+            })
           );
         }
 
@@ -139,13 +147,13 @@ export const RoutineCard: React.FC<RoutineCardProps> = ({
           addExpTransaction({
             history: settlement.history,
             newTotalExp: settlement.nextBalance,
-          }),
+          })
         );
 
-        const allCompletedDates = Object.values(allRecords)
-          .filter(item => item.completed || item.id === recordId)
-          .map(item => item.date);
-        const streakResult = calculateStreaks(allCompletedDates, date);
+        const streakResult = calculateStreaks(
+          collectCompletedPracticeDates(allRecords, { addDate: date }),
+          todayDate
+        );
         dispatch(setStreaks(streakResult));
 
         const newUnlocks = defaultTitleEvaluator.evaluateNewUnlocks(unlockedTitleIds, {
@@ -190,7 +198,7 @@ export const RoutineCard: React.FC<RoutineCardProps> = ({
           addExpTransaction({
             history: settlement.history,
             newTotalExp: settlement.history.balanceAfter,
-          }),
+          })
         );
 
         if (settlement.failure) {
@@ -201,7 +209,7 @@ export const RoutineCard: React.FC<RoutineCardProps> = ({
             addExpTransaction({
               history: settlement.failure.history,
               newTotalExp: settlement.failure.nextBalance,
-            }),
+            })
           );
         } else {
           await storage.records.delete(routine.id, date);
@@ -214,10 +222,14 @@ export const RoutineCard: React.FC<RoutineCardProps> = ({
         dispatch(removeRecord({ routineId: routine.id, date }));
       }
 
-      const remainingDates = Object.values(allRecords)
-        .filter(item => item.completed && item.id !== recordId)
-        .map(item => item.date);
-      dispatch(setStreaks(calculateStreaks(remainingDates, date)));
+      dispatch(
+        setStreaks(
+          calculateStreaks(
+            collectCompletedPracticeDates(allRecords, { removeDate: date }),
+            todayDate
+          )
+        )
+      );
     } finally {
       settlingRef.current = false;
     }
@@ -236,22 +248,36 @@ export const RoutineCard: React.FC<RoutineCardProps> = ({
     };
 
     await storage.routines.update(updated);
-    dispatch(increaseDifficulty({ id: routine.id, newLevel: nextDifficulty, newTargetValue: newTarget }));
+    dispatch(
+      increaseDifficulty({ id: routine.id, newLevel: nextDifficulty, newTargetValue: newTarget })
+    );
   };
 
   const handleTogglePause = async () => {
     const storage = getStorageContainer();
     if (routine.status === 'ACTIVE') {
-      await storage.routines.update({ ...routine, status: 'PAUSED', updatedAt: new Date().toISOString() });
+      await storage.routines.update({
+        ...routine,
+        status: 'PAUSED',
+        updatedAt: new Date().toISOString(),
+      });
       dispatch(pauseRoutine(routine.id));
     } else {
-      await storage.routines.update({ ...routine, status: 'ACTIVE', updatedAt: new Date().toISOString() });
+      await storage.routines.update({
+        ...routine,
+        status: 'ACTIVE',
+        updatedAt: new Date().toISOString(),
+      });
       dispatch(resumeRoutine(routine.id));
     }
   };
 
   const handleDelete = async () => {
-    if (!window.confirm(`'${routine.title}' 루틴을 중단(삭제)하시겠습니까?\n기존 실천 기록과 EXP는 안전하게 보존됩니다.`)) {
+    if (
+      !window.confirm(
+        `'${routine.title}' 루틴을 중단(삭제)하시겠습니까?\n기존 실천 기록과 EXP는 안전하게 보존됩니다.`
+      )
+    ) {
       return;
     }
     const storage = getStorageContainer();
@@ -265,15 +291,29 @@ export const RoutineCard: React.FC<RoutineCardProps> = ({
     <div
       className={`${styles.card} ${isCompleted ? styles.isCompleted : ''} ${
         isPaused ? styles.isPaused : ''
-      }`}
+      } ${isFutureDay ? styles.isFutureDay : ''}`}
     >
       <button
         type="button"
         className={`${styles.checkButton} ${isCompleted ? styles.checked : ''}`}
         onClick={handleToggle}
+        disabled={isFutureDay && !isCompleted}
         aria-pressed={isCompleted}
-        aria-label={`${routine.title} ${isCompleted ? '완료 취소' : '완료로 표시'}`}
-        title={isCompleted ? '완료 취소' : '실천 완료 체크'}
+        aria-disabled={isFutureDay && !isCompleted}
+        aria-label={`${routine.title} ${
+          isFutureDay && !isCompleted
+            ? '미래 날짜는 미리 완료할 수 없음'
+            : isCompleted
+              ? '완료 취소'
+              : '완료로 표시'
+        }`}
+        title={
+          isFutureDay && !isCompleted
+            ? '해당 날짜가 되기 전에는 완료할 수 없습니다'
+            : isCompleted
+              ? '완료 취소'
+              : '실천 완료 체크'
+        }
       >
         {/* 체크 표시는 완료 시 선이 그려지는 모션으로 나타난다. */}
         <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" className={styles.checkIcon}>
@@ -305,7 +345,10 @@ export const RoutineCard: React.FC<RoutineCardProps> = ({
       </div>
 
       <div className={styles.rightSection}>
-        <ExpBadge amount={badgeAmount} isHolidayBonus={isHoliday && (isCompleted || !isClosedDay)} />
+        <ExpBadge
+          amount={badgeAmount}
+          isHolidayBonus={isHoliday && (isCompleted || !isClosedDay)}
+        />
 
         <div className={styles.actions}>
           {canLevelUp && (

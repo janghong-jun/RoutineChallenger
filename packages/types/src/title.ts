@@ -1,11 +1,7 @@
 import { RoutineCategory } from './routine';
 
 export type TitleRequirementType =
-  | 'DEFAULT'
-  | 'TOTAL_EXP'
-  | 'TOTAL_COMPLETED_DAYS'
-  | 'STREAK'
-  | 'CATEGORY_PRACTICE';
+  'DEFAULT' | 'TOTAL_EXP' | 'TOTAL_COMPLETED_DAYS' | 'STREAK' | 'CATEGORY_PRACTICE';
 
 export interface TitleRequirement {
   type: TitleRequirementType;

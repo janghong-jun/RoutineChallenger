@@ -69,10 +69,11 @@ function buildBarChartOption(
   labels: string[],
   values: number[],
   colors: ChartColors,
-  density: BarChartDensity = 'all',
+  density: BarChartDensity = 'all'
 ) {
   const compactLabels = density === 'all' && labels.length > 8;
-  const labelInterval = density === 'month' ? 4 : density === 'all' && labels.length > 10 ? 'auto' : 0;
+  const labelInterval =
+    density === 'month' ? 4 : density === 'all' && labels.length > 10 ? 'auto' : 0;
   const barMaxWidth = density === 'month' ? 10 : density === 'week' ? 22 : 16;
 
   return {
@@ -123,7 +124,7 @@ function buildChartOption(
   period: StatsPeriod,
   cells: DailyActivityCell[],
   range: { start: string; end: string },
-  colors: ChartColors,
+  colors: ChartColors
 ) {
   if (period === 'week' || period === 'month') {
     const labels = cells.map(cell => formatShortDate(cell.date));
@@ -263,77 +264,77 @@ export const PeriodStats: React.FC = () => {
         : `${range.start}부터 ${range.end}까지 일별 달성률 막대 차트`;
 
   return (
-  <section
-    className={`${surfaceStyles.panel} ${styles.periodPanel}`}
-    aria-labelledby="period-stats-title"
-  >
-    <div className={styles.headBlock}>
-      <h2 id="period-stats-title" className={surfaceStyles.sectionTitle}>
-        기간별 통계
-      </h2>
+    <section
+      className={`${surfaceStyles.panel} ${styles.periodPanel}`}
+      aria-labelledby="period-stats-title"
+    >
+      <div className={styles.headBlock}>
+        <h2 id="period-stats-title" className={surfaceStyles.sectionTitle}>
+          기간별 통계
+        </h2>
 
-      <div className={surfaceStyles.segmentGroup} role="tablist" aria-label="통계 기간 선택">
-        {PERIOD_OPTIONS.map(option => (
-          <button
-            key={option.id}
-            type="button"
-            role="tab"
-            className={`${surfaceStyles.segmentButton} ${
-              period === option.id ? surfaceStyles.segmentActive : ''
-            }`}
-            aria-selected={period === option.id}
-            onClick={() => setPeriod(option.id)}
-          >
-            {option.label}
-          </button>
-        ))}
+        <div className={surfaceStyles.segmentGroup} role="tablist" aria-label="통계 기간 선택">
+          {PERIOD_OPTIONS.map(option => (
+            <button
+              key={option.id}
+              type="button"
+              role="tab"
+              className={`${surfaceStyles.segmentButton} ${
+                period === option.id ? surfaceStyles.segmentActive : ''
+              }`}
+              aria-selected={period === option.id}
+              onClick={() => setPeriod(option.id)}
+            >
+              {option.label}
+            </button>
+          ))}
+        </div>
       </div>
-    </div>
 
-    <dl className={styles.summaryGrid}>
-      <div className={styles.metricCell}>
-        <dt className={styles.metricLabel}>루틴 성공률</dt>
-        <dd className={styles.metricValue}>{summary.successRate}%</dd>
-      </div>
-      <div className={styles.metricCell}>
-        <dt className={styles.metricLabel}>완료 / 예정</dt>
-        <dd className={styles.metricValue}>
-          {summary.totalCompleted} / {summary.totalScheduled}
-        </dd>
-      </div>
-      <div className={styles.metricCell}>
-        <dt className={styles.metricLabel}>경험치 순변동</dt>
-        <dd className={styles.metricValue}>
-          {summary.expNet >= 0 ? '+' : ''}
-          {summary.expNet} EXP
-        </dd>
-      </div>
-      <div className={styles.metricCell}>
-        <dt className={styles.metricLabel}>실천 일수</dt>
-        <dd className={styles.metricValue}>{summary.activeDays}일</dd>
-      </div>
-    </dl>
+      <dl className={styles.summaryGrid}>
+        <div className={styles.metricCell}>
+          <dt className={styles.metricLabel}>루틴 성공률</dt>
+          <dd className={styles.metricValue}>{summary.successRate}%</dd>
+        </div>
+        <div className={styles.metricCell}>
+          <dt className={styles.metricLabel}>완료 / 예정</dt>
+          <dd className={styles.metricValue}>
+            {summary.totalCompleted} / {summary.totalScheduled}
+          </dd>
+        </div>
+        <div className={styles.metricCell}>
+          <dt className={styles.metricLabel}>경험치 순변동</dt>
+          <dd className={styles.metricValue}>
+            {summary.expNet >= 0 ? '+' : ''}
+            {summary.expNet} EXP
+          </dd>
+        </div>
+        <div className={styles.metricCell}>
+          <dt className={styles.metricLabel}>실천 일수</dt>
+          <dd className={styles.metricValue}>{summary.activeDays}일</dd>
+        </div>
+      </dl>
 
-    <div className={styles.chartBlock}>
-      <div role="img" aria-label={chartDescription}>
-        {period === 'year' || series.some(cell => cell.rate >= 0) ? (
-          <ReactECharts
-            key={`${period}-${range.start}-${range.end}-${themeKey}`}
-            option={chartConfig.option}
-            className={styles.chart}
-            style={{ height: chartConfig.height, width: '100%' }}
-            opts={{ renderer: 'svg' }}
-          />
-        ) : (
-          <p className={styles.emptyChart}>이 기간에 예정된 루틴이 없습니다.</p>
+      <div className={styles.chartBlock}>
+        <div role="img" aria-label={chartDescription}>
+          {period === 'year' || series.some(cell => cell.rate >= 0) ? (
+            <ReactECharts
+              key={`${period}-${range.start}-${range.end}-${themeKey}`}
+              option={chartConfig.option}
+              className={styles.chart}
+              style={{ height: chartConfig.height, width: '100%' }}
+              opts={{ renderer: 'svg' }}
+            />
+          ) : (
+            <p className={styles.emptyChart}>이 기간에 예정된 루틴이 없습니다.</p>
+          )}
+        </div>
+        {period === 'year' && (
+          <p className={styles.chartNote}>
+            막대는 월별 달성률입니다. 회색 막대와 —는 예정된 루틴이 없는 달을 뜻합니다.
+          </p>
         )}
       </div>
-      {period === 'year' && (
-        <p className={styles.chartNote}>
-          막대는 월별 달성률입니다. 회색 막대와 —는 예정된 루틴이 없는 달을 뜻합니다.
-        </p>
-      )}
-    </div>
-  </section>
+    </section>
   );
 };

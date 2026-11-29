@@ -8,6 +8,6 @@ export const SQLITE_STORAGE_PHASE = '7b' as const;
 
 export async function createSqliteStorageContainer(): Promise<StorageContainer> {
   throw new Error(
-    'SQLite 저장소는 아직 구현되지 않았습니다. 하이브리드 1단계는 apps/android WebView를 사용하세요.',
+    'SQLite 저장소는 아직 구현되지 않았습니다. 하이브리드 1단계는 apps/android WebView를 사용하세요.'
   );
 }
