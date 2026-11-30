@@ -7,6 +7,7 @@ import android.view.View;
 import android.view.animation.AccelerateDecelerateInterpolator;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+import androidx.activity.OnBackPressedCallback;
 import androidx.core.content.ContextCompat;
 import androidx.core.graphics.Insets;
 import androidx.core.splashscreen.SplashScreen;
@@ -50,6 +51,65 @@ public class MainActivity extends BridgeActivity {
         });
 
         super.onCreate(savedInstanceState);
+
+        getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
+            private long backPressedTime = 0L;
+            private android.app.Dialog customPopup = null;
+
+            @Override
+            public void handleOnBackPressed() {
+                WebView webView = getBridge() != null ? getBridge().getWebView() : null;
+                if (webView != null && webView.canGoBack()) {
+                    webView.goBack();
+                } else {
+                    if (backPressedTime + 2000 > System.currentTimeMillis()) {
+                        if (customPopup != null && customPopup.isShowing()) {
+                            customPopup.dismiss();
+                        }
+                        setEnabled(false);
+                        finish();
+                    } else {
+                        backPressedTime = System.currentTimeMillis();
+
+                        if (customPopup != null && customPopup.isShowing()) {
+                            customPopup.dismiss();
+                        }
+
+                        android.widget.TextView textView = new android.widget.TextView(MainActivity.this);
+                        textView.setText("뒤로가기를 한 번 더 누르면 종료됩니다.");
+                        textView.setTextColor(android.graphics.Color.WHITE);
+                        textView.setPadding(48, 32, 48, 32);
+                        textView.setTextSize(14f);
+
+                        android.graphics.drawable.GradientDrawable bg = new android.graphics.drawable.GradientDrawable();
+                        bg.setColor(android.graphics.Color.parseColor("#CC000000"));
+                        bg.setCornerRadius(24f);
+                        textView.setBackground(bg);
+
+                        android.app.Dialog dialog = new android.app.Dialog(MainActivity.this);
+                        dialog.requestWindowFeature(android.view.Window.FEATURE_NO_TITLE);
+                        dialog.setContentView(textView);
+                        if (dialog.getWindow() != null) {
+                            dialog.getWindow().setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(android.graphics.Color.TRANSPARENT));
+                            android.view.WindowManager.LayoutParams params = dialog.getWindow().getAttributes();
+                            params.gravity = android.view.Gravity.BOTTOM | android.view.Gravity.CENTER_HORIZONTAL;
+                            params.y = (int) (100 * getResources().getDisplayMetrics().density);
+                            dialog.getWindow().setAttributes(params);
+                            dialog.getWindow().clearFlags(android.view.WindowManager.LayoutParams.FLAG_DIM_BEHIND);
+                        }
+                        dialog.setCancelable(true);
+                        customPopup = dialog;
+                        customPopup.show();
+
+                        new Handler(Looper.getMainLooper()).postDelayed(() -> {
+                            if (customPopup != null && customPopup.isShowing()) {
+                                customPopup.dismiss();
+                            }
+                        }, 2000L);
+                    }
+                }
+            }
+        });
 
         // edge-to-edge: 내비 바·제스처 영역(표시/숨김) insets를 WebView CSS 변수로 전달
         WindowCompat.setDecorFitsSystemWindows(getWindow(), false);
