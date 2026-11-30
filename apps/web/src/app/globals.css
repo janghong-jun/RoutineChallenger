@@ -139,7 +139,6 @@ ul {
   transform: translateY(0);
 }
 
-
 /* 사용자 동작에 반응하는 모션만 사용한다. */
 @keyframes sheetIn {
   from {

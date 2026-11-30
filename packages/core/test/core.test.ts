@@ -522,10 +522,7 @@ describe('routineMaintenance', () => {
   });
 
   it('등록된 루틴을 userRoutineTemplates에 백필한다', () => {
-    const templates = backfillUserRoutineTemplates(
-      [{ ...sampleRoutine, title: '내 루틴' }],
-      []
-    );
+    const templates = backfillUserRoutineTemplates([{ ...sampleRoutine, title: '내 루틴' }], []);
     expect(templates).toHaveLength(1);
     expect(templates[0]?.title).toBe('내 루틴');
     expect(templates[0]?.templateId.startsWith('user_tpl_')).toBe(true);

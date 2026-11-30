@@ -39,7 +39,7 @@ APK: `apps/capacitor/android`에서 `gradlew.bat assembleDebug` (JDK 21). 보조
 
 - 규칙·공휴일·타이틀 조건은 `data/`, 계산은 `packages/core`
 - 기획·실기 검증은 사용자, 구현·CI는 Cursor Agent 병행 (`AGENTS.md` 준수)
-- 코드 포맷: `pnpm format` / `format:check` (Markdown은 Prettier 대상 아님)
+- 코드 포맷: **커밋 전** `pnpm format:check` 필수, 실패 시 `pnpm format` (Markdown은 Prettier 대상 아님, `AGENTS.md` 10장)
 
 ## 문서
 
