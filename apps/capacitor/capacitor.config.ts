@@ -5,6 +5,7 @@ import type { CapacitorConfig } from '@capacitor/cli';
 loadEnv({ path: resolve(__dirname, '.env') });
 
 const defaultDeployUrl = 'https://janghong-jun.github.io/RoutineChallenger';
+// const defaultDeployUrl = 'http://localhost:3000';
 const serverUrl = (process.env.CAPACITOR_SERVER_URL ?? defaultDeployUrl).replace(/\/$/, '');
 const isCleartext = serverUrl.startsWith('http://');
 

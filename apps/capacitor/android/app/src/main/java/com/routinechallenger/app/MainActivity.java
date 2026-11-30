@@ -1,20 +1,21 @@
 package com.routinechallenger.app;
 
+import android.graphics.Color;
+import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 import android.view.View;
 import android.view.animation.AccelerateDecelerateInterpolator;
 import android.webkit.WebView;
-import android.webkit.WebViewClient;
 import androidx.activity.OnBackPressedCallback;
-import androidx.core.content.ContextCompat;
 import androidx.core.graphics.Insets;
 import androidx.core.splashscreen.SplashScreen;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
 import androidx.core.view.WindowInsetsControllerCompat;
+import com.getcapacitor.BridgeWebViewClient;
 import com.getcapacitor.BridgeActivity;
 import java.util.Locale;
 import java.util.concurrent.atomic.AtomicBoolean;
@@ -25,6 +26,8 @@ public class MainActivity extends BridgeActivity {
 
     private int safeInsetTop;
     private int safeInsetBottom;
+    private int safeInsetBottomTappable;
+    private int safeInsetIme;
     private int safeInsetLeft;
     private int safeInsetRight;
 
@@ -114,9 +117,11 @@ public class MainActivity extends BridgeActivity {
         // edge-to-edge: 내비 바·제스처 영역(표시/숨김) insets를 WebView CSS 변수로 전달
         WindowCompat.setDecorFitsSystemWindows(getWindow(), false);
 
-        int barColor = ContextCompat.getColor(this, R.color.status_bar);
-        getWindow().setNavigationBarColor(barColor);
-        getWindow().setStatusBarColor(barColor);
+        getWindow().setNavigationBarColor(Color.TRANSPARENT);
+        getWindow().setStatusBarColor(Color.TRANSPARENT);
+        if (Build.VERSION.SDK_INT >= 29) {
+            getWindow().setNavigationBarContrastEnforced(false);
+        }
 
         WindowInsetsControllerCompat insetsController =
             WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView());
@@ -129,13 +134,20 @@ public class MainActivity extends BridgeActivity {
 
         // 웹뷰 로딩 완료 시점과 최소 3초 보장을 동기화하여 흰/검은 화면 깜빡임 방지
         if (getBridge() != null && getBridge().getWebView() != null) {
-            WebView webView = getBridge().getWebView();
-            webView.setWebViewClient(
-                new WebViewClient() {
+            getBridge().setWebViewClient(
+                new BridgeWebViewClient(getBridge()) {
                     @Override
                     public void onPageFinished(WebView view, String url) {
                         super.onPageFinished(view, url);
-                        pushSafeAreaCss(view, safeInsetTop, safeInsetBottom, safeInsetLeft, safeInsetRight);
+                        pushSafeAreaCss(
+                            view,
+                            safeInsetTop,
+                            safeInsetBottom,
+                            safeInsetBottomTappable,
+                            safeInsetIme,
+                            safeInsetLeft,
+                            safeInsetRight
+                        );
 
                         long elapsedTime = System.currentTimeMillis() - launchTime;
                         long remainingTime = Math.max(0L, MIN_SPLASH_MS - elapsedTime);
@@ -153,18 +165,25 @@ public class MainActivity extends BridgeActivity {
             decor,
             (v, windowInsets) -> {
                 Insets systemBars = windowInsets.getInsets(WindowInsetsCompat.Type.systemBars());
-                Insets ime = windowInsets.getInsets(WindowInsetsCompat.Type.ime());
-                int bottom = Math.max(systemBars.bottom, ime.bottom);
-                safeInsetTop = systemBars.top;
-                safeInsetBottom = bottom;
-                safeInsetLeft = systemBars.left;
-                safeInsetRight = systemBars.right;
+                Insets safeDrawing = windowInsets.getInsets(
+                    WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.displayCutout()
+                );
+                Insets tappable = windowInsets.getInsets(WindowInsetsCompat.Type.tappableElement());
+                Insets imeInsets = windowInsets.getInsets(WindowInsetsCompat.Type.ime());
+                safeInsetTop = safeDrawing.top;
+                safeInsetBottom = systemBars.bottom;
+                safeInsetBottomTappable = tappable.bottom;
+                safeInsetIme = imeInsets.bottom;
+                safeInsetLeft = safeDrawing.left;
+                safeInsetRight = safeDrawing.right;
 
                 if (getBridge() != null && getBridge().getWebView() != null) {
                     pushSafeAreaCss(
                         getBridge().getWebView(),
                         safeInsetTop,
                         safeInsetBottom,
+                        safeInsetBottomTappable,
+                        safeInsetIme,
                         safeInsetLeft,
                         safeInsetRight
                     );
@@ -175,20 +194,36 @@ public class MainActivity extends BridgeActivity {
         ViewCompat.requestApplyInsets(decor);
     }
 
-    private void pushSafeAreaCss(WebView webView, int top, int bottom, int left, int right) {
+    private void pushSafeAreaCss(
+        WebView webView,
+        int top,
+        int bottom,
+        int bottomTappable,
+        int ime,
+        int left,
+        int right
+    ) {
+        float density = getResources().getDisplayMetrics().density;
+        String navigationMode = bottomTappable > 0 ? "buttons" : "gesture";
         String script =
             String.format(
                 Locale.US,
                 "(function(){var r=document.documentElement;"
-                    + "r.style.setProperty('--rc-inset-top','%dpx');"
-                    + "r.style.setProperty('--rc-inset-bottom','%dpx');"
-                    + "r.style.setProperty('--rc-inset-left','%dpx');"
-                    + "r.style.setProperty('--rc-inset-right','%dpx');"
+                    + "r.style.setProperty('--rc-inset-top','%.2fpx');"
+                    + "r.style.setProperty('--rc-inset-bottom','%.2fpx');"
+                    + "r.style.setProperty('--rc-inset-bottom-tappable','%.2fpx');"
+                    + "r.style.setProperty('--rc-inset-ime','%.2fpx');"
+                    + "r.style.setProperty('--rc-inset-left','%.2fpx');"
+                    + "r.style.setProperty('--rc-inset-right','%.2fpx');"
+                    + "r.dataset.navMode='%s';"
                     + "r.dataset.nativeApp='true';})();",
-                top,
-                bottom,
-                left,
-                right
+                top / density,
+                bottom / density,
+                bottomTappable / density,
+                ime / density,
+                left / density,
+                right / density,
+                navigationMode
             );
 
         webView.post(() -> webView.evaluateJavascript(script, null));

@@ -12,7 +12,7 @@
   @media (max-width: 640px) {
     align-items: flex-end;
     padding-inline: var(--rc-inset-left) var(--rc-inset-right);
-    padding-bottom: 0;
+    padding-bottom: calc(0px + var(--rc-inset-bottom, 0px));
   }
 }
 
@@ -28,8 +28,8 @@
   @media (max-width: 640px) {
     width: 100%;
     max-width: none;
-    max-height: calc(92dvh - var(--rc-inset-bottom));
-    padding-bottom: var(--rc-inset-bottom);
+    max-height: calc(92dvh - var(--rc-inset-bottom, 0px));
+    padding-bottom: calc(0px + var(--rc-inset-bottom, 0px));
     overflow-y: auto;
     border-bottom: 0;
     border-radius: 2rem 2rem 0 0;
