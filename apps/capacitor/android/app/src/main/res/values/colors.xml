@@ -7,4 +7,5 @@
     <color name="status_bar">#f5f6f8</color>
     <color name="splash_background">#FFFFFF</color>
     <color name="app_background">#FFFFFF</color>
+    <color name="nav_bar_bg">#FFFFFF</color>
 </resources>

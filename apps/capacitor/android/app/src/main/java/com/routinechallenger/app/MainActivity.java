@@ -165,22 +165,29 @@ public class MainActivity extends BridgeActivity {
             );
         }
     }
-
+        
     private void attachSafeAreaInsetForwarding() {
         View decor = getWindow().getDecorView();
         ViewCompat.setOnApplyWindowInsetsListener(
             decor,
             (v, windowInsets) -> {
-                Insets systemBars = windowInsets.getInsets(WindowInsetsCompat.Type.systemBars());
                 Insets safeDrawing = windowInsets.getInsets(
                     WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.displayCutout()
                 );
+                Insets navBars = windowInsets.getInsets(WindowInsetsCompat.Type.navigationBars());
                 Insets tappable = windowInsets.getInsets(WindowInsetsCompat.Type.tappableElement());
                 Insets imeInsets = windowInsets.getInsets(WindowInsetsCompat.Type.ime());
+
+                // 하단: 네이티브가 처리 (내비바 또는 키보드 높이만큼 띄우고 색으로 채움)
+                View content = findViewById(android.R.id.content);
+                content.setBackgroundColor(ContextCompat.getColor(this, R.color.nav_bar_bg));
+                content.setPadding(0, 0, 0, Math.max(navBars.bottom, imeInsets.bottom));
+
+                // 상단/좌우만 웹으로 전달, 하단은 0 (이중 적용 방지)
                 safeInsetTop = safeDrawing.top;
-                safeInsetBottom = systemBars.bottom;
+                safeInsetBottom = 0;
                 safeInsetBottomTappable = tappable.bottom;
-                safeInsetIme = imeInsets.bottom;
+                safeInsetIme = 0;
                 safeInsetLeft = safeDrawing.left;
                 safeInsetRight = safeDrawing.right;
 
