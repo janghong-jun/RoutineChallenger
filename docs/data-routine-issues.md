@@ -6,10 +6,10 @@ Routine Challenger에서 **오늘·미래 날짜에 루틴이 안 보이거나**
 
 ## 증상
 
-| 증상 | 사용자 관점 |
-| ---- | ----------- |
+| 증상           | 사용자 관점                                                                   |
+| -------------- | ----------------------------------------------------------------------------- |
 | 오늘·이후 날짜 | DateNavigator에서 해당 일자를 골라도 루틴 목록이 비어 있음 (과거 날짜만 보임) |
-| 직접 추가 탭 | 루틴 추가 → 직접 만들기 / 내 템플릿 목록에, 이미 등록해 둔 커스텀 루틴이 없음 |
+| 직접 추가 탭   | 루틴 추가 → 직접 만들기 / 내 템플릿 목록에, 이미 등록해 둔 커스텀 루틴이 없음 |
 
 통계·누적 실천일은 그대로인데 **당일 스케줄만 비는** 패턴이 전형적이다.
 
@@ -39,19 +39,19 @@ Routine Challenger에서 **오늘·미래 날짜에 루틴이 안 보이거나**
 
 공통 로직: `packages/core/src/routineMaintenance.ts`
 
-| 함수 | 역할 |
-| ---- | ---- |
-| `reopenActiveRoutinesPastEndDate` | `ACTIVE`이고 `endDate < 오늘(한국)`이면 `endDate` 제거 → 오늘·이후 다시 스케줄 |
-| `backfillUserRoutineTemplates` | `DELETED`가 아닌 루틴 중, 제목·카테고리·목표 키로 템플릿에 없는 항목을 내 템플릿으로 추가 |
-| `normalizeAppDataSnapshot` | 위 두 가지를 스냅샷 전체에 적용 (가져오기·초기 시드용) |
+| 함수                              | 역할                                                                                      |
+| --------------------------------- | ----------------------------------------------------------------------------------------- |
+| `reopenActiveRoutinesPastEndDate` | `ACTIVE`이고 `endDate < 오늘(한국)`이면 `endDate` 제거 → 오늘·이후 다시 스케줄            |
+| `backfillUserRoutineTemplates`    | `DELETED`가 아닌 루틴 중, 제목·카테고리·목표 키로 템플릿에 없는 항목을 내 템플릿으로 추가 |
+| `normalizeAppDataSnapshot`        | 위 두 가지를 스냅샷 전체에 적용 (가져오기·초기 시드용)                                    |
 
 **호출 시점**
 
-| 경로 | 파일 |
-| ---- | ---- |
-| 앱 기동·IndexedDB 로드 직후 | `apps/web/src/providers/StoreProvider.tsx` (보정 후 DB·Redux 반영) |
-| JSON 가져오기 | `apps/web/src/components/DataModal/DataModal.tsx` |
-| 커스텀 루틴 생성 | `apps/web/src/components/CreateRoutineModal/CreateRoutineModal.tsx` — 생성 시 **항상** 내 템플릿 저장 |
+| 경로                        | 파일                                                                                                  |
+| --------------------------- | ----------------------------------------------------------------------------------------------------- |
+| 앱 기동·IndexedDB 로드 직후 | `apps/web/src/providers/StoreProvider.tsx` (보정 후 DB·Redux 반영)                                    |
+| JSON 가져오기               | `apps/web/src/components/DataModal/DataModal.tsx`                                                     |
+| 커스텀 루틴 생성            | `apps/web/src/components/CreateRoutineModal/CreateRoutineModal.tsx` — 생성 시 **항상** 내 템플릿 저장 |
 
 **검증:** `packages/core/test/core.test.ts` — `routineMaintenance` describe.
 
