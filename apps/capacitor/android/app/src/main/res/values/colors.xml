@@ -6,4 +6,5 @@
     <!-- 웹 배경(bg-canvas)과 동일 -->
     <color name="status_bar">#f5f6f8</color>
     <color name="splash_background">#FFFFFF</color>
+    <color name="app_background">#FFFFFF</color>
 </resources>
