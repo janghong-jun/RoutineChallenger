@@ -367,6 +367,7 @@ export const RoutineCard: React.FC<RoutineCardProps> = ({
         <ExpBadge
           amount={badgeAmount}
           isHolidayBonus={isHoliday && (isCompleted || !isClosedDay)}
+          className={styles.expChip}
         />
 
         <div className={styles.actions}>
@@ -375,10 +376,9 @@ export const RoutineCard: React.FC<RoutineCardProps> = ({
               type="button"
               className={styles.levelDownButton}
               onClick={handleLevelDown}
-              aria-label={`${routine.title} Lv ${prevDifficulty} 하향`}
+              aria-label={`${routine.title} 난이도 하향`}
             >
               <Icon name="arrow-down" size={14} strokeWidth={2.2} />
-              <span aria-hidden="true">Lv 하향</span>
             </button>
           )}
           {canLevelUp && (
@@ -386,10 +386,9 @@ export const RoutineCard: React.FC<RoutineCardProps> = ({
               type="button"
               className={styles.levelUpButton}
               onClick={handleLevelUp}
-              aria-label={`${routine.title} Lv ${nextDifficulty} 상향`}
+              aria-label={`${routine.title} 난이도 상향`}
             >
               <Icon name="arrow-up" size={14} strokeWidth={2.2} />
-              <span aria-hidden="true">Lv 상향</span>
             </button>
           )}
 

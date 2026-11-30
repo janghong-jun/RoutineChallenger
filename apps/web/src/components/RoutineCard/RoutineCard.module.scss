@@ -183,19 +183,36 @@
   color: var(--text-muted);
 }
 
+$routine-control-height: 3.2rem;
+
 .rightSection {
   display: flex;
+  flex: none;
   align-items: center;
   gap: 1.2rem;
 
   @media (max-width: 640px) {
-    grid-column: 2;
+    grid-column: 1 / -1;
     justify-content: space-between;
+    gap: 0.8rem;
+    min-width: 0;
+    margin-top: 0.4rem;
   }
+}
+
+.expChip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: $routine-control-height;
+  padding: 0 1rem;
+  white-space: nowrap;
 }
 
 .actions {
   display: flex;
+  flex: none;
+  flex-wrap: nowrap;
   align-items: center;
   gap: 0.2rem;
 }
@@ -203,18 +220,31 @@
 .levelUpButton,
 .levelDownButton {
   display: inline-flex;
+  flex: none;
   align-items: center;
+  justify-content: center;
   gap: 0.4rem;
-  height: 3rem;
-  margin-right: 0.4rem;
+  height: $routine-control-height;
+  margin-right: 0.2rem;
   padding: 0 1.1rem;
   font-size: 1.2rem;
   font-weight: 600;
+  white-space: nowrap;
   border-radius: 99.9rem;
   transition: filter 0.15s ease;
 
   &:hover {
     filter: brightness(0.95);
+  }
+
+  @media (max-width: 640px) {
+    width: $routine-control-height;
+    margin-right: 0;
+    padding: 0;
+
+    span {
+      display: none;
+    }
   }
 }
 
@@ -231,10 +261,11 @@
 
 .actionButton {
   display: inline-flex;
+  flex: none;
   align-items: center;
   justify-content: center;
-  width: 3.2rem;
-  height: 3.2rem;
+  width: $routine-control-height;
+  height: $routine-control-height;
   color: var(--text-muted);
   border-radius: var(--radius-control);
   transition:
