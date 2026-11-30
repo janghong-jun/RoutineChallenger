@@ -3,6 +3,7 @@ import 'react-datepicker/dist/react-datepicker.css';
 import './globals.css';
 import { NativePlatformMarker } from '@/components/NativePlatformMarker';
 import { ReactFrameworkMarkerCleanup } from '@/components/ReactFrameworkMarkerCleanup';
+import { InsetDebugOverlay } from '@/components/InsetDebugOverlay';
 import { StoreProvider } from '@/providers/StoreProvider';
 
 export const metadata: Metadata = {
@@ -22,6 +23,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body>
         <NativePlatformMarker />
         <ReactFrameworkMarkerCleanup />
+        <InsetDebugOverlay />
         <a href="#main-content" className="skip-link">
           본문 바로가기
         </a>
