@@ -10,6 +10,7 @@ import {
   setExpHistory,
   setUserProfile,
   setStreaks,
+  setDayDifficulties,
   goToToday,
 } from '@routine-challenger/store';
 import { getStorageContainer, isAppDataSnapshot } from '@routine-challenger/storage';
@@ -20,6 +21,7 @@ import {
   planDayCloseSettlements,
   profileWithExp,
   reopenActiveRoutinesPastEndDate,
+  normalizeLegacyRoutineStatuses,
   backfillUserRoutineTemplates,
   normalizeAppDataSnapshot,
 } from '@routine-challenger/core';
@@ -97,11 +99,14 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
 
         const today = getKoreaTodayDateString();
         const routinesBeforeReopen = routines;
-        routines = reopenActiveRoutinesPastEndDate(routines, today);
+        routines = reopenActiveRoutinesPastEndDate(
+          normalizeLegacyRoutineStatuses(routines, today),
+          today
+        );
         for (let i = 0; i < routinesBeforeReopen.length; i++) {
           const before = routinesBeforeReopen[i];
           const after = routines[i];
-          if (before?.endDate && !after?.endDate) {
+          if (before !== after && after) {
             await storage.routines.update(after);
           }
         }
@@ -158,10 +163,13 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
           await storage.userProfile.save(profile);
         }
 
+        const dayDifficulties = await storage.routineDayDifficulties.getAll();
+
         store.dispatch(setRoutines(routines));
         store.dispatch(setRecords(records));
         store.dispatch(setExpHistory(expHistory));
         store.dispatch(setUserProfile(profile));
+        store.dispatch(setDayDifficulties(dayDifficulties));
 
         // 스트릭 계산
         const completedDates = records.filter(r => r.completed).map(r => r.date);

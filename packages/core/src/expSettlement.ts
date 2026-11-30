@@ -1,4 +1,10 @@
-import { ExpHistory, Routine, RoutineRecord, UserProfile } from '@routine-challenger/types';
+import {
+  DifficultyLevel,
+  ExpHistory,
+  Routine,
+  RoutineRecord,
+  UserProfile,
+} from '@routine-challenger/types';
 import { ExpCalculator } from './expCalculator';
 import { addCalendarDays, isRoutineScheduledForDate } from './routineScheduler';
 
@@ -12,6 +18,7 @@ export interface CompletionSettlementInput {
   routineTitle: string;
   date: string;
   targetValue: number;
+  difficultyLevel: DifficultyLevel;
   isHoliday: boolean;
   currentBalance: number;
   completedAt?: string;
@@ -40,7 +47,7 @@ export interface CancellationSettlementInput {
   currentBalance: number;
   expGained: number;
   /** 이미 마감된 날짜를 취소하면 성공 지급을 되돌린 뒤 미실천 차감을 다시 적용한다. */
-  reclose?: { isHoliday: boolean };
+  reclose?: { isHoliday: boolean; targetValue: number; difficultyLevel: DifficultyLevel };
 }
 
 export interface FailureSettlement {
@@ -128,6 +135,8 @@ export function planCompletionSettlement(input: CompletionSettlementInput): Comp
       expGained: actualDelta,
       expDeducted: 0,
       isHoliday: input.isHoliday,
+      difficultyLevel: input.difficultyLevel,
+      targetValue: input.targetValue,
       completedAt: input.completedAt ?? history.timestamp,
     },
   };
@@ -139,6 +148,8 @@ export function planFailureSettlement(input: {
   routineId: string;
   routineTitle: string;
   date: string;
+  targetValue: number;
+  difficultyLevel: DifficultyLevel;
   isHoliday: boolean;
   currentBalance: number;
 }): FailureSettlementResult {
@@ -171,6 +182,8 @@ export function planFailureSettlement(input: {
       expGained: 0,
       expDeducted: Math.abs(actualDelta),
       isHoliday: input.isHoliday,
+      difficultyLevel: input.difficultyLevel,
+      targetValue: input.targetValue,
     },
   };
 }
@@ -235,6 +248,8 @@ export function planDayCloseSettlements(input: DayCloseInput): {
       routineId: slot.routine.id,
       routineTitle: slot.routine.title,
       date: slot.date,
+      targetValue: slot.routine.targetValue,
+      difficultyLevel: slot.routine.difficultyLevel,
       isHoliday: input.isHoliday(slot.date),
       currentBalance: balance,
     });
@@ -293,6 +308,8 @@ export function planCancellationSettlement(
     routineId: input.routineId,
     routineTitle: input.routineTitle,
     date: input.date,
+    targetValue: input.reclose.targetValue,
+    difficultyLevel: input.reclose.difficultyLevel,
     isHoliday: input.reclose.isHoliday,
     currentBalance: nextBalance,
   });

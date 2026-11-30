@@ -4,13 +4,14 @@ import { ExpHistory } from './exp';
 import { UserProfile } from './title';
 import { Holiday } from './holiday';
 import { UserRoutineTemplate } from './template';
+import { RoutineDayDifficulty } from './routineDay';
 
 export interface IRoutineRepository {
   getAll(): Promise<Routine[]>;
   getById(id: string): Promise<Routine | undefined>;
   create(routine: Routine): Promise<void>;
   update(routine: Routine): Promise<void>;
-  delete(id: string): Promise<void>;
+  delete(id: string, fromDate: string): Promise<void>;
 }
 
 export interface IRecordRepository {
@@ -54,4 +55,5 @@ export interface AppDataSnapshot {
   userProfile: UserProfile | null;
   customHolidays: Holiday[];
   userRoutineTemplates?: UserRoutineTemplate[];
+  routineDayDifficulties?: RoutineDayDifficulty[];
 }

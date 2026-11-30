@@ -5,10 +5,8 @@ import {
   isRoutineScheduledForDate,
   filterRoutinesForDate,
   TitleEvaluator,
-  getUnlockedDifficulties,
-  getRecommendedTarget,
-  getBaseTargetFromLevel,
-  resolveTargetForDifficultyChange,
+  resolveRoutinePracticeSnapshot,
+  resolveDayDifficultySeed,
   calculateStreaks,
   planCompletionSettlement,
   planCancellationSettlement,
@@ -24,6 +22,7 @@ import {
   summarizeActivityByMonth,
   summarizeActivityByMonthForYear,
   reopenActiveRoutinesPastEndDate,
+  normalizeLegacyRoutineStatuses,
   backfillUserRoutineTemplates,
 } from '../src';
 import { ExpHistory, Routine, UserProfile } from '@routine-challenger/types';
@@ -114,6 +113,7 @@ describe('경험치 정산', () => {
     routineTitle: '아침 스트레칭',
     date: '2026-11-29',
     targetValue: 10,
+    difficultyLevel: 1 as const,
     isHoliday: false,
   };
 
@@ -128,6 +128,8 @@ describe('경험치 정산', () => {
 
     const reward = calculator.getSuccessExp(false).amount;
     expect(first.record.expGained).toBe(reward);
+    expect(first.record.difficultyLevel).toBe(1);
+    expect(first.record.targetValue).toBe(10);
     expect(first.nextBalance).toBe(reward);
 
     const second = planCompletionSettlement({
@@ -295,7 +297,7 @@ describe('경험치 정산', () => {
       date: completionInput.date,
       currentBalance: earned.nextBalance,
       expGained: earned.record.expGained,
-      reclose: { isHoliday: false },
+      reclose: { isHoliday: false, targetValue: 10, difficultyLevel: 1 },
     });
 
     expect(reversed.status).toBe('reversed');
@@ -400,11 +402,16 @@ describe('일일 마감', () => {
     expect(closed.nextBalance).toBe(0);
   });
 
-  it('일시정지한 루틴과 오늘 날짜는 마감 차감 대상이 아니다', () => {
+  it('날짜별 일시중지한 루틴과 오늘 날짜는 마감 차감 대상이 아니다', () => {
     const closed = planDayCloseSettlements({
       calculator,
       routines: [
-        { ...sampleRoutine, id: 'paused', status: 'PAUSED', startDate: '2026-11-27' },
+        {
+          ...sampleRoutine,
+          id: 'paused',
+          startDate: '2026-11-27',
+          pausedDates: ['2026-11-28'],
+        },
         { ...sampleRoutine, id: 'today-only', startDate: '2026-11-29' },
       ],
       records: [],
@@ -414,8 +421,8 @@ describe('일일 마감', () => {
       currentBalance: 10,
     });
 
-    expect(closed.settlements).toHaveLength(0);
-    expect(closed.nextBalance).toBe(10);
+    expect(closed.settlements.map(item => item.record.date)).toEqual(['2026-11-27']);
+    expect(closed.nextBalance).toBe(5);
   });
 });
 
@@ -523,6 +530,28 @@ describe('RoutineScheduler', () => {
     );
   });
 
+  it('날짜별 일시중지는 해당 날짜의 집계에서만 빠지고 재개하면 다시 포함된다', () => {
+    const pausedRoutine = {
+      ...sampleRoutine,
+      pausedDates: ['2026-11-27'],
+    };
+
+    expect(isRoutineScheduledForDate(pausedRoutine, '2026-11-27')).toBe(false);
+    expect(isRoutineScheduledForDate(pausedRoutine, '2026-11-27', true)).toBe(true);
+    expect(isRoutineScheduledForDate(pausedRoutine, '2026-11-28')).toBe(true);
+  });
+
+  it('루틴 삭제는 삭제일부터 예정에서 제외하고 과거 일정은 유지한다', () => {
+    const deletedRoutine = {
+      ...sampleRoutine,
+      deletedFromDate: '2026-11-29',
+    };
+
+    expect(isRoutineScheduledForDate(deletedRoutine, '2026-11-28')).toBe(true);
+    expect(isRoutineScheduledForDate(deletedRoutine, '2026-11-29')).toBe(false);
+    expect(isRoutineScheduledForDate(deletedRoutine, '2026-11-30')).toBe(false);
+  });
+
   it('filterRoutinesForDate는 특정 날짜에 해당하는 활성 루틴만 필터링한다', () => {
     const list = [sampleRoutine, { ...sampleRoutine, id: 'paused-1', status: 'PAUSED' as const }];
     const filtered = filterRoutinesForDate(list, '2026-11-27');
@@ -532,6 +561,19 @@ describe('RoutineScheduler', () => {
 });
 
 describe('routineMaintenance', () => {
+  it('기존 전체 일시중지·삭제 상태를 과거 기록을 보존하도록 변환한다', () => {
+    const routines = normalizeLegacyRoutineStatuses(
+      [
+        { ...sampleRoutine, status: 'PAUSED' },
+        { ...sampleRoutine, id: 'legacy-deleted', status: 'DELETED' },
+      ],
+      '2026-11-30'
+    );
+    expect(routines[0]?.status).toBe('ACTIVE');
+    expect(routines[1]?.status).toBe('ACTIVE');
+    expect(routines[1]?.deletedFromDate).toBe('2026-11-30');
+  });
+
   it('ACTIVE 루틴의 종료일이 오늘보다 이전이면 종료일을 해제한다', () => {
     const routines = reopenActiveRoutinesPastEndDate(
       [{ ...sampleRoutine, endDate: '2026-11-29' }],
@@ -583,32 +625,61 @@ describe('TitleEvaluator', () => {
 });
 
 describe('DifficultyManager', () => {
-  it('기본 0회 달성 시에는 1단계(입문)만 해금된다', () => {
-    const unlocked = getUnlockedDifficulties(0);
-    expect(unlocked).toEqual([1]);
+  it('기록 스냅샷이 있으면 해당 날짜 기준 난이도·목표를 반환한다', () => {
+    const routine = { ...sampleRoutine, difficultyLevel: 3 as const, targetValue: 40 };
+    const record = {
+      id: 'routine-1_2026-11-27',
+      routineId: 'routine-1',
+      date: '2026-11-27',
+      completed: true,
+      actualValue: 30,
+      expGained: 10,
+      expDeducted: 0,
+      isHoliday: false,
+      difficultyLevel: 2 as const,
+      targetValue: 30,
+    };
+    expect(
+      resolveRoutinePracticeSnapshot(routine, '2026-11-27', '2026-11-30', record, null)
+    ).toEqual({
+      difficultyLevel: 2,
+      targetValue: 30,
+    });
+    expect(
+      resolveRoutinePracticeSnapshot(routine, '2026-11-30', '2026-11-30', undefined, null)
+    ).toEqual({
+      difficultyLevel: 3,
+      targetValue: 40,
+    });
+    expect(
+      resolveRoutinePracticeSnapshot(routine, '2026-12-01', '2026-11-30', undefined, 4, 3)
+    ).toEqual({
+      difficultyLevel: 3,
+      targetValue: 40,
+    });
+    expect(
+      resolveRoutinePracticeSnapshot(routine, '2026-12-02', '2026-11-30', undefined, null, 3)
+    ).toEqual({
+      difficultyLevel: 3,
+      targetValue: 40,
+    });
+    expect(
+      resolveRoutinePracticeSnapshot(routine, '2026-11-28', '2026-11-30', undefined, 4)
+    ).toEqual({
+      difficultyLevel: 4,
+      targetValue: 40,
+    });
   });
 
-  it('7회 달성 시 2단계(초급), 14회 달성 시 3단계(중급)가 순차 해금된다', () => {
-    expect(getUnlockedDifficulties(6)).toEqual([1]);
-    expect(getUnlockedDifficulties(7)).toEqual([1, 2]);
-    expect(getUnlockedDifficulties(14)).toEqual([1, 2, 3]);
-  });
-
-  it('난이도에 따른 권장 목표 배율이 정확히 반영된다', () => {
-    expect(getRecommendedTarget(20, 1)).toBe(20);
-    expect(getRecommendedTarget(20, 2)).toBe(30);
-    expect(getRecommendedTarget(20, 3)).toBe(40);
-  });
-
-  it('현재 목표에서 입문 기준 목표를 역산한다', () => {
-    expect(getBaseTargetFromLevel(40, 3)).toBe(20);
-    expect(getBaseTargetFromLevel(30, 2)).toBe(20);
-  });
-
-  it('난이도 하향·상향 시 목표가 배율 기준으로 맞춰진다', () => {
-    expect(resolveTargetForDifficultyChange(40, 3, 2)).toBe(30);
-    expect(resolveTargetForDifficultyChange(40, 3, 1)).toBe(20);
-    expect(resolveTargetForDifficultyChange(20, 1, 2)).toBe(30);
+  it('일별 계획 시드는 직전 날짜 계획을 따른다', () => {
+    const routine = { ...sampleRoutine, difficultyLevel: 1 as const };
+    expect(resolveDayDifficultySeed(routine, '2026-11-30', [])).toBe(1);
+    expect(
+      resolveDayDifficultySeed(routine, '2026-11-30', [
+        { date: '2026-11-28', difficultyLevel: 3 },
+        { date: '2026-11-29', difficultyLevel: 5 },
+      ])
+    ).toBe(5);
   });
 });
 

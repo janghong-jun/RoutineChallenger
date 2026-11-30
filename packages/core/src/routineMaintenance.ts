@@ -37,13 +37,37 @@ function routineToUserTemplate(routine: Routine, now: string): UserRoutineTempla
   };
 }
 
+/** 기존 전체 중단 상태를 과거 기록을 보존하는 날짜별 상태로 전환한다. */
+export function normalizeLegacyRoutineStatuses(routines: Routine[], today: string): Routine[] {
+  const now = new Date().toISOString();
+  return routines.map(routine => {
+    if (routine.status === 'PAUSED') {
+      return { ...routine, status: 'ACTIVE', updatedAt: now };
+    }
+    if (routine.status === 'DELETED') {
+      return {
+        ...routine,
+        status: 'ACTIVE',
+        deletedFromDate: routine.deletedFromDate ?? today,
+        updatedAt: now,
+      };
+    }
+    return routine;
+  });
+}
+
 /**
  * ACTIVE인데 종료일이 지난 루틴은 종료일을 해제해 오늘·이후에도 스케줄되게 한다.
  * (데모·백업 JSON에 하루짜리 endDate가 박혀 있는 경우 등)
  */
 export function reopenActiveRoutinesPastEndDate(routines: Routine[], today: string): Routine[] {
   return routines.map(routine => {
-    if (routine.status !== 'ACTIVE' || !routine.endDate || routine.endDate >= today) {
+    if (
+      routine.status !== 'ACTIVE' ||
+      routine.deletedFromDate ||
+      !routine.endDate ||
+      routine.endDate >= today
+    ) {
       return routine;
     }
     const { endDate: _removed, ...rest } = routine;
@@ -83,7 +107,10 @@ export function normalizeAppDataSnapshot(
   snapshot: AppDataSnapshot,
   today: string
 ): AppDataSnapshot {
-  const routines = reopenActiveRoutinesPastEndDate(snapshot.routines, today);
+  const routines = reopenActiveRoutinesPastEndDate(
+    normalizeLegacyRoutineStatuses(snapshot.routines, today),
+    today
+  );
   const userRoutineTemplates = backfillUserRoutineTemplates(
     routines,
     snapshot.userRoutineTemplates ?? []

@@ -4,6 +4,7 @@
 
 - 기획·제약·Phase: [`AGENTS.md`](./AGENTS.md)
 - 작업 이력(시간순): [`REPORTS.md`](./REPORTS.md)
+- 업데이트 이력(단일 파일): [`docs/updates.md`](./docs/updates.md)
 
 ## 기능 요약
 
@@ -47,6 +48,7 @@ APK: `apps/capacitor/android`에서 `gradlew.bat assembleDebug` (JDK 21). 보조
 | ---- | ---- |
 | [`AGENTS.md`](./AGENTS.md) | 프로젝트 규칙 |
 | [`REPORTS.md`](./REPORTS.md) | 시간순 작업 요약 |
+| [`docs/updates.md`](./docs/updates.md) | 패치·업데이트 이력 (단일 파일에 날짜별 누적) |
 | [`docs/capacitor-android.md`](./docs/capacitor-android.md) | APK·URL·스플래시 |
 | [`docs/data-routine-issues.md`](./docs/data-routine-issues.md) | 오늘·미래 루틴 미표시·내 템플릿 이슈 |
 

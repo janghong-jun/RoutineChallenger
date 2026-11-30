@@ -4,11 +4,13 @@ import routineReducer from './slices/routineSlice';
 import recordReducer from './slices/recordSlice';
 import userReducer from './slices/userSlice';
 import dateReducer from './slices/dateSlice';
+import dayDifficultyReducer from './slices/dayDifficultySlice';
 
 export * from './slices/routineSlice';
 export * from './slices/recordSlice';
 export * from './slices/userSlice';
 export * from './slices/dateSlice';
+export * from './slices/dayDifficultySlice';
 
 export const makeStore = () => {
   return configureStore({
@@ -17,6 +19,7 @@ export const makeStore = () => {
       record: recordReducer,
       user: userReducer,
       date: dateReducer,
+      dayDifficulty: dayDifficultyReducer,
     },
     middleware: getDefaultMiddleware =>
       getDefaultMiddleware({

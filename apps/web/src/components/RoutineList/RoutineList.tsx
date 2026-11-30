@@ -32,7 +32,7 @@ export const RoutineList: React.FC<RoutineListProps> = ({ onOpenCreateModal, onT
   const scheduledForToday = filterRoutinesForDate(routines, selectedDate);
 
   // 2. 카테고리 탭 필터링
-  const displayRoutines = scheduledForToday.filter(routine => {
+  const displayRoutines = filterRoutinesForDate(routines, selectedDate, true).filter(routine => {
     if (selectedCategory === 'ALL') return true;
     return routine.category === selectedCategory;
   });

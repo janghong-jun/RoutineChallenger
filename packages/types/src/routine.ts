@@ -29,6 +29,10 @@ export interface Routine {
   startDate: string; // YYYY-MM-DD
   endDate?: string; // YYYY-MM-DD
   status: RoutineStatus;
+  /** 오늘만 일시중지한 날짜 목록. 해당 날짜만 예정·마감 집계에서 제외한다. */
+  pausedDates?: string[];
+  /** 삭제한 날짜부터 예정에서 제외하며, 과거 일정과 기록은 보존한다. */
+  deletedFromDate?: string;
   createdAt: string; // ISO string
   updatedAt: string; // ISO string
 }

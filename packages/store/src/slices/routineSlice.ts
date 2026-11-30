@@ -31,36 +31,18 @@ export const routineSlice = createSlice({
         state.routines[index] = action.payload;
       }
     },
-    pauseRoutine(state, action: PayloadAction<string>) {
-      const routine = state.routines.find(r => r.id === action.payload);
-      if (routine) {
-        routine.status = 'PAUSED';
-        routine.updatedAt = new Date().toISOString();
-      }
-    },
-    resumeRoutine(state, action: PayloadAction<string>) {
-      const routine = state.routines.find(r => r.id === action.payload);
+    deleteRoutine(state, action: PayloadAction<{ id: string; fromDate: string }>) {
+      const routine = state.routines.find(r => r.id === action.payload.id);
       if (routine) {
         routine.status = 'ACTIVE';
+        routine.deletedFromDate = action.payload.fromDate;
         routine.updatedAt = new Date().toISOString();
       }
     },
-    deleteRoutine(state, action: PayloadAction<string>) {
-      const routine = state.routines.find(r => r.id === action.payload);
-      if (routine) {
-        // 기록 보존을 위해 상태를 DELETED로 변경
-        routine.status = 'DELETED';
-        routine.updatedAt = new Date().toISOString();
-      }
-    },
-    setRoutineDifficulty(
-      state,
-      action: PayloadAction<{ id: string; newLevel: DifficultyLevel; newTargetValue: number }>
-    ) {
+    setRoutineDifficulty(state, action: PayloadAction<{ id: string; newLevel: DifficultyLevel }>) {
       const routine = state.routines.find(r => r.id === action.payload.id);
       if (routine) {
         routine.difficultyLevel = action.payload.newLevel;
-        routine.targetValue = action.payload.newTargetValue;
         routine.updatedAt = new Date().toISOString();
       }
     },
@@ -80,8 +62,6 @@ export const {
   setRoutines,
   addRoutine,
   updateRoutine,
-  pauseRoutine,
-  resumeRoutine,
   deleteRoutine,
   setRoutineDifficulty,
   setSelectedCategory,

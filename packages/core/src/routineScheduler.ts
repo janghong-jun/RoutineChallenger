@@ -52,23 +52,36 @@ export function getDayOfWeekFromDateString(dateString: string): DayOfWeek {
 /**
  * 특정 날짜에 해당 루틴이 실천 대상인지 판별
  */
-export function isRoutineScheduledForDate(routine: Routine, dateString: string): boolean {
-  // 1. 활성 상태가 아니면 제외 (삭제/일시정지된 루틴)
+export function isRoutineScheduledForDate(
+  routine: Routine,
+  dateString: string,
+  includePaused = false
+): boolean {
+  // 1. 활성 상태가 아니면 제외
   if (routine.status !== 'ACTIVE') {
     return false;
   }
 
-  // 2. 시작일 이전이면 제외
+  // 2. 날짜별 일시중지는 해당 날짜의 집계에만 영향을 준다.
+  if (!includePaused && routine.pausedDates?.includes(dateString)) {
+    return false;
+  }
+
+  if (routine.deletedFromDate && dateString >= routine.deletedFromDate) {
+    return false;
+  }
+
+  // 3. 시작일 이전이면 제외
   if (dateString < routine.startDate) {
     return false;
   }
 
-  // 3. 종료일이 존재하고 종료일 이후이면 제외
+  // 4. 종료일이 존재하고 종료일 이후이면 제외
   if (routine.endDate && dateString > routine.endDate) {
     return false;
   }
 
-  // 4. 반복 주기(매일 or 특정 요일) 확인
+  // 5. 반복 주기(매일 or 특정 요일) 확인
   const dayOfWeek = getDayOfWeekFromDateString(dateString);
 
   if (routine.frequencyType === 'DAILY') {
@@ -93,6 +106,10 @@ export function isRoutineScheduledForDate(routine: Routine, dateString: string):
 /**
  * 특정 날짜에 실천 대상인 루틴 목록 필터링
  */
-export function filterRoutinesForDate(routines: Routine[], dateString: string): Routine[] {
-  return routines.filter(routine => isRoutineScheduledForDate(routine, dateString));
+export function filterRoutinesForDate(
+  routines: Routine[],
+  dateString: string,
+  includePaused = false
+): Routine[] {
+  return routines.filter(routine => isRoutineScheduledForDate(routine, dateString, includePaused));
 }

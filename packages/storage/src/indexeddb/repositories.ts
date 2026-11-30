@@ -7,8 +7,10 @@ import {
   IRoutineRepository,
   IUserProfileRepository,
   IUserRoutineTemplateRepository,
+  IRoutineDayDifficultyRepository,
   Routine,
   RoutineRecord,
+  RoutineDayDifficulty,
   UserProfile,
   UserRoutineTemplate,
 } from '@routine-challenger/types';
@@ -32,11 +34,12 @@ export class IndexedDbRoutineRepository implements IRoutineRepository {
     await (await getDatabase()).put('routines', routine);
   }
 
-  async delete(id: string): Promise<void> {
+  async delete(id: string, fromDate: string): Promise<void> {
     const db = await getDatabase();
     const routine = await db.get('routines', id);
     if (routine) {
-      routine.status = 'DELETED';
+      routine.status = 'ACTIVE';
+      routine.deletedFromDate = fromDate;
       routine.updatedAt = new Date().toISOString();
       await db.put('routines', routine);
     }
@@ -121,6 +124,24 @@ export class IndexedDbHolidayRepository implements IHolidayRepository {
   }
 }
 
+export class IndexedDbRoutineDayDifficultyRepository implements IRoutineDayDifficultyRepository {
+  async getAll(): Promise<RoutineDayDifficulty[]> {
+    return (await getDatabase()).getAll('routine_day_difficulties');
+  }
+
+  async get(routineId: string, date: string): Promise<RoutineDayDifficulty | undefined> {
+    return (await getDatabase()).get('routine_day_difficulties', `${routineId}_${date}`);
+  }
+
+  async upsert(item: RoutineDayDifficulty): Promise<void> {
+    await (await getDatabase()).put('routine_day_difficulties', item);
+  }
+
+  async delete(routineId: string, date: string): Promise<void> {
+    await (await getDatabase()).delete('routine_day_difficulties', `${routineId}_${date}`);
+  }
+}
+
 export class IndexedDbUserRoutineTemplateRepository implements IUserRoutineTemplateRepository {
   async getAll(): Promise<UserRoutineTemplate[]> {
     const items = await (await getDatabase()).getAll('user_routine_templates');
@@ -147,6 +168,7 @@ export async function replaceDatabaseData(snapshot: {
   userProfile: UserProfile | null;
   customHolidays: Holiday[];
   userRoutineTemplates?: UserRoutineTemplate[];
+  routineDayDifficulties?: RoutineDayDifficulty[];
 }): Promise<void> {
   const db = await getDatabase();
   const tx = db.transaction(
@@ -157,6 +179,7 @@ export async function replaceDatabaseData(snapshot: {
       'user_profile',
       'custom_holidays',
       'user_routine_templates',
+      'routine_day_difficulties',
     ],
     'readwrite'
   );
@@ -167,6 +190,8 @@ export async function replaceDatabaseData(snapshot: {
   const holidays = tx.objectStore('custom_holidays');
   const userTemplates = tx.objectStore('user_routine_templates');
   const templates = snapshot.userRoutineTemplates ?? [];
+  const dayDifficulties = tx.objectStore('routine_day_difficulties');
+  const dayDifficultyItems = snapshot.routineDayDifficulties ?? [];
 
   await Promise.all([
     routines.clear(),
@@ -181,6 +206,8 @@ export async function replaceDatabaseData(snapshot: {
     ...snapshot.customHolidays.map(holiday => holidays.put(holiday)),
     userTemplates.clear(),
     ...templates.map(template => userTemplates.put(template)),
+    dayDifficulties.clear(),
+    ...dayDifficultyItems.map(item => dayDifficulties.put(item)),
   ]);
   await tx.done;
 }

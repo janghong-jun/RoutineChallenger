@@ -16,8 +16,10 @@
     padding: 1.6rem;
   }
 
-  &.isPaused {
-    .content,
+  &.isPaused,
+  &.isFutureDay {
+    background-color: var(--bg-surface-elevated);
+
     .checkButton {
       opacity: 0.5;
     }
@@ -275,6 +277,11 @@ $routine-control-height: 3.2rem;
   &:hover {
     color: var(--text-primary);
     background-color: var(--bg-surface-elevated);
+  }
+
+  &:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
   }
 
   &.dangerAction:hover {

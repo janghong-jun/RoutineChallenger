@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useRef } from 'react';
+import React, { useEffect, useRef } from 'react';
 import { Routine, DifficultyLevel, UserProfile } from '@routine-challenger/types';
 import {
   useAppDispatch,
@@ -8,9 +8,8 @@ import {
   upsertRecord,
   removeRecord,
   addExpTransaction,
-  setRoutineDifficulty,
-  pauseRoutine,
-  resumeRoutine,
+  upsertDayDifficulty,
+  updateRoutine,
   deleteRoutine,
   unlockTitles,
   setStreaks,
@@ -18,8 +17,9 @@ import {
 import {
   defaultExpCalculator,
   defaultTitleEvaluator,
-  isDifficultyUnlocked,
-  resolveTargetForDifficultyChange,
+  resolveRoutinePracticeSnapshot,
+  resolveTodayEffectiveDifficulty,
+  resolveDayDifficultySeed,
   DIFFICULTY_TIERS,
   calculateStreaks,
   collectCompletedPracticeDates,
@@ -63,17 +63,70 @@ export const RoutineCard: React.FC<RoutineCardProps> = ({
   const isCompleted = record?.completed ?? false;
   const isClosedDay = date < todayDate;
   const isFutureDay = date > todayDate;
+  const isPaused = routine.pausedDates?.includes(date) ?? false;
 
   // 이 루틴의 전체 누적 성공 횟수 계산
   const cumulativeCompletions = Object.values(allRecords).filter(
     r => r.routineId === routine.id && r.completed
   ).length;
 
-  const nextDifficulty = (routine.difficultyLevel + 1) as DifficultyLevel;
-  const prevDifficulty = (routine.difficultyLevel - 1) as DifficultyLevel;
-  const canLevelUp =
-    routine.difficultyLevel < 5 && isDifficultyUnlocked(nextDifficulty, cumulativeCompletions);
-  const canLevelDown = routine.difficultyLevel > 1;
+  const dayDifficultyById = useAppSelector(state => state.dayDifficulty.byId);
+  const dayPlan = dayDifficultyById[recordId];
+  const plannedDayLevel = dayPlan?.difficultyLevel ?? null;
+
+  const todayRecordId = `${routine.id}_${todayDate}`;
+  const todayRecord = allRecords[todayRecordId];
+  const todayDayPlan = dayDifficultyById[todayRecordId];
+  const todayEffectiveLevel = resolveTodayEffectiveDifficulty(
+    routine,
+    todayDate,
+    todayRecord,
+    todayDayPlan?.difficultyLevel ?? null
+  );
+
+  const practiceSnapshot = resolveRoutinePracticeSnapshot(
+    routine,
+    date,
+    todayDate,
+    record,
+    plannedDayLevel,
+    todayEffectiveLevel
+  );
+
+  useEffect(() => {
+    if (date !== todayDate || isCompleted || dayPlan) return;
+
+    const priorDayPlans = Object.values(dayDifficultyById)
+      .filter(p => p.routineId === routine.id)
+      .map(p => ({ date: p.date, difficultyLevel: p.difficultyLevel }));
+    const seedLevel = resolveDayDifficultySeed(routine, date, priorDayPlans);
+
+    let cancelled = false;
+    const storage = getStorageContainer();
+    const payload = {
+      id: recordId,
+      routineId: routine.id,
+      date,
+      difficultyLevel: seedLevel,
+    };
+
+    void storage.routineDayDifficulties.upsert(payload).then(() => {
+      if (!cancelled) {
+        dispatch(upsertDayDifficulty(payload));
+      }
+    });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [date, dayDifficultyById, dayPlan, dispatch, isCompleted, recordId, routine, todayDate]);
+  const effectiveLevel = practiceSnapshot.difficultyLevel;
+
+  const nextDifficulty = (effectiveLevel + 1) as DifficultyLevel;
+  const prevDifficulty = (effectiveLevel - 1) as DifficultyLevel;
+  const canChangeDifficulty = date === todayDate && !isCompleted && !isFutureDay;
+  const canLevelUp = canChangeDifficulty && effectiveLevel < 5;
+  const canLevelDown = canChangeDifficulty && effectiveLevel > 1;
 
   // 예상 획득 EXP 계산
   const expReward = defaultExpCalculator.getSuccessExp(isHoliday);
@@ -110,6 +163,7 @@ export const RoutineCard: React.FC<RoutineCardProps> = ({
 
   const handleToggle = async () => {
     if (settlingRef.current) return;
+    if (isPaused) return;
     if (isFutureDay && !isCompleted) return;
 
     settlingRef.current = true;
@@ -124,7 +178,8 @@ export const RoutineCard: React.FC<RoutineCardProps> = ({
           routineId: routine.id,
           routineTitle: routine.title,
           date,
-          targetValue: routine.targetValue,
+          targetValue: practiceSnapshot.targetValue,
+          difficultyLevel: practiceSnapshot.difficultyLevel,
           isHoliday,
           currentBalance: totalExp,
           today: todayDate,
@@ -192,7 +247,13 @@ export const RoutineCard: React.FC<RoutineCardProps> = ({
         date,
         currentBalance: totalExp,
         expGained: record?.expGained ?? 0,
-        reclose: isClosedDay ? { isHoliday } : undefined,
+        reclose: isClosedDay
+          ? {
+              isHoliday,
+              targetValue: practiceSnapshot.targetValue,
+              difficultyLevel: practiceSnapshot.difficultyLevel,
+            }
+          : undefined,
       });
 
       if (settlement.status === 'reversed') {
@@ -239,22 +300,18 @@ export const RoutineCard: React.FC<RoutineCardProps> = ({
   };
 
   const applyDifficultyChange = async (newLevel: DifficultyLevel) => {
-    const newTarget = resolveTargetForDifficultyChange(
-      routine.targetValue,
-      routine.difficultyLevel,
-      newLevel
-    );
+    if (date !== todayDate) return;
+
     const storage = getStorageContainer();
 
-    const updated: Routine = {
-      ...routine,
+    const dayPayload = {
+      id: recordId,
+      routineId: routine.id,
+      date,
       difficultyLevel: newLevel,
-      targetValue: newTarget,
-      updatedAt: new Date().toISOString(),
     };
-
-    await storage.routines.update(updated);
-    dispatch(setRoutineDifficulty({ id: routine.id, newLevel, newTargetValue: newTarget }));
+    await storage.routineDayDifficulties.upsert(dayPayload);
+    dispatch(upsertDayDifficulty(dayPayload));
   };
 
   const handleLevelUp = async () => {
@@ -265,51 +322,45 @@ export const RoutineCard: React.FC<RoutineCardProps> = ({
   const handleLevelDown = async () => {
     if (!canLevelDown) return;
     const tierName = DIFFICULTY_TIERS[prevDifficulty].name;
-    const newTarget = resolveTargetForDifficultyChange(
-      routine.targetValue,
-      routine.difficultyLevel,
-      prevDifficulty
-    );
     const confirmed = window.confirm(
-      `난이도를 ${prevDifficulty}단계(${tierName})로 내립니다.\n목표: ${routine.targetValue}${routine.targetUnit} → ${newTarget}${routine.targetUnit}\n과거 실천 기록과 EXP는 그대로 유지됩니다.`
+      `난이도를 ${prevDifficulty}단계(${tierName})로 내립니다.\n목표 수치와 과거 실천·EXP는 그대로 유지됩니다.`
     );
     if (!confirmed) return;
     await applyDifficultyChange(prevDifficulty);
   };
 
   const handleTogglePause = async () => {
+    if (date !== todayDate || isCompleted) return;
+
     const storage = getStorageContainer();
-    if (routine.status === 'ACTIVE') {
-      await storage.routines.update({
-        ...routine,
-        status: 'PAUSED',
-        updatedAt: new Date().toISOString(),
-      });
-      dispatch(pauseRoutine(routine.id));
-    } else {
-      await storage.routines.update({
-        ...routine,
-        status: 'ACTIVE',
-        updatedAt: new Date().toISOString(),
-      });
-      dispatch(resumeRoutine(routine.id));
-    }
+    const pausedDates = isPaused
+      ? routine.pausedDates?.filter(pausedDate => pausedDate !== date)
+      : [...(routine.pausedDates ?? []), date];
+    const updatedRoutine = {
+      ...routine,
+      pausedDates,
+      updatedAt: new Date().toISOString(),
+    };
+    await storage.routines.update(updatedRoutine);
+    dispatch(updateRoutine(updatedRoutine));
   };
 
   const handleDelete = async () => {
+    if (date !== todayDate) return;
     if (
       !window.confirm(
-        `'${routine.title}' 루틴을 중단(삭제)하시겠습니까?\n기존 실천 기록과 EXP는 안전하게 보존됩니다.`
+        `'${routine.title}' 루틴을 오늘부터 삭제하시겠습니까?\n오늘 이전의 일정·실천 기록·EXP는 보존됩니다.`
       )
     ) {
       return;
     }
     const storage = getStorageContainer();
-    await storage.routines.delete(routine.id);
-    dispatch(deleteRoutine(routine.id));
+    await storage.routines.delete(routine.id, todayDate);
+    dispatch(deleteRoutine({ id: routine.id, fromDate: todayDate }));
   };
 
-  const isPaused = routine.status === 'PAUSED';
+  const canTogglePause = date === todayDate && !isCompleted;
+  const canDelete = date === todayDate;
 
   return (
     <div
@@ -321,15 +372,17 @@ export const RoutineCard: React.FC<RoutineCardProps> = ({
         type="button"
         className={`${styles.checkButton} ${isCompleted ? styles.checked : ''}`}
         onClick={handleToggle}
-        disabled={isFutureDay && !isCompleted}
+        disabled={isPaused || (isFutureDay && !isCompleted)}
         aria-pressed={isCompleted}
-        aria-disabled={isFutureDay && !isCompleted}
+        aria-disabled={isPaused || (isFutureDay && !isCompleted)}
         aria-label={`${routine.title} ${
-          isFutureDay && !isCompleted
-            ? '미래 날짜는 미리 완료할 수 없음'
-            : isCompleted
-              ? '완료 취소'
-              : '완료로 표시'
+          isPaused
+            ? '오늘 일시중지됨'
+            : isFutureDay && !isCompleted
+              ? '미래 날짜는 미리 완료할 수 없음'
+              : isCompleted
+                ? '완료 취소'
+                : '완료로 표시'
         }`}
       >
         {/* 체크 표시는 완료 시 선이 그려지는 모션으로 나타난다. */}
@@ -351,11 +404,11 @@ export const RoutineCard: React.FC<RoutineCardProps> = ({
 
         <div className={styles.metaRow}>
           <CategoryBadge category={routine.category} />
-          <DifficultyBadge level={routine.difficultyLevel} />
+          <DifficultyBadge level={practiceSnapshot.difficultyLevel} />
           <span className={styles.metaItem}>
             <Icon name={routine.targetType === 'TIME' ? 'clock' : 'target'} size={14} />
             <span>
-              {routine.targetValue}
+              {practiceSnapshot.targetValue}
               {routine.targetUnit}
             </span>
           </span>
@@ -364,11 +417,15 @@ export const RoutineCard: React.FC<RoutineCardProps> = ({
       </div>
 
       <div className={styles.rightSection}>
-        <ExpBadge
-          amount={badgeAmount}
-          isHolidayBonus={isHoliday && (isCompleted || !isClosedDay)}
-          className={styles.expChip}
-        />
+        {isPaused ? (
+          <span className={`${styles.pausedTag} ${styles.expChip}`}>오늘 집계 제외</span>
+        ) : (
+          <ExpBadge
+            amount={badgeAmount}
+            isHolidayBonus={isHoliday && (isCompleted || !isClosedDay)}
+            className={styles.expChip}
+          />
+        )}
 
         <div className={styles.actions}>
           {canLevelDown && (
@@ -392,23 +449,28 @@ export const RoutineCard: React.FC<RoutineCardProps> = ({
             </button>
           )}
 
-          <button
-            type="button"
-            className={styles.actionButton}
-            onClick={handleTogglePause}
-            aria-label={`${routine.title} ${routine.status === 'ACTIVE' ? '일시정지' : '다시 시작'}`}
-          >
-            <Icon name={routine.status === 'ACTIVE' ? 'pause' : 'play'} size={16} />
-          </button>
+          {canTogglePause && (
+            <button
+              type="button"
+              className={styles.actionButton}
+              onClick={handleTogglePause}
+              aria-label={`${routine.title} 오늘 ${isPaused ? '재개' : '일시중지'}`}
+              aria-pressed={isPaused}
+            >
+              <Icon name={isPaused ? 'play' : 'pause'} size={16} />
+            </button>
+          )}
 
-          <button
-            type="button"
-            className={`${styles.actionButton} ${styles.dangerAction}`}
-            onClick={handleDelete}
-            aria-label={`${routine.title} 삭제. 기존 실천 기록은 보존됩니다`}
-          >
-            <Icon name="trash" size={16} />
-          </button>
+          {canDelete && (
+            <button
+              type="button"
+              className={`${styles.actionButton} ${styles.dangerAction}`}
+              onClick={handleDelete}
+              aria-label={`${routine.title} 삭제. 기존 실천 기록은 보존됩니다`}
+            >
+              <Icon name="trash" size={16} />
+            </button>
+          )}
         </div>
       </div>
     </div>

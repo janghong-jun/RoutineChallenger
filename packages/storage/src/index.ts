@@ -6,7 +6,9 @@ import {
   IUserProfileRepository,
   IHolidayRepository,
   IUserRoutineTemplateRepository,
+  IRoutineDayDifficultyRepository,
   UserRoutineTemplate,
+  RoutineDayDifficulty,
 } from '@routine-challenger/types';
 import {
   IndexedDbExpRepository,
@@ -15,6 +17,7 @@ import {
   IndexedDbRoutineRepository,
   IndexedDbUserProfileRepository,
   IndexedDbUserRoutineTemplateRepository,
+  IndexedDbRoutineDayDifficultyRepository,
   replaceDatabaseData,
 } from './indexeddb/repositories';
 import { getDatabase } from './indexeddb/db';
@@ -29,6 +32,7 @@ export interface StorageContainer {
   userProfile: IUserProfileRepository;
   holidays: IHolidayRepository;
   userRoutineTemplates: IUserRoutineTemplateRepository;
+  routineDayDifficulties: IRoutineDayDifficultyRepository;
   exportSnapshot(): Promise<AppDataSnapshot>;
   importSnapshot(snapshot: AppDataSnapshot): Promise<void>;
 }
@@ -39,9 +43,12 @@ export function isAppDataSnapshot(value: unknown): value is AppDataSnapshot {
   const versionOk = snapshot.schemaVersion === 1 || snapshot.schemaVersion === 2;
   const templatesOk =
     snapshot.userRoutineTemplates === undefined || Array.isArray(snapshot.userRoutineTemplates);
+  const dayDifficultiesOk =
+    snapshot.routineDayDifficulties === undefined || Array.isArray(snapshot.routineDayDifficulties);
   return (
     versionOk &&
     templatesOk &&
+    dayDifficultiesOk &&
     Array.isArray(snapshot.routines) &&
     Array.isArray(snapshot.records) &&
     Array.isArray(snapshot.expHistory) &&
@@ -57,6 +64,7 @@ function normalizeSnapshotForImport(snapshot: AppDataSnapshot): {
   userProfile: AppDataSnapshot['userProfile'];
   customHolidays: AppDataSnapshot['customHolidays'];
   userRoutineTemplates: UserRoutineTemplate[];
+  routineDayDifficulties: RoutineDayDifficulty[];
 } {
   return {
     routines: snapshot.routines,
@@ -65,6 +73,7 @@ function normalizeSnapshotForImport(snapshot: AppDataSnapshot): {
     userProfile: snapshot.userProfile,
     customHolidays: snapshot.customHolidays,
     userRoutineTemplates: snapshot.userRoutineTemplates ?? [],
+    routineDayDifficulties: snapshot.routineDayDifficulties ?? [],
   };
 }
 
@@ -78,6 +87,7 @@ export function getStorageContainer(): StorageContainer {
     const userProfile = new IndexedDbUserProfileRepository();
     const holidays = new IndexedDbHolidayRepository();
     const userRoutineTemplates = new IndexedDbUserRoutineTemplateRepository();
+    const routineDayDifficulties = new IndexedDbRoutineDayDifficultyRepository();
 
     activeStorageContainer = {
       routines,
@@ -86,16 +96,25 @@ export function getStorageContainer(): StorageContainer {
       userProfile,
       holidays,
       userRoutineTemplates,
+      routineDayDifficulties,
       async exportSnapshot() {
-        const [allRoutines, allRecords, expHistory, profile, customHolidays, savedTemplates] =
-          await Promise.all([
-            routines.getAll(),
-            records.getAll(),
-            exp.getAll(),
-            userProfile.get(),
-            (await getDatabase()).getAll('custom_holidays'),
-            userRoutineTemplates.getAll(),
-          ]);
+        const [
+          allRoutines,
+          allRecords,
+          expHistory,
+          profile,
+          customHolidays,
+          savedTemplates,
+          dayDifficulties,
+        ] = await Promise.all([
+          routines.getAll(),
+          records.getAll(),
+          exp.getAll(),
+          userProfile.get(),
+          (await getDatabase()).getAll('custom_holidays'),
+          userRoutineTemplates.getAll(),
+          routineDayDifficulties.getAll(),
+        ]);
         return {
           schemaVersion: 2,
           routines: allRoutines,
@@ -104,6 +123,7 @@ export function getStorageContainer(): StorageContainer {
           userProfile: profile ?? null,
           customHolidays,
           userRoutineTemplates: savedTemplates,
+          routineDayDifficulties: dayDifficulties,
         };
       },
       async importSnapshot(snapshot) {
