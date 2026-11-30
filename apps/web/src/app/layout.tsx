@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import 'react-datepicker/dist/react-datepicker.css';
 import './globals.css';
+import { NativePlatformMarker } from '@/components/NativePlatformMarker';
 import { ReactFrameworkMarkerCleanup } from '@/components/ReactFrameworkMarkerCleanup';
 import { StoreProvider } from '@/providers/StoreProvider';
 
@@ -19,6 +20,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="ko" data-theme="light" suppressHydrationWarning>
       <body>
+        <NativePlatformMarker />
         <ReactFrameworkMarkerCleanup />
         <a href="#main-content" className="skip-link">
           본문 바로가기

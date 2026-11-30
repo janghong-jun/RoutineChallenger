@@ -15,6 +15,10 @@
  */
 html {
   font-size: 62.5%; /* 10px */
+  --rc-inset-top: env(safe-area-inset-top, 0px);
+  --rc-inset-right: env(safe-area-inset-right, 0px);
+  --rc-inset-bottom: env(safe-area-inset-bottom, 0px);
+  --rc-inset-left: env(safe-area-inset-left, 0px);
 }
 
 @media (max-width: 320px) {
