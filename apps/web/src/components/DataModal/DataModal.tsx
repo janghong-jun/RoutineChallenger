@@ -132,8 +132,8 @@ export const DataModal: React.FC<DataModalProps> = ({ onClose }) => {
           <p className={styles.description} id="data-modal-description">
             루틴·실천·경험치·타이틀은 이 브라우저 IndexedDB에 저장됩니다. <strong>내보내기</strong>
             로 백업하고, <strong>가져오기</strong>로 복원하거나, <strong>초기화</strong>로 전부 지울
-            수 있습니다. 초기화 후에는 빈 상태로 시작하며, 처음 앱을 쓸 때만 기본 샘플 JSON이 한
-            번 로드됩니다.
+            수 있습니다. 초기화 후에는 빈 상태로 시작하며, 처음 앱을 쓸 때만 기본 샘플 JSON이 한 번
+            로드됩니다.
           </p>
 
           <div className={styles.actionGroup}>

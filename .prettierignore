@@ -10,6 +10,7 @@ coverage
 .turbo
 *.log
 pnpm-lock.yaml
+test-results
 
 # Android Gradle / NDK (로컬 빌드 산출물 — prettier 대상 아님)
 **/.cxx/
