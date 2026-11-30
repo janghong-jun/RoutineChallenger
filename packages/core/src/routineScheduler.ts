@@ -1,4 +1,28 @@
-import { DayOfWeek, Routine } from '@routine-challenger/types';
+import { DayOfWeek, Routine, RoutineFrequency } from '@routine-challenger/types';
+
+export const ROUTINE_WEEKDAY_DAYS: DayOfWeek[] = [1, 2, 3, 4, 5];
+export const ROUTINE_WEEKEND_DAYS: DayOfWeek[] = [0, 6];
+export const ROUTINE_ALL_DAYS: DayOfWeek[] = [0, 1, 2, 3, 4, 5, 6];
+
+export function buildTargetDaysForFrequency(
+  frequencyType: RoutineFrequency,
+  selectedDays: DayOfWeek[]
+): DayOfWeek[] {
+  switch (frequencyType) {
+    case 'DAILY':
+      return [...ROUTINE_ALL_DAYS];
+    case 'WEEKDAYS':
+      return [...ROUTINE_WEEKDAY_DAYS];
+    case 'WEEKENDS':
+      return [...ROUTINE_WEEKEND_DAYS];
+    case 'WEEKLY_DAYS':
+      return [...selectedDays];
+    default: {
+      const _exhaustive: never = frequencyType;
+      return _exhaustive;
+    }
+  }
+}
 
 /**
  * 달력 날짜를 UTC 기준으로 이동한다. 한국은 서머타임이 없어 일자 경계가 밀리지 않는다.
@@ -45,16 +69,25 @@ export function isRoutineScheduledForDate(routine: Routine, dateString: string):
   }
 
   // 4. 반복 주기(매일 or 특정 요일) 확인
+  const dayOfWeek = getDayOfWeekFromDateString(dateString);
+
   if (routine.frequencyType === 'DAILY') {
     return true;
   }
 
+  if (routine.frequencyType === 'WEEKDAYS') {
+    return ROUTINE_WEEKDAY_DAYS.includes(dayOfWeek);
+  }
+
+  if (routine.frequencyType === 'WEEKENDS') {
+    return ROUTINE_WEEKEND_DAYS.includes(dayOfWeek);
+  }
+
   if (routine.frequencyType === 'WEEKLY_DAYS') {
-    const dayOfWeek = getDayOfWeekFromDateString(dateString);
     return routine.targetDaysOfWeek.includes(dayOfWeek);
   }
 
-  return true;
+  return false;
 }
 
 /**

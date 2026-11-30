@@ -8,7 +8,7 @@ import {
   upsertRecord,
   removeRecord,
   addExpTransaction,
-  increaseDifficulty,
+  setRoutineDifficulty,
   pauseRoutine,
   resumeRoutine,
   deleteRoutine,
@@ -19,7 +19,8 @@ import {
   defaultExpCalculator,
   defaultTitleEvaluator,
   isDifficultyUnlocked,
-  getRecommendedTarget,
+  resolveTargetForDifficultyChange,
+  DIFFICULTY_TIERS,
   calculateStreaks,
   collectCompletedPracticeDates,
   planCompletionSettlement,
@@ -69,8 +70,10 @@ export const RoutineCard: React.FC<RoutineCardProps> = ({
   ).length;
 
   const nextDifficulty = (routine.difficultyLevel + 1) as DifficultyLevel;
+  const prevDifficulty = (routine.difficultyLevel - 1) as DifficultyLevel;
   const canLevelUp =
     routine.difficultyLevel < 5 && isDifficultyUnlocked(nextDifficulty, cumulativeCompletions);
+  const canLevelDown = routine.difficultyLevel > 1;
 
   // 예상 획득 EXP 계산
   const expReward = defaultExpCalculator.getSuccessExp(isHoliday);
@@ -235,22 +238,43 @@ export const RoutineCard: React.FC<RoutineCardProps> = ({
     }
   };
 
-  const handleLevelUp = async () => {
-    if (!canLevelUp) return;
-    const newTarget = getRecommendedTarget(routine.targetValue, nextDifficulty);
+  const applyDifficultyChange = async (newLevel: DifficultyLevel) => {
+    const newTarget = resolveTargetForDifficultyChange(
+      routine.targetValue,
+      routine.difficultyLevel,
+      newLevel
+    );
     const storage = getStorageContainer();
 
     const updated: Routine = {
       ...routine,
-      difficultyLevel: nextDifficulty,
+      difficultyLevel: newLevel,
       targetValue: newTarget,
       updatedAt: new Date().toISOString(),
     };
 
     await storage.routines.update(updated);
-    dispatch(
-      increaseDifficulty({ id: routine.id, newLevel: nextDifficulty, newTargetValue: newTarget })
+    dispatch(setRoutineDifficulty({ id: routine.id, newLevel, newTargetValue: newTarget }));
+  };
+
+  const handleLevelUp = async () => {
+    if (!canLevelUp) return;
+    await applyDifficultyChange(nextDifficulty);
+  };
+
+  const handleLevelDown = async () => {
+    if (!canLevelDown) return;
+    const tierName = DIFFICULTY_TIERS[prevDifficulty].name;
+    const newTarget = resolveTargetForDifficultyChange(
+      routine.targetValue,
+      routine.difficultyLevel,
+      prevDifficulty
     );
+    const confirmed = window.confirm(
+      `난이도를 ${prevDifficulty}단계(${tierName})로 내립니다.\n목표: ${routine.targetValue}${routine.targetUnit} → ${newTarget}${routine.targetUnit}\n과거 실천 기록과 EXP는 그대로 유지됩니다.`
+    );
+    if (!confirmed) return;
+    await applyDifficultyChange(prevDifficulty);
   };
 
   const handleTogglePause = async () => {
@@ -346,15 +370,26 @@ export const RoutineCard: React.FC<RoutineCardProps> = ({
         />
 
         <div className={styles.actions}>
+          {canLevelDown && (
+            <button
+              type="button"
+              className={styles.levelDownButton}
+              onClick={handleLevelDown}
+              aria-label={`${routine.title} Lv ${prevDifficulty} 하향`}
+            >
+              <Icon name="arrow-down" size={14} strokeWidth={2.2} />
+              <span aria-hidden="true">Lv 하향</span>
+            </button>
+          )}
           {canLevelUp && (
             <button
               type="button"
               className={styles.levelUpButton}
               onClick={handleLevelUp}
-              aria-label={`${routine.title} 난이도 ${nextDifficulty}단계로 승급`}
+              aria-label={`${routine.title} Lv ${nextDifficulty} 상향`}
             >
               <Icon name="arrow-up" size={14} strokeWidth={2.2} />
-              <span aria-hidden="true">난이도 승급</span>
+              <span aria-hidden="true">Lv 상향</span>
             </button>
           )}
 

@@ -7,6 +7,8 @@ import {
   TitleEvaluator,
   getUnlockedDifficulties,
   getRecommendedTarget,
+  getBaseTargetFromLevel,
+  resolveTargetForDifficultyChange,
   calculateStreaks,
   planCompletionSettlement,
   planCancellationSettlement,
@@ -482,6 +484,24 @@ describe('RoutineScheduler', () => {
     expect(isRoutineScheduledForDate(routineWithEnd, '2026-11-15')).toBe(true);
   });
 
+  it('평일·주말 반복 루틴은 해당 요일에만 스케줄된다', () => {
+    const weekdaysRoutine: Routine = {
+      ...sampleRoutine,
+      frequencyType: 'WEEKDAYS',
+      targetDaysOfWeek: [1, 2, 3, 4, 5],
+    };
+    const weekendsRoutine: Routine = {
+      ...sampleRoutine,
+      id: 'weekends',
+      frequencyType: 'WEEKENDS',
+      targetDaysOfWeek: [0, 6],
+    };
+    expect(isRoutineScheduledForDate(weekdaysRoutine, '2026-11-27')).toBe(true);
+    expect(isRoutineScheduledForDate(weekdaysRoutine, '2026-11-28')).toBe(false);
+    expect(isRoutineScheduledForDate(weekendsRoutine, '2026-11-28')).toBe(true);
+    expect(isRoutineScheduledForDate(weekendsRoutine, '2026-11-27')).toBe(false);
+  });
+
   it('특정 요일 반복 루틴(월/수/금)은 해당 요일에만 스케줄된다', () => {
     // 2026-11-27은 금요일 (Day 5)
     // 2026-11-28은 토요일 (Day 6)
@@ -578,6 +598,17 @@ describe('DifficultyManager', () => {
     expect(getRecommendedTarget(20, 1)).toBe(20);
     expect(getRecommendedTarget(20, 2)).toBe(30);
     expect(getRecommendedTarget(20, 3)).toBe(40);
+  });
+
+  it('현재 목표에서 입문 기준 목표를 역산한다', () => {
+    expect(getBaseTargetFromLevel(40, 3)).toBe(20);
+    expect(getBaseTargetFromLevel(30, 2)).toBe(20);
+  });
+
+  it('난이도 하향·상향 시 목표가 배율 기준으로 맞춰진다', () => {
+    expect(resolveTargetForDifficultyChange(40, 3, 2)).toBe(30);
+    expect(resolveTargetForDifficultyChange(40, 3, 1)).toBe(20);
+    expect(resolveTargetForDifficultyChange(20, 1, 2)).toBe(30);
   });
 });
 

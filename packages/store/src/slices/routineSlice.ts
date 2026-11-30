@@ -53,7 +53,7 @@ export const routineSlice = createSlice({
         routine.updatedAt = new Date().toISOString();
       }
     },
-    increaseDifficulty(
+    setRoutineDifficulty(
       state,
       action: PayloadAction<{ id: string; newLevel: DifficultyLevel; newTargetValue: number }>
     ) {
@@ -83,7 +83,7 @@ export const {
   pauseRoutine,
   resumeRoutine,
   deleteRoutine,
-  increaseDifficulty,
+  setRoutineDifficulty,
   setSelectedCategory,
   setLoading,
   setError,

@@ -200,7 +200,8 @@
   gap: 0.2rem;
 }
 
-.levelUpButton {
+.levelUpButton,
+.levelDownButton {
   display: inline-flex;
   align-items: center;
   gap: 0.4rem;
@@ -209,14 +210,23 @@
   padding: 0 1.1rem;
   font-size: 1.2rem;
   font-weight: 600;
-  color: var(--accent-text);
-  background-color: var(--accent-soft);
   border-radius: 99.9rem;
   transition: filter 0.15s ease;
 
   &:hover {
     filter: brightness(0.95);
   }
+}
+
+.levelUpButton {
+  color: var(--accent-text);
+  background-color: var(--accent-soft);
+}
+
+.levelDownButton {
+  color: var(--text-secondary);
+  background-color: var(--bg-surface-elevated);
+  border: 0.1rem solid var(--border-subtle);
 }
 
 .actionButton {

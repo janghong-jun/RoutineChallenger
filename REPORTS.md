@@ -110,3 +110,9 @@
 - Vitest `routineMaintenance` 케이스 추가
 
 **문서:** [`docs/data-routine-issues.md`](./docs/data-routine-issues.md)
+
+### 2026-11-30 (루틴 UX)
+
+- 난이도 **Lv 상향·Lv 하향** (한 단계, 배율 기준 목표 재계산, `difficultyManager`)
+- 루틴 직접 만들기: 필드 기본값 제거·셀렉트 `선택`, 아이콘 그룹 제목 제거
+- 반복 일정: **평일 반복**·**주말 반복** (`WEEKDAYS` / `WEEKENDS`, `routineScheduler`)

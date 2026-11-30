@@ -18,13 +18,12 @@ import {
   IconName,
   TARGET_TYPE_METADATA,
   TARGET_TYPE_OPTIONS,
-  CATEGORY_ICON_NAMES,
-  CATEGORY_METADATA,
   ROUTINE_ICON_PICKER_GROUPS,
   getRoutineIconPickerCategory,
   getRoutineIconPickerLabel,
   resolveRoutineIconName,
 } from '@routine-challenger/ui';
+import { buildTargetDaysForFrequency } from '@routine-challenger/core';
 import { useModalAccessibility } from '@/hooks/useModalAccessibility';
 import styles from './CreateRoutineModal.module.scss';
 
@@ -39,10 +38,34 @@ const createRoutineId = () => `routine_${Date.now()}_${Math.random().toString(36
 const createUserTemplateId = () =>
   `user_tpl_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`;
 
-const initialSelectedDays: DayOfWeek[] = [1, 2, 3, 4, 5];
-
 const isUserTemplate = (tpl: TemplateListItem): tpl is UserRoutineTemplate =>
   tpl.templateId.startsWith('user_tpl_');
+
+const getCustomFormValidationError = (params: {
+  title: string;
+  iconName: IconName | null;
+  category: RoutineCategory | '';
+  targetType: TargetType | '';
+  targetValue: string;
+  targetUnit: string;
+  frequencyType: RoutineFrequency | '';
+  selectedDays: DayOfWeek[];
+}): string | null => {
+  if (!params.title.trim()) return '루틴 이름을 입력해 주세요.';
+  if (!params.iconName) return '아이콘을 선택해 주세요.';
+  if (!params.category) return '카테고리를 선택해 주세요.';
+  if (!params.targetType) return '목표 형태를 선택해 주세요.';
+  const value = Number(params.targetValue);
+  if (!params.targetValue.trim() || Number.isNaN(value) || value < 1) {
+    return '목표 수치를 1 이상 입력해 주세요.';
+  }
+  if (!params.targetUnit.trim()) return '단위를 입력해 주세요.';
+  if (!params.frequencyType) return '반복 일정을 선택해 주세요.';
+  if (params.frequencyType === 'WEEKLY_DAYS' && params.selectedDays.length === 0) {
+    return '실천 요일을 하나 이상 선택해 주세요.';
+  }
+  return null;
+};
 
 export const CreateRoutineModal: React.FC<CreateRoutineModalProps> = ({
   onClose,
@@ -65,13 +88,13 @@ export const CreateRoutineModal: React.FC<CreateRoutineModalProps> = ({
 
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
-  const [category, setCategory] = useState<RoutineCategory>('EXERCISE');
-  const [iconName, setIconName] = useState<IconName>(CATEGORY_ICON_NAMES.EXERCISE);
-  const [targetType, setTargetType] = useState<TargetType>('TIME');
-  const [targetValue, setTargetValue] = useState(15);
-  const [targetUnit, setTargetUnit] = useState('분');
-  const [frequencyType, setFrequencyType] = useState<RoutineFrequency>('DAILY');
-  const [selectedDays, setSelectedDays] = useState<DayOfWeek[]>(initialSelectedDays);
+  const [category, setCategory] = useState<RoutineCategory | ''>('');
+  const [iconName, setIconName] = useState<IconName | null>(null);
+  const [targetType, setTargetType] = useState<TargetType | ''>('');
+  const [targetValue, setTargetValue] = useState('');
+  const [targetUnit, setTargetUnit] = useState('');
+  const [frequencyType, setFrequencyType] = useState<RoutineFrequency | ''>('');
+  const [selectedDays, setSelectedDays] = useState<DayOfWeek[]>([]);
 
   useModalAccessibility(true, dialogRef, onClose, { initialFocusRef: templatesTabRef });
 
@@ -108,13 +131,13 @@ export const CreateRoutineModal: React.FC<CreateRoutineModalProps> = ({
   const resetForm = () => {
     setTitle('');
     setDescription('');
-    setCategory('EXERCISE');
-    setIconName(CATEGORY_ICON_NAMES.EXERCISE);
-    setTargetType('TIME');
-    setTargetValue(15);
-    setTargetUnit('분');
-    setFrequencyType('DAILY');
-    setSelectedDays(initialSelectedDays);
+    setCategory('');
+    setIconName(null);
+    setTargetType('');
+    setTargetValue('');
+    setTargetUnit('');
+    setFrequencyType('');
+    setSelectedDays([]);
     setEditingTemplateId(null);
   };
 
@@ -124,13 +147,13 @@ export const CreateRoutineModal: React.FC<CreateRoutineModalProps> = ({
     setCategory(tpl.category);
     setIconName(resolveRoutineIconName(tpl.iconName, tpl.category) as IconName);
     setTargetType(tpl.targetType);
-    setTargetValue(tpl.targetValue);
+    setTargetValue(String(tpl.targetValue));
     setTargetUnit(tpl.targetUnit || TARGET_TYPE_METADATA[tpl.targetType].defaultUnit);
     setFrequencyType(tpl.frequencyType);
     setSelectedDays(
       tpl.frequencyType === 'WEEKLY_DAYS' && tpl.targetDaysOfWeek.length
         ? [...tpl.targetDaysOfWeek]
-        : initialSelectedDays
+        : []
     );
   };
 
@@ -168,16 +191,14 @@ export const CreateRoutineModal: React.FC<CreateRoutineModalProps> = ({
 
   const handleDayToggle = (day: DayOfWeek) => {
     if (selectedDays.includes(day)) {
-      if (selectedDays.length > 1) {
-        setSelectedDays(selectedDays.filter(d => d !== day));
-      }
+      setSelectedDays(selectedDays.filter(d => d !== day));
     } else {
       setSelectedDays([...selectedDays, day].sort());
     }
   };
 
   const buildDaysOfWeek = () =>
-    frequencyType === 'DAILY' ? ([0, 1, 2, 3, 4, 5, 6] as DayOfWeek[]) : selectedDays;
+    frequencyType ? buildTargetDaysForFrequency(frequencyType, selectedDays) : ([] as DayOfWeek[]);
 
   const buildRoutineFromTemplateFields = (
     tpl: TemplateListItem
@@ -215,19 +236,34 @@ export const CreateRoutineModal: React.FC<CreateRoutineModalProps> = ({
   const buildUserTemplateFromForm = (
     existing?: Pick<UserRoutineTemplate, 'templateId' | 'createdAt'>
   ): UserRoutineTemplate | null => {
-    if (!title.trim()) return null;
+    const validationError = getCustomFormValidationError({
+      title,
+      iconName,
+      category,
+      targetType,
+      targetValue,
+      targetUnit,
+      frequencyType,
+      selectedDays,
+    });
+    if (validationError) return null;
+
     const now = new Date().toISOString();
+    const parsedCategory = category as RoutineCategory;
+    const parsedTargetType = targetType as TargetType;
+    const parsedFrequency = frequencyType as RoutineFrequency;
+
     return {
       templateId: existing?.templateId ?? createUserTemplateId(),
       title: title.trim(),
       description: description.trim() || undefined,
-      iconName,
-      category,
+      iconName: iconName!,
+      category: parsedCategory,
       difficultyLevel: 1,
-      targetType,
-      targetValue: Number(targetValue) || 1,
-      targetUnit: targetUnit.trim() || TARGET_TYPE_METADATA[targetType].defaultUnit,
-      frequencyType,
+      targetType: parsedTargetType,
+      targetValue: Number(targetValue),
+      targetUnit: targetUnit.trim() || TARGET_TYPE_METADATA[parsedTargetType].defaultUnit,
+      frequencyType: parsedFrequency,
       targetDaysOfWeek: buildDaysOfWeek(),
       createdAt: existing?.createdAt ?? now,
       updatedAt: now,
@@ -252,6 +288,21 @@ export const CreateRoutineModal: React.FC<CreateRoutineModalProps> = ({
     const existing = userTemplates.find(t => t.templateId === editingTemplateId);
     if (!existing) return;
 
+    const validationError = getCustomFormValidationError({
+      title,
+      iconName,
+      category,
+      targetType,
+      targetValue,
+      targetUnit,
+      frequencyType,
+      selectedDays,
+    });
+    if (validationError) {
+      window.alert(validationError);
+      return;
+    }
+
     const payload = buildUserTemplateFromForm(existing);
     if (!payload) return;
 
@@ -264,7 +315,25 @@ export const CreateRoutineModal: React.FC<CreateRoutineModalProps> = ({
 
   const handleCreateCustom = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!title.trim()) return;
+
+    const validationError = getCustomFormValidationError({
+      title,
+      iconName,
+      category,
+      targetType,
+      targetValue,
+      targetUnit,
+      frequencyType,
+      selectedDays,
+    });
+    if (validationError) {
+      window.alert(validationError);
+      return;
+    }
+
+    const parsedCategory = category as RoutineCategory;
+    const parsedTargetType = targetType as TargetType;
+    const parsedFrequency = frequencyType as RoutineFrequency;
 
     const storage = getStorageContainer();
     const now = new Date().toISOString();
@@ -273,13 +342,13 @@ export const CreateRoutineModal: React.FC<CreateRoutineModalProps> = ({
       id: createRoutineId(),
       title: title.trim(),
       description: description.trim() || undefined,
-      iconName,
-      category,
+      iconName: iconName!,
+      category: parsedCategory,
       difficultyLevel: 1,
-      targetType,
-      targetValue: Number(targetValue) || 1,
-      targetUnit: targetUnit.trim() || TARGET_TYPE_METADATA[targetType].defaultUnit,
-      frequencyType,
+      targetType: parsedTargetType,
+      targetValue: Number(targetValue),
+      targetUnit: targetUnit.trim() || TARGET_TYPE_METADATA[parsedTargetType].defaultUnit,
+      frequencyType: parsedFrequency,
       targetDaysOfWeek: buildDaysOfWeek(),
       startDate: selectedDate,
       status: 'ACTIVE',
@@ -437,7 +506,7 @@ export const CreateRoutineModal: React.FC<CreateRoutineModalProps> = ({
                     userTemplates.map(renderTemplateRow)
                   ) : (
                     <li className={styles.templateEmptyStateInline}>
-                      루틴을 만들 때 저장 여부를 묻습니다.
+                      직접 만들기에서 등록한 루틴이 여기에 저장됩니다.
                     </li>
                   )}
                 </ul>
@@ -499,11 +568,8 @@ export const CreateRoutineModal: React.FC<CreateRoutineModalProps> = ({
                         key={group.category}
                         className={styles.iconPickerGroup}
                         data-category={group.category}
-                        aria-label={CATEGORY_METADATA[group.category].label}
+                        aria-label="아이콘"
                       >
-                        <h4 className={styles.iconPickerGroupTitle}>
-                          {CATEGORY_METADATA[group.category].label}
-                        </h4>
                         <div className={styles.iconPickerGrid}>
                           {group.icons.map(option => (
                             <button
@@ -535,14 +601,10 @@ export const CreateRoutineModal: React.FC<CreateRoutineModalProps> = ({
                     <select
                       id={`${formId}-category`}
                       value={category}
-                      onChange={e => {
-                        const next = e.target.value as RoutineCategory;
-                        setCategory(next);
-                        if (iconName === CATEGORY_ICON_NAMES[category]) {
-                          setIconName(CATEGORY_ICON_NAMES[next]);
-                        }
-                      }}
+                      onChange={e => setCategory(e.target.value as RoutineCategory | '')}
+                      required
                     >
+                      <option value="">선택</option>
                       <option value="EXERCISE">운동</option>
                       <option value="LEARNING">학습</option>
                       <option value="SELF_CARE">자기관리</option>
@@ -555,12 +617,10 @@ export const CreateRoutineModal: React.FC<CreateRoutineModalProps> = ({
                     <select
                       id={`${formId}-type`}
                       value={targetType}
-                      onChange={e => {
-                        const type = e.target.value as TargetType;
-                        setTargetType(type);
-                        setTargetUnit(TARGET_TYPE_METADATA[type].defaultUnit);
-                      }}
+                      onChange={e => setTargetType(e.target.value as TargetType | '')}
+                      required
                     >
+                      <option value="">선택</option>
                       {TARGET_TYPE_OPTIONS.map(option => (
                         <option key={option.value} value={option.value}>
                           {option.label}
@@ -578,7 +638,8 @@ export const CreateRoutineModal: React.FC<CreateRoutineModalProps> = ({
                       type="number"
                       min="1"
                       value={targetValue}
-                      onChange={e => setTargetValue(Number(e.target.value))}
+                      onChange={e => setTargetValue(e.target.value)}
+                      placeholder="예: 30"
                       required
                     />
                   </div>
@@ -590,7 +651,9 @@ export const CreateRoutineModal: React.FC<CreateRoutineModalProps> = ({
                       type="text"
                       value={targetUnit}
                       onChange={e => setTargetUnit(e.target.value)}
-                      placeholder={TARGET_TYPE_METADATA[targetType].unitPlaceholder}
+                      placeholder={
+                        targetType ? TARGET_TYPE_METADATA[targetType].unitPlaceholder : '예: 분, 회'
+                      }
                       required
                     />
                   </div>
@@ -601,9 +664,19 @@ export const CreateRoutineModal: React.FC<CreateRoutineModalProps> = ({
                   <select
                     id={`${formId}-frequency`}
                     value={frequencyType}
-                    onChange={e => setFrequencyType(e.target.value as RoutineFrequency)}
+                    onChange={e => {
+                      const next = e.target.value as RoutineFrequency | '';
+                      setFrequencyType(next);
+                      if (next !== 'WEEKLY_DAYS') {
+                        setSelectedDays([]);
+                      }
+                    }}
+                    required
                   >
+                    <option value="">선택</option>
                     <option value="DAILY">매일 반복</option>
+                    <option value="WEEKDAYS">평일 반복</option>
+                    <option value="WEEKENDS">주말 반복</option>
                     <option value="WEEKLY_DAYS">특정 요일 반복</option>
                   </select>
                 </div>

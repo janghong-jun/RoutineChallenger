@@ -43,3 +43,19 @@ export function getRecommendedTarget(baseTarget: number, level: DifficultyLevel)
   const multiplier = DIFFICULTY_TIERS[level].targetMultiplier;
   return Math.round(baseTarget * multiplier);
 }
+
+/** 현재 난이도·목표에서 입문(1단계) 기준 목표를 역산한다. */
+export function getBaseTargetFromLevel(currentTarget: number, level: DifficultyLevel): number {
+  const multiplier = DIFFICULTY_TIERS[level].targetMultiplier;
+  return Math.round(currentTarget / multiplier);
+}
+
+/** 난이도만 바꿀 때 목표 수치를 배율 기준으로 다시 맞춘다 (과거 실천 기록에는 영향 없음). */
+export function resolveTargetForDifficultyChange(
+  currentTarget: number,
+  currentLevel: DifficultyLevel,
+  newLevel: DifficultyLevel
+): number {
+  const base = getBaseTargetFromLevel(currentTarget, currentLevel);
+  return getRecommendedTarget(base, newLevel);
+}

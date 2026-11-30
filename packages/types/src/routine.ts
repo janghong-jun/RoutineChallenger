@@ -4,7 +4,7 @@ export type DifficultyLevel = 1 | 2 | 3 | 4 | 5;
 
 export type TargetType = 'TIME' | 'COUNT';
 
-export type RoutineFrequency = 'DAILY' | 'WEEKLY_DAYS';
+export type RoutineFrequency = 'DAILY' | 'WEEKDAYS' | 'WEEKENDS' | 'WEEKLY_DAYS';
 
 export type DayOfWeek = 0 | 1 | 2 | 3 | 4 | 5 | 6; // 0: Sunday, 1: Monday, ... 6: Saturday
 
