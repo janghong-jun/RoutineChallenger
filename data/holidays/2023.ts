@@ -1,0 +1,22 @@
+import { Holiday } from '@routine-challenger/types';
+
+export const HOLIDAYS_2023: Holiday[] = [
+  { date: '2023-01-01', name: '신정' },
+  { date: '2023-01-21', name: '설날' },
+  { date: '2023-01-22', name: '설날' },
+  { date: '2023-01-23', name: '설날' },
+  { date: '2023-01-24', name: '대체공휴일', isSubstituted: true },
+  { date: '2023-03-01', name: '삼일절' },
+  { date: '2023-05-05', name: '어린이날' },
+  { date: '2023-05-27', name: '부처님오신날' },
+  { date: '2023-05-29', name: '대체공휴일', isSubstituted: true },
+  { date: '2023-06-06', name: '현충일' },
+  { date: '2023-08-15', name: '광복절' },
+  { date: '2023-09-28', name: '추석' },
+  { date: '2023-09-29', name: '추석' },
+  { date: '2023-09-30', name: '추석' },
+  { date: '2023-10-02', name: '임시공휴일' },
+  { date: '2023-10-03', name: '개천절' },
+  { date: '2023-10-09', name: '한글날' },
+  { date: '2023-12-25', name: '기독탄신일' },
+];

@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useCallback, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Header } from '@/components/Header/Header';
 import { DateNavigator } from '@/components/DateNavigator/DateNavigator';
 import { WeeklyTracker } from '@/components/WeeklyTracker/WeeklyTracker';
@@ -13,6 +13,7 @@ import { TitleGalleryModal } from '@/components/TitleGalleryModal/TitleGalleryMo
 import { DataModal } from '@/components/DataModal/DataModal';
 import { useAppSelector } from '@routine-challenger/store';
 import { Icon } from '@routine-challenger/ui';
+import { NATIVE_BACK_EXIT_CONFIRM_MS, useNativeBackButton } from '@/hooks/useNativeBackButton';
 import styles from './page.module.scss';
 
 export default function Home() {
@@ -20,6 +21,7 @@ export default function Home() {
   const [toast, setToast] = useState<
     | { type: 'title'; titleName: string }
     | { type: 'reminder'; message: string; routineTitles: string[] }
+    | { type: 'exit' }
     | null
   >(null);
   const { selectedDate } = useAppSelector(state => state.date);
@@ -38,6 +40,28 @@ export default function Home() {
     clearReminderTimer();
     setToast(null);
   }, [clearReminderTimer]);
+
+  const handleExitPrompt = useCallback(() => {
+    clearReminderTimer();
+    setToast({ type: 'exit' });
+  }, [clearReminderTimer]);
+
+  const handleNativeBack = useCallback(() => {
+    if (!activeModal) return false;
+    setActiveModal(null);
+    return true;
+  }, [activeModal]);
+
+  useNativeBackButton(handleExitPrompt, handleNativeBack);
+
+  useEffect(() => {
+    if (toast?.type !== 'exit') return;
+
+    const timer = window.setTimeout(() => {
+      setToast(current => (current?.type === 'exit' ? null : current));
+    }, NATIVE_BACK_EXIT_CONFIRM_MS);
+    return () => window.clearTimeout(timer);
+  }, [toast]);
 
   const handleTitleUnlocked = (titleName: string) => {
     setToast({ type: 'title', titleName });
@@ -106,7 +130,7 @@ export default function Home() {
               <Icon name="trophy" size={18} />
             </span>
             <div className={styles.toastBody}>
-              <div className={styles.toastTitle}>새로운 타이틀 해금!</div>
+              <div className={styles.toastTitle}>새로운 타이틀 획득!</div>
               <div className={styles.toastMessage}>
                 축하합니다! <strong>{toast.titleName}</strong> 타이틀을 획득했습니다.
               </div>
@@ -143,6 +167,17 @@ export default function Home() {
             >
               <Icon name="x" size={18} />
             </button>
+          </div>
+        )}
+
+        {toast?.type === 'exit' && (
+          <div className={styles.toast}>
+            <span className={`${styles.toastIcon} ${styles.toastIconNotice}`} aria-hidden="true">
+              <Icon name="bell" size={18} />
+            </span>
+            <div className={styles.toastBody}>
+              <div className={styles.toastMessage}>뒤로가기를 한 번 더 누르면 앱이 종료됩니다.</div>
+            </div>
           </div>
         )}
       </div>

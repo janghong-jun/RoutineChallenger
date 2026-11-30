@@ -39,6 +39,7 @@ APK: `apps/capacitor/android`에서 `gradlew.bat assembleDebug` (JDK 21). 보조
 ## 개발·협업
 
 - 규칙·공휴일·타이틀 조건은 `data/`, 계산은 `packages/core`
+- 공휴일 연도 데이터는 한국천문연구원 API 동기화 도구로 갱신 가능: [사용법](./docs/updates.md#공휴일-데이터-동기화)
 - 기획·실기 검증은 사용자, 구현·CI는 Cursor Agent 병행 (`AGENTS.md` 준수)
 - 코드 포맷: **커밋 전** `pnpm format:check` 필수, 실패 시 `pnpm format` (Markdown은 Prettier 대상 아님, `AGENTS.md` 10장)
 

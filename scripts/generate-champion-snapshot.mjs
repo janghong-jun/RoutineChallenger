@@ -1,5 +1,5 @@
 /**
- * 모든 타이틀 해금·고EXP 데모용 AppDataSnapshot JSON 생성
+ * 모든 타이틀을 획득한 고EXP 데모용 AppDataSnapshot JSON 생성
  * 실행: node scripts/generate-champion-snapshot.mjs
  */
 import { mkdirSync, writeFileSync } from 'node:fs';

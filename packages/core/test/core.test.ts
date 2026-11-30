@@ -435,6 +435,20 @@ describe('HolidayService', () => {
     expect(holiday?.name).toBe('신정');
   });
 
+  it('2027년과 2028년 노동절·제헌절을 공휴일로 판별한다', () => {
+    const holidays = [
+      ['2027-05-01', '노동절'],
+      ['2027-07-17', '제헌절'],
+      ['2028-05-01', '노동절'],
+      ['2028-07-17', '제헌절'],
+    ] as const;
+
+    holidays.forEach(([date, name]) => {
+      expect(holidayService.isHoliday(date)).toBe(true);
+      expect(holidayService.getHoliday(date)?.name).toBe(name);
+    });
+  });
+
   it('대체공휴일(삼일절 대체 2026-03-02)을 공휴일로 판별한다', () => {
     expect(holidayService.isHoliday('2026-03-02')).toBe(true);
     expect(holidayService.getHoliday('2026-03-02')?.isSubstituted).toBe(true);
@@ -594,7 +608,7 @@ describe('routineMaintenance', () => {
 describe('TitleEvaluator', () => {
   const evaluator = new TitleEvaluator();
 
-  it('조건 충족 시 새로운 타이틀을 해금한다', () => {
+  it('조건 충족 시 새로운 타이틀을 획득한다', () => {
     const unlocked = evaluator.evaluateNewUnlocks(['first_step'], {
       totalExp: 100,
       totalCompletedDays: 3,
@@ -619,7 +633,7 @@ describe('TitleEvaluator', () => {
       completedCategories: [],
     });
 
-    // 이미 해금된 타이틀이 다시 잠기거나 해금 목록에 불필요하게 포함되지 않음
+    // 이미 획득한 타이틀이 다시 잠기거나 신규 획득 목록에 중복 포함되지 않음
     expect(newUnlocks.some(t => t.id === 'steady_achiever')).toBe(false);
   });
 });

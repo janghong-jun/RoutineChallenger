@@ -14,7 +14,7 @@ import {
   UserProfile,
   UserRoutineTemplate,
 } from '@routine-challenger/types';
-import { getHolidaysForYear } from '@routine-challenger/data';
+import { getHolidaysForYear, HOLIDAYS_BY_YEAR } from '@routine-challenger/data';
 import { getDatabase } from './db';
 
 export class IndexedDbRoutineRepository implements IRoutineRepository {
@@ -108,7 +108,8 @@ export class IndexedDbUserProfileRepository implements IUserProfileRepository {
 export class IndexedDbHolidayRepository implements IHolidayRepository {
   async getAll(): Promise<Holiday[]> {
     const custom = await (await getDatabase()).getAll('custom_holidays');
-    const base = [2025, 2026, 2027].flatMap(year => getHolidaysForYear(year, custom));
+    const years = Object.keys(HOLIDAYS_BY_YEAR).map(Number);
+    const base = years.flatMap(year => getHolidaysForYear(year, custom));
     return Array.from(
       new Map([...base, ...custom].map(holiday => [holiday.date, holiday])).values()
     ).sort((a, b) => a.date.localeCompare(b.date));

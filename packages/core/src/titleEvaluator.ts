@@ -21,7 +21,7 @@ export class TitleEvaluator {
   }
 
   /**
-   * 유저의 달성 기록을 바탕으로 신규 해금 가능한 타이틀 목록 판정
+   * 유저의 달성 기록을 바탕으로 신규 획득 가능한 타이틀 목록 판정
    * 이미 획득한 타이틀은 경험치 차감이나 스트릭 리셋이 발생해도 절대 회수되지 않음 (영구 보존 원칙)
    */
   public evaluateNewUnlocks(alreadyUnlockedIds: string[], stats: UserStatsForTitles): Title[] {
@@ -29,7 +29,7 @@ export class TitleEvaluator {
     const unlockedSet = new Set(alreadyUnlockedIds);
 
     for (const title of this.titles) {
-      // 이미 해금된 타이틀은 다시 판정하지 않고 보존
+      // 이미 획득한 타이틀은 다시 판정하지 않고 보존
       if (unlockedSet.has(title.id)) {
         continue;
       }
@@ -48,7 +48,7 @@ export class TitleEvaluator {
           qualifies = stats.totalCompletedDays >= req.value;
           break;
         case 'STREAK':
-          // 현재 스트릭 또는 최고 스트릭 중 하나라도 충족하면 해금
+          // 현재 스트릭 또는 최고 스트릭 중 하나라도 충족하면 획득
           qualifies = stats.currentStreak >= req.value || stats.bestStreak >= req.value;
           break;
         case 'CATEGORY_PRACTICE':

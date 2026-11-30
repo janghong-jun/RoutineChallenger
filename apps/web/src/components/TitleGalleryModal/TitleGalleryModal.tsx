@@ -107,7 +107,7 @@ export const TitleGalleryModal: React.FC<TitleGalleryModalProps> = ({ isOpen, on
                     </button>
                   )
                 ) : (
-                  <span className={styles.lockedBadge}>미해금</span>
+                  <span className={styles.lockedBadge}>미획득</span>
                 )}
               </li>
             );

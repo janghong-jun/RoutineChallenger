@@ -78,6 +78,12 @@ CLI:
 pnpm mobile:run
 ```
 
+## 앱 뒤로가기
+
+Android의 뒤로가기 이벤트는 `@capacitor/app` 플러그인을 통해 웹 앱으로 전달됩니다. 웹의 `useNativeBackButton`이 모달 닫기와 WebView 이전 페이지 이동을 먼저 처리하고, 메인 화면에서는 안내를 표시한 뒤 2초 안에 다시 누르면 앱을 종료합니다. 따라서 `MainActivity`에 별도의 뒤로가기 콜백을 추가하지 않습니다.
+
+이 동작에는 `@capacitor/app` 네이티브 플러그인이 필요합니다. 플러그인 의존성을 받은 뒤 `pnpm mobile:sync`를 실행하고 APK를 다시 빌드·설치해야 합니다.
+
 ## 4. 로컬 dev URL (임시)
 
 `.env` 예:
