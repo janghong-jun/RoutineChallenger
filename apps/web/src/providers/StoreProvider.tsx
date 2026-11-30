@@ -21,6 +21,7 @@ import {
   profileWithExp,
 } from '@routine-challenger/core';
 import { getKoreaTodayDateString } from '@routine-challenger/store';
+import { hasInitialSeedBeenLoaded, markInitialSeedLoaded } from '@/lib/initialDataSeed';
 
 let initQueue: Promise<void> = Promise.resolve();
 
@@ -48,7 +49,10 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         ]);
 
         let profile = await storage.userProfile.get();
-        if (routines.length === 0 && records.length === 0 && expHistory.length === 0 && !profile) {
+        const isStorageEmpty =
+          routines.length === 0 && records.length === 0 && expHistory.length === 0 && !profile;
+
+        if (isStorageEmpty && !hasInitialSeedBeenLoaded()) {
           const response = await fetch('/data/routine-challenger.json', { cache: 'no-store' });
           if (response.ok) {
             const snapshot: unknown = await response.json();
@@ -63,6 +67,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
               snapshot.customHolidays.length > 0
             ) {
               await storage.importSnapshot(snapshot);
+              markInitialSeedLoaded();
               [routines, records, expHistory] = await Promise.all([
                 storage.routines.getAll(),
                 storage.records.getAll(),

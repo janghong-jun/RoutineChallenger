@@ -6,6 +6,7 @@
 const MEANINGFUL_SELECTOR =
   'img, video, audio, input, textarea, select, button, a[href], iframe, [role]';
 
+/** Next.js 스트리밍 주석(`<!--$-->`, `<!--$!-->` 등)만 포함한 hidden 셸인지 판별한다. */
 function isFrameworkShellDiv(el: HTMLDivElement): boolean {
   if (!el.hasAttribute('hidden')) {
     return false;
@@ -13,7 +14,27 @@ function isFrameworkShellDiv(el: HTMLDivElement): boolean {
   if (el.querySelector(MEANINGFUL_SELECTOR)) {
     return false;
   }
-  return (el.textContent ?? '').trim() === '';
+  if ((el.textContent ?? '').trim() !== '') {
+    return false;
+  }
+
+  let hasStreamingComment = false;
+  for (const node of el.childNodes) {
+    if (node.nodeType === Node.COMMENT_NODE) {
+      const data = node.textContent ?? '';
+      if (/^\$/.test(data)) {
+        hasStreamingComment = true;
+      }
+    } else if (node.nodeType === Node.TEXT_NODE) {
+      if ((node.textContent ?? '').trim() !== '') {
+        return false;
+      }
+    } else if (node.nodeType === Node.ELEMENT_NODE) {
+      return false;
+    }
+  }
+
+  return hasStreamingComment;
 }
 
 function muteFrameworkTemplate(el: HTMLTemplateElement): void {
@@ -24,7 +45,10 @@ function muteFrameworkTemplate(el: HTMLTemplateElement): void {
   el.setAttribute('hidden', '');
 }
 
-/** DOM에서 프레임워크 전용 노드만 정리 (하이드레이션용 실제 콘텐츠는 건드리지 않음). */
+/**
+ * DOM에서 프레임워크 전용 노드만 정리.
+ * 빈 `div[hidden]`(메타데이터 경계 등)은 건드리지 않으며, 하이드레이션 이후에만 호출해야 한다.
+ */
 export function sanitizeReactFrameworkMarkers(root: ParentNode = document.body): void {
   if (typeof document === 'undefined') {
     return;
@@ -38,24 +62,6 @@ export function sanitizeReactFrameworkMarkers(root: ParentNode = document.body):
 
   root.querySelectorAll<HTMLTemplateElement>('template[data-dgst]').forEach(muteFrameworkTemplate);
 }
-
-/** 첫 페인트 직전(인라인 스크립트용). body가 없으면 DOMContentLoaded 때 재시도. */
-export const FRAMEWORK_MARKER_CLEANUP_SCRIPT = `(function () {
-  function run() {
-    if (!document.body) return;
-    document.querySelectorAll('div[hidden]').forEach(function (el) {
-      if (el.querySelector('img, video, audio, input, textarea, select, button, a[href], iframe, [role]')) return;
-      if ((el.textContent || '').trim() !== '') return;
-      el.remove();
-    });
-    document.querySelectorAll('template[data-dgst]').forEach(function (el) {
-      el.setAttribute('aria-hidden', 'true');
-      el.setAttribute('hidden', '');
-    });
-  }
-  if (document.body) run();
-  else document.addEventListener('DOMContentLoaded', run, { once: true });
-})();`;
 
 export function startFrameworkMarkerObserver(): () => void {
   if (typeof document === 'undefined') {

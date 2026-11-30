@@ -6,6 +6,7 @@ import { Icon } from '@routine-challenger/ui';
 import type { AppDataSnapshot } from '@routine-challenger/types';
 import { useModalAccessibility } from '@/hooks/useModalAccessibility';
 import { exportJsonFile } from '@/lib/exportJsonFile';
+import { markInitialSeedLoaded } from '@/lib/initialDataSeed';
 import styles from './DataModal.module.scss';
 
 interface DataModalProps {
@@ -90,6 +91,7 @@ export const DataModal: React.FC<DataModalProps> = ({ onClose }) => {
 
     try {
       await getStorageContainer().importSnapshot(EMPTY_SNAPSHOT);
+      markInitialSeedLoaded();
       setStatus('데이터를 초기화했습니다. 화면을 새로고침합니다.');
       window.location.reload();
     } catch (error) {
@@ -130,8 +132,8 @@ export const DataModal: React.FC<DataModalProps> = ({ onClose }) => {
           <p className={styles.description} id="data-modal-description">
             루틴·실천·경험치·타이틀은 이 브라우저 IndexedDB에 저장됩니다. <strong>내보내기</strong>
             로 백업하고, <strong>가져오기</strong>로 복원하거나, <strong>초기화</strong>로 전부 지울
-            수 있습니다. 초기화 후 새로고침 시 빈 저장소면 앱 기본 샘플 JSON이 한 번 로드될 수
-            있습니다.
+            수 있습니다. 초기화 후에는 빈 상태로 시작하며, 처음 앱을 쓸 때만 기본 샘플 JSON이 한
+            번 로드됩니다.
           </p>
 
           <div className={styles.actionGroup}>

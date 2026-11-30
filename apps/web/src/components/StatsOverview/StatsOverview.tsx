@@ -200,7 +200,11 @@ export const StatsOverview: React.FC = () => {
                 </span>
               </>
             ) : (
-              <span className={styles.chartCaption}>오늘 예정된 루틴 없음</span>
+              <span className={styles.chartCaption}>
+                오늘 예정된
+                <br />
+                루틴 없음
+              </span>
             )}
           </div>
         </div>
