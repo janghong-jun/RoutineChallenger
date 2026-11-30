@@ -48,5 +48,6 @@ APK: `apps/capacitor/android`에서 `gradlew.bat assembleDebug` (JDK 21). 보조
 | [`AGENTS.md`](./AGENTS.md) | 프로젝트 규칙 |
 | [`REPORTS.md`](./REPORTS.md) | 시간순 작업 요약 |
 | [`docs/capacitor-android.md`](./docs/capacitor-android.md) | APK·URL·스플래시 |
+| [`docs/data-routine-issues.md`](./docs/data-routine-issues.md) | 오늘·미래 루틴 미표시·내 템플릿 이슈 |
 
 배포: GitHub Actions → Pages (`deploy.yml`).

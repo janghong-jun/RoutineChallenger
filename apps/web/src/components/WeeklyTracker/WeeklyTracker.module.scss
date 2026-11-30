@@ -2,11 +2,15 @@
 .container {
   display: grid;
   grid-template-columns: repeat(7, minmax(0, 1fr));
-  gap: 0.4rem;
-  padding: 0.4rem;
+  gap: 0.8rem;
+  padding: 1.6rem 2rem;
   background-color: var(--bg-surface);
   border: 0.1rem solid var(--border-subtle);
   border-radius: var(--radius-panel);
+
+  @media (max-width: 640px) {
+    padding: 1.4rem 1.6rem;
+  }
 }
 
 .dayCard {

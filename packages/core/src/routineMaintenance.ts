@@ -1,0 +1,100 @@
+import {
+  AppDataSnapshot,
+  Routine,
+  RoutineCategory,
+  UserRoutineTemplate,
+} from '@routine-challenger/types';
+
+const CATEGORY_DEFAULT_ICON: Record<RoutineCategory, string> = {
+  EXERCISE: 'dumbbell',
+  LEARNING: 'book-open',
+  SELF_CARE: 'leaf',
+  HABIT: 'repeat',
+};
+
+function routineTemplateKey(
+  item: Pick<UserRoutineTemplate, 'title' | 'category' | 'targetType' | 'targetValue'>
+): string {
+  return `${item.category}\0${item.title.trim()}\0${item.targetType}\0${item.targetValue}`;
+}
+
+function routineToUserTemplate(routine: Routine, now: string): UserRoutineTemplate {
+  const templateId = `user_tpl_${routine.id.replace(/^routine_/, '')}_${Date.now()}`;
+  return {
+    templateId,
+    title: routine.title,
+    description: routine.description,
+    iconName: routine.iconName ?? CATEGORY_DEFAULT_ICON[routine.category],
+    category: routine.category,
+    difficultyLevel: 1,
+    targetType: routine.targetType,
+    targetValue: routine.targetValue,
+    targetUnit: routine.targetUnit,
+    frequencyType: routine.frequencyType,
+    targetDaysOfWeek: [...routine.targetDaysOfWeek],
+    createdAt: routine.createdAt,
+    updatedAt: now,
+  };
+}
+
+/**
+ * ACTIVE인데 종료일이 지난 루틴은 종료일을 해제해 오늘·이후에도 스케줄되게 한다.
+ * (데모·백업 JSON에 하루짜리 endDate가 박혀 있는 경우 등)
+ */
+export function reopenActiveRoutinesPastEndDate(routines: Routine[], today: string): Routine[] {
+  return routines.map(routine => {
+    if (routine.status !== 'ACTIVE' || !routine.endDate || routine.endDate >= today) {
+      return routine;
+    }
+    const { endDate: _removed, ...rest } = routine;
+    return {
+      ...rest,
+      endDate: undefined,
+      updatedAt: new Date().toISOString(),
+    };
+  });
+}
+
+/** 등록된 루틴 중 아직 내 템플릿에 없는 설정을 템플릿 목록에 보강한다. */
+export function backfillUserRoutineTemplates(
+  routines: Routine[],
+  templates: UserRoutineTemplate[]
+): UserRoutineTemplate[] {
+  const knownKeys = new Set(templates.map(t => routineTemplateKey(t)));
+  const merged = [...templates];
+  const now = new Date().toISOString();
+
+  for (const routine of routines) {
+    if (routine.status === 'DELETED') {
+      continue;
+    }
+    const key = routineTemplateKey(routine);
+    if (knownKeys.has(key)) {
+      continue;
+    }
+    merged.push(routineToUserTemplate(routine, now));
+    knownKeys.add(key);
+  }
+
+  return merged;
+}
+
+export function normalizeAppDataSnapshot(
+  snapshot: AppDataSnapshot,
+  today: string
+): AppDataSnapshot {
+  const routines = reopenActiveRoutinesPastEndDate(snapshot.routines, today);
+  const userRoutineTemplates = backfillUserRoutineTemplates(
+    routines,
+    snapshot.userRoutineTemplates ?? []
+  );
+  return {
+    ...snapshot,
+    routines,
+    userRoutineTemplates,
+  };
+}
+
+export function activeRoutinesEndDateWasReopened(before: Routine[], after: Routine[]): boolean {
+  return before.some((routine, index) => routine.endDate && !after[index]?.endDate);
+}

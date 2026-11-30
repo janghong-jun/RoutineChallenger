@@ -19,6 +19,9 @@ import {
   defaultExpCalculator,
   planDayCloseSettlements,
   profileWithExp,
+  reopenActiveRoutinesPastEndDate,
+  backfillUserRoutineTemplates,
+  normalizeAppDataSnapshot,
 } from '@routine-challenger/core';
 import { getKoreaTodayDateString } from '@routine-challenger/store';
 import { hasInitialSeedBeenLoaded, markInitialSeedLoaded } from '@/lib/initialDataSeed';
@@ -66,7 +69,9 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
               snapshot.userProfile ||
               snapshot.customHolidays.length > 0
             ) {
-              await storage.importSnapshot(snapshot);
+              await storage.importSnapshot(
+                normalizeAppDataSnapshot(snapshot, getKoreaTodayDateString())
+              );
               markInitialSeedLoaded();
               [routines, records, expHistory] = await Promise.all([
                 storage.routines.getAll(),
@@ -89,6 +94,26 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
           };
           await storage.userProfile.save(profile);
         }
+
+        const today = getKoreaTodayDateString();
+        const routinesBeforeReopen = routines;
+        routines = reopenActiveRoutinesPastEndDate(routines, today);
+        for (let i = 0; i < routinesBeforeReopen.length; i++) {
+          const before = routinesBeforeReopen[i];
+          const after = routines[i];
+          if (before?.endDate && !after?.endDate) {
+            await storage.routines.update(after);
+          }
+        }
+
+        const savedTemplates = await storage.userRoutineTemplates.getAll();
+        const mergedTemplates = backfillUserRoutineTemplates(routines, savedTemplates);
+        for (const template of mergedTemplates) {
+          if (!savedTemplates.some(item => item.templateId === template.templateId)) {
+            await storage.userRoutineTemplates.create(template);
+          }
+        }
+
         const customHolidays = await storage.holidays.getAll();
         const holidayService = new HolidayService();
         customHolidays

@@ -67,6 +67,7 @@
 | APK 빌드 | `apps/capacitor/android` → `gradlew assembleDebug` |
 | 코어·EXP 테스트 | `packages/core/` |
 | Capacitor 안내 | `docs/capacitor-android.md` |
+| 데이터·루틴 스케줄 이슈 | `docs/data-routine-issues.md` |
 
 ## 남은 일·한계 (짧게)
 
@@ -81,3 +82,31 @@
 ### 2026-11-30 (Expo 제거)
 
 - 미사용 `apps/android`(Expo)·`docs/android-hybrid.md` 삭제, Android는 **Capacitor만** 유지
+
+### 2026-11-30 (웹 안정화)
+
+- React 19 / Next: `beforeInteractive` 스크립트 제거, 스트리밍 마커는 hydration 이후만 정리 (`ReactFrameworkMarkerCleanup`)
+- 초기화·리셋: 시드 JSON **1회** 로드 플래그 (`initialDataSeed`), 리셋 후 샘플이 매번 덮어쓰이지 않도록 수정
+- 모달·페이지: `--rc-inset-*` safe-area (웹 `env(safe-area-inset-*)`, Capacitor `MainActivity` 인셋 주입)
+- Prettier: `endOfLine: "auto"`, Windows CRLF와 CI `format:check` 정합
+
+### 2026-11-30 (루틴 스케줄·내 템플릿) — 이슈
+
+**증상**
+
+- 오늘·미래 날짜에서 예정 루틴 목록이 비음 (과거만 보임)
+- 직접 만든 루틴이 「루틴 추가 → 내 템플릿」에 없음
+
+**원인**
+
+- 백업/데모 데이터: `status: ACTIVE`인데 전 루틴 `endDate`가 어제로 고정 → `isRoutineScheduledForDate`가 오늘 이후 제외
+- `userRoutineTemplates: []` — `routines`만 있고 템플릿 테이블 비어 있음
+
+**수정**
+
+- `packages/core/src/routineMaintenance.ts` — 종료일 자동 해제·템플릿 백필·`normalizeAppDataSnapshot`
+- `StoreProvider` 기동 시 DB 보정, `DataModal` 가져오기 시 정규화
+- `CreateRoutineModal` 커스텀 생성 시 항상 내 템플릿 저장
+- Vitest `routineMaintenance` 케이스 추가
+
+**문서:** [`docs/data-routine-issues.md`](./docs/data-routine-issues.md)

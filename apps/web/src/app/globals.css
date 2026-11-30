@@ -139,19 +139,6 @@ ul {
   transform: translateY(0);
 }
 
-::-webkit-scrollbar {
-  width: 0.8rem;
-  height: 0.8rem;
-}
-
-::-webkit-scrollbar-track {
-  background: transparent;
-}
-
-::-webkit-scrollbar-thumb {
-  background: var(--border-medium);
-  border-radius: 99.9rem;
-}
 
 /* 사용자 동작에 반응하는 모션만 사용한다. */
 @keyframes sheetIn {

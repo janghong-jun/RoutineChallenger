@@ -1,6 +1,8 @@
 'use client';
 
 import React, { useRef, useState } from 'react';
+import { normalizeAppDataSnapshot } from '@routine-challenger/core';
+import { getKoreaTodayDateString } from '@routine-challenger/store';
 import { getStorageContainer, isAppDataSnapshot } from '@routine-challenger/storage';
 import { Icon } from '@routine-challenger/ui';
 import type { AppDataSnapshot } from '@routine-challenger/types';
@@ -69,7 +71,9 @@ export const DataModal: React.FC<DataModalProps> = ({ onClose }) => {
         return;
       }
 
-      await getStorageContainer().importSnapshot(parsed);
+      await getStorageContainer().importSnapshot(
+        normalizeAppDataSnapshot(parsed, getKoreaTodayDateString())
+      );
       setStatus('JSON 데이터를 가져왔습니다. 화면을 새로고침합니다.');
       window.location.reload();
     } catch (error) {

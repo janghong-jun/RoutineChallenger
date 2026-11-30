@@ -287,16 +287,13 @@ export const CreateRoutineModal: React.FC<CreateRoutineModalProps> = ({
       updatedAt: now,
     };
 
-    const alsoSaveTemplate = window.confirm('이 루틴 설정을 내 템플릿에도 저장할까요?');
-
     await storage.routines.create(newRoutine);
     dispatch(addRoutine(newRoutine));
 
-    if (alsoSaveTemplate) {
-      const templatePayload = buildUserTemplateFromForm();
-      if (templatePayload) {
-        await storage.userRoutineTemplates.create(templatePayload);
-      }
+    const templatePayload = buildUserTemplateFromForm();
+    if (templatePayload) {
+      await storage.userRoutineTemplates.create(templatePayload);
+      await refreshUserTemplates();
     }
 
     onClose();

@@ -21,6 +21,8 @@ import {
   summarizeActivitySeries,
   summarizeActivityByMonth,
   summarizeActivityByMonthForYear,
+  reopenActiveRoutinesPastEndDate,
+  backfillUserRoutineTemplates,
 } from '../src';
 import { ExpHistory, Routine, UserProfile } from '@routine-challenger/types';
 
@@ -506,6 +508,27 @@ describe('RoutineScheduler', () => {
     const filtered = filterRoutinesForDate(list, '2026-11-27');
     expect(filtered).toHaveLength(1);
     expect(filtered[0]?.id).toBe('routine-1');
+  });
+});
+
+describe('routineMaintenance', () => {
+  it('ACTIVE 루틴의 종료일이 오늘보다 이전이면 종료일을 해제한다', () => {
+    const routines = reopenActiveRoutinesPastEndDate(
+      [{ ...sampleRoutine, endDate: '2026-11-29' }],
+      '2026-11-30'
+    );
+    expect(routines[0]?.endDate).toBeUndefined();
+    expect(isRoutineScheduledForDate(routines[0]!, '2026-11-30')).toBe(true);
+  });
+
+  it('등록된 루틴을 userRoutineTemplates에 백필한다', () => {
+    const templates = backfillUserRoutineTemplates(
+      [{ ...sampleRoutine, title: '내 루틴' }],
+      []
+    );
+    expect(templates).toHaveLength(1);
+    expect(templates[0]?.title).toBe('내 루틴');
+    expect(templates[0]?.templateId.startsWith('user_tpl_')).toBe(true);
   });
 });
 
