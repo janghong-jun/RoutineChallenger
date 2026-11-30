@@ -27,7 +27,7 @@ export default function Home() {
   const { selectedDate } = useAppSelector(state => state.date);
 
   const reminderTimerRef = useRef<number | null>(null);
-  const REMINDER_TOAST_MS = 3000;
+  const REMINDER_TOAST_MS = 10000;
 
   const clearReminderTimer = useCallback(() => {
     if (reminderTimerRef.current !== null) {
