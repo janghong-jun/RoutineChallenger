@@ -15,6 +15,7 @@ import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
 import androidx.core.view.WindowInsetsControllerCompat;
+import androidx.core.content.ContextCompat;
 import com.getcapacitor.BridgeWebViewClient;
 import com.getcapacitor.BridgeActivity;
 import java.util.Locale;
@@ -128,6 +129,12 @@ public class MainActivity extends BridgeActivity {
         if (insetsController != null) {
             insetsController.setAppearanceLightStatusBars(true);
             insetsController.setAppearanceLightNavigationBars(true);
+        }
+
+        int appBg = ContextCompat.getColor(this, R.color.status_bar); // 앱 배경색 리소스로 교체
+        getWindow().getDecorView().setBackgroundColor(appBg);
+        if (getBridge() != null && getBridge().getWebView() != null) {
+            getBridge().getWebView().setBackgroundColor(appBg);
         }
 
         attachSafeAreaInsetForwarding();
