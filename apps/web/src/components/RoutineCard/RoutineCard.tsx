@@ -403,8 +403,8 @@ export const RoutineCard: React.FC<RoutineCardProps> = ({
         {routine.description && <p className={styles.description}>{routine.description}</p>}
 
         <div className={styles.metaRow}>
-          <CategoryBadge category={routine.category} />
           <DifficultyBadge level={practiceSnapshot.difficultyLevel} />
+          <span>&middot;</span>
           <span className={styles.metaItem}>
             <Icon name={routine.targetType === 'TIME' ? 'clock' : 'target'} size={14} />
             <span>
@@ -412,6 +412,7 @@ export const RoutineCard: React.FC<RoutineCardProps> = ({
               {routine.targetUnit}
             </span>
           </span>
+          <span>&middot;</span>
           <span className={styles.metaItem}>누적 성공 {cumulativeCompletions}회</span>
         </div>
       </div>
