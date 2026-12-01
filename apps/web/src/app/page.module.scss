@@ -12,6 +12,7 @@
 /* 헤더 아래 콘텐츠 공통 폭 */
 .page {
   display: flex;
+  flex: 1;
   flex-direction: column;
   gap: 2.4rem;
   width: 100%;
@@ -63,6 +64,27 @@
   display: flex;
   flex-direction: column;
   gap: 1.6rem;
+}
+
+.footer {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.8rem;
+  margin-top: auto;
+  padding-top: 1.8rem;
+  font-size: 1.2rem;
+  color: var(--text-muted);
+  text-align: center;
+  border-top: 0.1rem solid var(--border-subtle);
+}
+
+.footerAccent {
+  width: 0.6rem;
+  height: 0.6rem;
+  flex: none;
+  background-color: var(--accent);
+  border-radius: 50%;
 }
 
 .toastRegion {

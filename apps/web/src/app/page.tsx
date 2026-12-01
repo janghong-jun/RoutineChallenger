@@ -113,6 +113,14 @@ export default function Home() {
             </div>
           </aside>
         </main>
+
+        <footer className={styles.footer}>
+          <span className={styles.footerAccent} aria-hidden="true" />
+          <p>
+            Routine Challenger는 AI를 활용해 제작되었으며, 모든 산출물의 소유권은 제작자인 저에게
+            있습니다.
+          </p>
+        </footer>
       </div>
 
       {activeModal === 'create' && (

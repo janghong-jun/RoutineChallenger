@@ -33,7 +33,7 @@ export const RoutineList: React.FC<RoutineListProps> = ({ onOpenCreateModal, onT
   const selectedCategory = useAppSelector(state => state.routine.selectedCategory);
   const { selectedDate, todayDate, isHoliday } = useAppSelector(state => state.date);
   const recordsMap = useAppSelector(state => state.record.recordsMap);
-  const dayOrders = useAppSelector(state => Object.values(state.dayOrder.byDate));
+  const dayOrdersByDate = useAppSelector(state => state.dayOrder.byDate);
   const [draggedRoutineId, setDraggedRoutineId] = useState<string | null>(null);
   const [dragOverRoutineId, setDragOverRoutineId] = useState<string | null>(null);
   const [isSavingOrder, setIsSavingOrder] = useState(false);
@@ -43,7 +43,7 @@ export const RoutineList: React.FC<RoutineListProps> = ({ onOpenCreateModal, onT
   const isToday = selectedDate === todayDate;
   const canReorder = isToday && !isSavingOrder;
   const orderDate = selectedDate > todayDate ? todayDate : selectedDate;
-  const orderedRoutines = resolveRoutineOrder(routines, orderDate, dayOrders);
+  const orderedRoutines = resolveRoutineOrder(routines, orderDate, Object.values(dayOrdersByDate));
   const scheduledForToday = filterRoutinesForDate(routines, selectedDate);
   const displayRoutines = filterRoutinesForDate(orderedRoutines, selectedDate, true).filter(
     routine => selectedCategory === 'ALL' || routine.category === selectedCategory
