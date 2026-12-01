@@ -11,6 +11,7 @@ import {
   setUserProfile,
   setStreaks,
   setDayDifficulties,
+  setDayOrders,
   goToToday,
 } from '@routine-challenger/store';
 import { getStorageContainer, isAppDataSnapshot } from '@routine-challenger/storage';
@@ -164,12 +165,14 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         }
 
         const dayDifficulties = await storage.routineDayDifficulties.getAll();
+        const dayOrders = await storage.routineDayOrders.getAll();
 
         store.dispatch(setRoutines(routines));
         store.dispatch(setRecords(records));
         store.dispatch(setExpHistory(expHistory));
         store.dispatch(setUserProfile(profile));
         store.dispatch(setDayDifficulties(dayDifficulties));
+        store.dispatch(setDayOrders(dayOrders));
 
         // 스트릭 계산
         const completedDates = records.filter(r => r.completed).map(r => r.date);

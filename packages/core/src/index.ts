@@ -5,6 +5,7 @@ export * from './routineScheduler';
 export * from './routineMaintenance';
 export * from './titleEvaluator';
 export * from './difficultyManager';
+export * from './routineOrder';
 export * from './streakCalculator';
 export * from './koreaTime';
 export * from './reminderPlanner';

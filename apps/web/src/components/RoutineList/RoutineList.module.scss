@@ -132,6 +132,72 @@
   border-top: 0.1rem solid var(--border-subtle);
 }
 
+.orderInfo {
+  font-size: 1.3rem;
+  color: var(--text-muted);
+}
+
+.orderError {
+  font-size: 1.3rem;
+  color: var(--danger);
+}
+
+.orderRow {
+  min-width: 0;
+}
+
+.reorderable {
+  display: grid;
+  grid-template-columns: 3.7rem minmax(0, 1fr);
+  align-items: stretch;
+}
+
+.routineCard {
+  min-width: 0;
+}
+
+.dragHandle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 3.6rem;
+  min-width: 3.6rem;
+  height: 100%;
+  margin: auto 0;
+  padding: 0;
+  color: var(--text-muted);
+  background-color: transparent;
+  border: 0;
+  cursor: grab;
+  touch-action: none;
+  transition:
+    color 0.15s ease,
+    background-color 0.15s ease;
+
+  &:hover {
+    color: var(--text-primary);
+    background-color: var(--bg-surface-elevated);
+  }
+
+  &:active {
+    cursor: grabbing;
+    background-color: var(--accent-soft);
+  }
+
+  &:focus-visible {
+    outline: 0.2rem solid var(--accent);
+    outline-offset: 0.1rem;
+  }
+}
+
+.dragging {
+  opacity: 0.45;
+}
+
+.dropTarget {
+  background-color: var(--bg-surface-elevated);
+}
+
 .emptyState {
   display: flex;
   flex-direction: column;

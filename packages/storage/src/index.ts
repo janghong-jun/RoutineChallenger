@@ -7,8 +7,10 @@ import {
   IHolidayRepository,
   IUserRoutineTemplateRepository,
   IRoutineDayDifficultyRepository,
+  IRoutineDayOrderRepository,
   UserRoutineTemplate,
   RoutineDayDifficulty,
+  RoutineDayOrder,
 } from '@routine-challenger/types';
 import {
   IndexedDbExpRepository,
@@ -18,6 +20,7 @@ import {
   IndexedDbUserProfileRepository,
   IndexedDbUserRoutineTemplateRepository,
   IndexedDbRoutineDayDifficultyRepository,
+  IndexedDbRoutineDayOrderRepository,
   replaceDatabaseData,
 } from './indexeddb/repositories';
 import { getDatabase } from './indexeddb/db';
@@ -33,6 +36,7 @@ export interface StorageContainer {
   holidays: IHolidayRepository;
   userRoutineTemplates: IUserRoutineTemplateRepository;
   routineDayDifficulties: IRoutineDayDifficultyRepository;
+  routineDayOrders: IRoutineDayOrderRepository;
   exportSnapshot(): Promise<AppDataSnapshot>;
   importSnapshot(snapshot: AppDataSnapshot): Promise<void>;
 }
@@ -40,15 +44,19 @@ export interface StorageContainer {
 export function isAppDataSnapshot(value: unknown): value is AppDataSnapshot {
   if (!value || typeof value !== 'object') return false;
   const snapshot = value as Partial<AppDataSnapshot>;
-  const versionOk = snapshot.schemaVersion === 1 || snapshot.schemaVersion === 2;
+  const versionOk =
+    snapshot.schemaVersion === 1 || snapshot.schemaVersion === 2 || snapshot.schemaVersion === 3;
   const templatesOk =
     snapshot.userRoutineTemplates === undefined || Array.isArray(snapshot.userRoutineTemplates);
   const dayDifficultiesOk =
     snapshot.routineDayDifficulties === undefined || Array.isArray(snapshot.routineDayDifficulties);
+  const dayOrdersOk =
+    snapshot.routineDayOrders === undefined || Array.isArray(snapshot.routineDayOrders);
   return (
     versionOk &&
     templatesOk &&
     dayDifficultiesOk &&
+    dayOrdersOk &&
     Array.isArray(snapshot.routines) &&
     Array.isArray(snapshot.records) &&
     Array.isArray(snapshot.expHistory) &&
@@ -65,6 +73,7 @@ function normalizeSnapshotForImport(snapshot: AppDataSnapshot): {
   customHolidays: AppDataSnapshot['customHolidays'];
   userRoutineTemplates: UserRoutineTemplate[];
   routineDayDifficulties: RoutineDayDifficulty[];
+  routineDayOrders: RoutineDayOrder[];
 } {
   return {
     routines: snapshot.routines,
@@ -74,6 +83,7 @@ function normalizeSnapshotForImport(snapshot: AppDataSnapshot): {
     customHolidays: snapshot.customHolidays,
     userRoutineTemplates: snapshot.userRoutineTemplates ?? [],
     routineDayDifficulties: snapshot.routineDayDifficulties ?? [],
+    routineDayOrders: snapshot.routineDayOrders ?? [],
   };
 }
 
@@ -88,6 +98,7 @@ export function getStorageContainer(): StorageContainer {
     const holidays = new IndexedDbHolidayRepository();
     const userRoutineTemplates = new IndexedDbUserRoutineTemplateRepository();
     const routineDayDifficulties = new IndexedDbRoutineDayDifficultyRepository();
+    const routineDayOrders = new IndexedDbRoutineDayOrderRepository();
 
     activeStorageContainer = {
       routines,
@@ -97,6 +108,7 @@ export function getStorageContainer(): StorageContainer {
       holidays,
       userRoutineTemplates,
       routineDayDifficulties,
+      routineDayOrders,
       async exportSnapshot() {
         const [
           allRoutines,
@@ -106,6 +118,7 @@ export function getStorageContainer(): StorageContainer {
           customHolidays,
           savedTemplates,
           dayDifficulties,
+          dayOrders,
         ] = await Promise.all([
           routines.getAll(),
           records.getAll(),
@@ -114,9 +127,10 @@ export function getStorageContainer(): StorageContainer {
           (await getDatabase()).getAll('custom_holidays'),
           userRoutineTemplates.getAll(),
           routineDayDifficulties.getAll(),
+          routineDayOrders.getAll(),
         ]);
         return {
-          schemaVersion: 2,
+          schemaVersion: 3,
           routines: allRoutines,
           records: allRecords,
           expHistory,
@@ -124,6 +138,7 @@ export function getStorageContainer(): StorageContainer {
           customHolidays,
           userRoutineTemplates: savedTemplates,
           routineDayDifficulties: dayDifficulties,
+          routineDayOrders: dayOrders,
         };
       },
       async importSnapshot(snapshot) {

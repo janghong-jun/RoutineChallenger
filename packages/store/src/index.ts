@@ -5,12 +5,14 @@ import recordReducer from './slices/recordSlice';
 import userReducer from './slices/userSlice';
 import dateReducer from './slices/dateSlice';
 import dayDifficultyReducer from './slices/dayDifficultySlice';
+import dayOrderReducer from './slices/dayOrderSlice';
 
 export * from './slices/routineSlice';
 export * from './slices/recordSlice';
 export * from './slices/userSlice';
 export * from './slices/dateSlice';
 export * from './slices/dayDifficultySlice';
+export * from './slices/dayOrderSlice';
 
 export const makeStore = () => {
   return configureStore({
@@ -20,6 +22,7 @@ export const makeStore = () => {
       user: userReducer,
       date: dateReducer,
       dayDifficulty: dayDifficultyReducer,
+      dayOrder: dayOrderReducer,
     },
     middleware: getDefaultMiddleware =>
       getDefaultMiddleware({

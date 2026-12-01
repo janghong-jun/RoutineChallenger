@@ -11,6 +11,8 @@ import {
   Routine,
   RoutineRecord,
   RoutineDayDifficulty,
+  IRoutineDayOrderRepository,
+  RoutineDayOrder,
   UserProfile,
   UserRoutineTemplate,
 } from '@routine-challenger/types';
@@ -143,6 +145,24 @@ export class IndexedDbRoutineDayDifficultyRepository implements IRoutineDayDiffi
   }
 }
 
+export class IndexedDbRoutineDayOrderRepository implements IRoutineDayOrderRepository {
+  async getAll(): Promise<RoutineDayOrder[]> {
+    return (await getDatabase()).getAll('routine_day_orders');
+  }
+
+  async get(date: string): Promise<RoutineDayOrder | undefined> {
+    return (await getDatabase()).get('routine_day_orders', date);
+  }
+
+  async upsert(item: RoutineDayOrder): Promise<void> {
+    await (await getDatabase()).put('routine_day_orders', item);
+  }
+
+  async delete(date: string): Promise<void> {
+    await (await getDatabase()).delete('routine_day_orders', date);
+  }
+}
+
 export class IndexedDbUserRoutineTemplateRepository implements IUserRoutineTemplateRepository {
   async getAll(): Promise<UserRoutineTemplate[]> {
     const items = await (await getDatabase()).getAll('user_routine_templates');
@@ -170,6 +190,7 @@ export async function replaceDatabaseData(snapshot: {
   customHolidays: Holiday[];
   userRoutineTemplates?: UserRoutineTemplate[];
   routineDayDifficulties?: RoutineDayDifficulty[];
+  routineDayOrders?: RoutineDayOrder[];
 }): Promise<void> {
   const db = await getDatabase();
   const tx = db.transaction(
@@ -181,6 +202,7 @@ export async function replaceDatabaseData(snapshot: {
       'custom_holidays',
       'user_routine_templates',
       'routine_day_difficulties',
+      'routine_day_orders',
     ],
     'readwrite'
   );
@@ -193,6 +215,8 @@ export async function replaceDatabaseData(snapshot: {
   const templates = snapshot.userRoutineTemplates ?? [];
   const dayDifficulties = tx.objectStore('routine_day_difficulties');
   const dayDifficultyItems = snapshot.routineDayDifficulties ?? [];
+  const dayOrders = tx.objectStore('routine_day_orders');
+  const dayOrderItems = snapshot.routineDayOrders ?? [];
 
   await Promise.all([
     routines.clear(),
@@ -209,6 +233,8 @@ export async function replaceDatabaseData(snapshot: {
     ...templates.map(template => userTemplates.put(template)),
     dayDifficulties.clear(),
     ...dayDifficultyItems.map(item => dayDifficulties.put(item)),
+    dayOrders.clear(),
+    ...dayOrderItems.map(item => dayOrders.put(item)),
   ]);
   await tx.done;
 }

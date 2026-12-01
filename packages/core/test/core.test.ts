@@ -7,6 +7,7 @@ import {
   TitleEvaluator,
   resolveRoutinePracticeSnapshot,
   resolveDayDifficultySeed,
+  resolveRoutineOrder,
   calculateStreaks,
   planCompletionSettlement,
   planCancellationSettlement,
@@ -331,6 +332,47 @@ describe('일일 마감', () => {
     holidaySuccessExp: 20,
     normalFailDeduction: 5,
     holidayFailDeduction: 2,
+  });
+
+  describe('날짜별 루틴 순서', () => {
+    const secondRoutine: Routine = { ...sampleRoutine, id: 'routine-2', title: '독서' };
+    const thirdRoutine: Routine = { ...sampleRoutine, id: 'routine-3', title: '산책' };
+    const routines = [sampleRoutine, secondRoutine, thirdRoutine];
+
+    it('선택 날짜까지 저장된 최신 순서를 적용하고 미래 설정은 앞 날짜에 적용하지 않는다', () => {
+      const orders = [
+        { id: '2026-11-29', date: '2026-11-29', routineIds: ['routine-2', 'routine-1'] },
+        { id: '2026-12-02', date: '2026-12-02', routineIds: ['routine-3', 'routine-1'] },
+      ];
+
+      expect(resolveRoutineOrder(routines, '2026-11-30', orders).map(item => item.id)).toEqual([
+        'routine-2',
+        'routine-1',
+        'routine-3',
+      ]);
+      expect(resolveRoutineOrder(routines, '2026-12-03', orders).map(item => item.id)).toEqual([
+        'routine-3',
+        'routine-1',
+        'routine-2',
+      ]);
+    });
+
+    it('기존 순서를 보존하고 현재 목록에 새로 추가된 루틴은 끝에 둔다', () => {
+      const orders = [
+        { id: '2026-11-29', date: '2026-11-29', routineIds: ['routine-2', 'removed-routine'] },
+      ];
+
+      expect(resolveRoutineOrder(routines, '2026-11-30', orders).map(item => item.id)).toEqual([
+        'routine-2',
+        'routine-1',
+        'routine-3',
+      ]);
+      expect(resolveRoutineOrder(routines, '2026-11-28', orders).map(item => item.id)).toEqual([
+        'routine-1',
+        'routine-2',
+        'routine-3',
+      ]);
+    });
   });
 
   it('달력 날짜는 월말을 넘겨도 하루씩 이동한다', () => {

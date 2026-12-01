@@ -14,3 +14,17 @@ export interface IRoutineDayDifficultyRepository {
   upsert(item: RoutineDayDifficulty): Promise<void>;
   delete(routineId: string, date: string): Promise<void>;
 }
+
+/** 날짜별 루틴 표시 순서. id = date */
+export interface RoutineDayOrder {
+  id: string;
+  date: string;
+  routineIds: string[];
+}
+
+export interface IRoutineDayOrderRepository {
+  getAll(): Promise<RoutineDayOrder[]>;
+  get(date: string): Promise<RoutineDayOrder | undefined>;
+  upsert(item: RoutineDayOrder): Promise<void>;
+  delete(date: string): Promise<void>;
+}

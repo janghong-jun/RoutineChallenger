@@ -4,7 +4,7 @@ import { ExpHistory } from './exp';
 import { UserProfile } from './title';
 import { Holiday } from './holiday';
 import { UserRoutineTemplate } from './template';
-import { RoutineDayDifficulty } from './routineDay';
+import { RoutineDayDifficulty, RoutineDayOrder } from './routineDay';
 
 export interface IRoutineRepository {
   getAll(): Promise<Routine[]>;
@@ -48,7 +48,7 @@ export interface IUserRoutineTemplateRepository {
 }
 
 export interface AppDataSnapshot {
-  schemaVersion: 1 | 2;
+  schemaVersion: 1 | 2 | 3;
   routines: Routine[];
   records: RoutineRecord[];
   expHistory: ExpHistory[];
@@ -56,4 +56,5 @@ export interface AppDataSnapshot {
   customHolidays: Holiday[];
   userRoutineTemplates?: UserRoutineTemplate[];
   routineDayDifficulties?: RoutineDayDifficulty[];
+  routineDayOrders?: RoutineDayOrder[];
 }

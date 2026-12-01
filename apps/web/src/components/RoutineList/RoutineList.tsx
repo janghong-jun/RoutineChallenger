@@ -1,10 +1,16 @@
 'use client';
 
-import React from 'react';
+import React, { useRef, useState } from 'react';
 import { RoutineCategory } from '@routine-challenger/types';
-import { useAppDispatch, useAppSelector, setSelectedCategory } from '@routine-challenger/store';
-import { filterRoutinesForDate } from '@routine-challenger/core';
+import {
+  useAppDispatch,
+  useAppSelector,
+  setSelectedCategory,
+  upsertDayOrder,
+} from '@routine-challenger/store';
+import { filterRoutinesForDate, resolveRoutineOrder } from '@routine-challenger/core';
 import { Icon, CATEGORY_ICON_NAMES, IconName } from '@routine-challenger/ui';
+import { getStorageContainer } from '@routine-challenger/storage';
 import { RoutineCard } from '../RoutineCard/RoutineCard';
 import styles from './RoutineList.module.scss';
 
@@ -25,17 +31,24 @@ export const RoutineList: React.FC<RoutineListProps> = ({ onOpenCreateModal, onT
   const dispatch = useAppDispatch();
   const routines = useAppSelector(state => state.routine.routines);
   const selectedCategory = useAppSelector(state => state.routine.selectedCategory);
-  const { selectedDate, isHoliday } = useAppSelector(state => state.date);
+  const { selectedDate, todayDate, isHoliday } = useAppSelector(state => state.date);
   const recordsMap = useAppSelector(state => state.record.recordsMap);
+  const dayOrders = useAppSelector(state => Object.values(state.dayOrder.byDate));
+  const [draggedRoutineId, setDraggedRoutineId] = useState<string | null>(null);
+  const [dragOverRoutineId, setDragOverRoutineId] = useState<string | null>(null);
+  const [isSavingOrder, setIsSavingOrder] = useState(false);
+  const [orderError, setOrderError] = useState<string | null>(null);
+  const draggedRoutineIdRef = useRef<string | null>(null);
 
-  // 1. 해당 날짜에 스케줄된 루틴 필터링
+  const isToday = selectedDate === todayDate;
+  const canReorder = isToday && !isSavingOrder;
+  const orderDate = selectedDate > todayDate ? todayDate : selectedDate;
+  const orderedRoutines = resolveRoutineOrder(routines, orderDate, dayOrders);
   const scheduledForToday = filterRoutinesForDate(routines, selectedDate);
-
-  // 2. 카테고리 탭 필터링
-  const displayRoutines = filterRoutinesForDate(routines, selectedDate, true).filter(routine => {
-    if (selectedCategory === 'ALL') return true;
-    return routine.category === selectedCategory;
-  });
+  const displayRoutines = filterRoutinesForDate(orderedRoutines, selectedDate, true).filter(
+    routine => selectedCategory === 'ALL' || routine.category === selectedCategory
+  );
+  const canDragRoutines = canReorder && displayRoutines.length > 1;
 
   // 오늘 달성률 계산
   const totalCount = scheduledForToday.length;
@@ -45,6 +58,43 @@ export const RoutineList: React.FC<RoutineListProps> = ({ onOpenCreateModal, onT
   const progressPercent = totalCount > 0 ? Math.round((completedCount / totalCount) * 100) : 0;
 
   const isAllDone = totalCount > 0 && completedCount === totalCount;
+
+  const handleDrop = async (event: React.DragEvent<HTMLLIElement>, targetId: string) => {
+    event.preventDefault();
+    const draggedId = draggedRoutineIdRef.current;
+    setDragOverRoutineId(null);
+    if (!canDragRoutines || !draggedId || draggedId === targetId) return;
+
+    const nextVisibleIds = displayRoutines.map(routine => routine.id);
+    const fromIndex = nextVisibleIds.indexOf(draggedId);
+    const toIndex = nextVisibleIds.indexOf(targetId);
+    if (fromIndex < 0 || toIndex < 0) return;
+
+    nextVisibleIds.splice(fromIndex, 1);
+    nextVisibleIds.splice(toIndex, 0, draggedId);
+
+    const visibleIds = new Set(displayRoutines.map(routine => routine.id));
+    let visibleIndex = 0;
+    const nextRoutineIds = orderedRoutines.map(routine =>
+      visibleIds.has(routine.id) ? nextVisibleIds[visibleIndex++] : routine.id
+    );
+    const payload = { id: selectedDate, date: selectedDate, routineIds: nextRoutineIds };
+
+    setOrderError(null);
+    setIsSavingOrder(true);
+    try {
+      await getStorageContainer().routineDayOrders.upsert(payload);
+      dispatch(upsertDayOrder(payload));
+    } catch (error) {
+      setOrderError(
+        error instanceof Error ? error.message : '루틴 순서를 저장하는 중 오류가 발생했습니다.'
+      );
+    } finally {
+      setIsSavingOrder(false);
+      setDraggedRoutineId(null);
+      draggedRoutineIdRef.current = null;
+    }
+  };
 
   return (
     <section className={styles.container} aria-label="루틴 목록">
@@ -113,18 +163,76 @@ export const RoutineList: React.FC<RoutineListProps> = ({ onOpenCreateModal, onT
       )}
 
       {displayRoutines.length > 0 ? (
-        <ul className={styles.list}>
-          {displayRoutines.map(routine => (
-            <li key={routine.id} className={styles.listItem}>
-              <RoutineCard
-                routine={routine}
-                date={selectedDate}
-                isHoliday={isHoliday}
-                onTitleUnlocked={onTitleUnlocked}
-              />
-            </li>
-          ))}
-        </ul>
+        <>
+          <p className={styles.orderInfo}>
+            {isToday
+              ? canDragRoutines
+                ? '왼쪽 핸들을 드래그해 오늘의 루틴 순서를 바꿀 수 있어요.'
+                : '루틴이 2개 이상이면 순서를 변경할 수 있어요.'
+              : selectedDate > todayDate
+                ? '미래 날짜의 순서는 해당 날짜가 된 뒤 변경할 수 있어요.'
+                : '루틴은 해당 날짜까지 저장된 마지막 순서로 표시됩니다.'}
+          </p>
+          {orderError && (
+            <p className={styles.orderError} role="alert">
+              {orderError}
+            </p>
+          )}
+          <ul className={styles.list}>
+            {displayRoutines.map(routine => (
+              <li
+                key={routine.id}
+                className={`${styles.listItem} ${
+                  dragOverRoutineId === routine.id ? styles.dropTarget : ''
+                }`}
+                onDragOver={event => {
+                  if (canDragRoutines && draggedRoutineIdRef.current) {
+                    event.preventDefault();
+                    setDragOverRoutineId(routine.id);
+                  }
+                }}
+                onDrop={event => void handleDrop(event, routine.id)}
+              >
+                <div className={`${styles.orderRow} ${canDragRoutines ? styles.reorderable : ''}`}>
+                  {canDragRoutines && (
+                    <button
+                      type="button"
+                      className={styles.dragHandle}
+                      draggable={!isSavingOrder}
+                      aria-label={`${routine.title} 이동 핸들. 드래그하여 순서 변경`}
+                      title="드래그하여 순서 변경"
+                      onDragStart={event => {
+                        draggedRoutineIdRef.current = routine.id;
+                        setDraggedRoutineId(routine.id);
+                        event.dataTransfer.effectAllowed = 'move';
+                        event.dataTransfer.setData('text/plain', routine.id);
+                      }}
+                      onDragEnd={() => {
+                        draggedRoutineIdRef.current = null;
+                        setDraggedRoutineId(null);
+                        setDragOverRoutineId(null);
+                      }}
+                    >
+                      <Icon name="grip-vertical" size={20} strokeWidth={3.2} />
+                    </button>
+                  )}
+                  <div
+                    className={`${styles.routineCard} ${
+                      draggedRoutineId === routine.id ? styles.dragging : ''
+                    }`}
+                  >
+                    <RoutineCard
+                      routine={routine}
+                      date={selectedDate}
+                      isHoliday={isHoliday}
+                      onTitleUnlocked={onTitleUnlocked}
+                    />
+                  </div>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </>
       ) : (
         <div className={styles.emptyState}>
           <span className={styles.emptyIcon} aria-hidden="true">

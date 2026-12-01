@@ -132,3 +132,10 @@
 - 2027·2028년 노동절·제헌절을 연도별 공휴일 데이터와 공휴일 목록에 추가
 - 무료 한국천문연구원 API에서 연도별 공휴일 데이터를 안전하게 갱신하는 로컬 동기화 도구 추가
 - 공휴일 판정 테스트 및 상세 이력: [`docs/updates.md`](./docs/updates.md)
+
+### 2026-11-30 (타이틀·Android)
+
+- 타이틀 UI의 ‘해금’ 표현을 ‘획득’으로 통일하고, 상태 문구를 ‘획득’·‘미획득’으로 정리
+- Android 메인 화면 뒤로가기 2회 종료 안내와 모달 우선 닫기 동작 추가
+- Android 시스템 바를 투명 처리하고 `MainActivity`에서 노치·상단·하단·키보드 인셋을 전달·보정. 웹에서는 상단·좌우 safe-area를 적용하고 하단 중복 보정은 방지
+- 상세 정책·변경 이력: [`docs/updates.md`](./docs/updates.md), Android 설정: [`docs/capacitor-android.md`](./docs/capacitor-android.md)

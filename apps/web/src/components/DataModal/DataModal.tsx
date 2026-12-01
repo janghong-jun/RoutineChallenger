@@ -16,7 +16,7 @@ interface DataModalProps {
 }
 
 const EMPTY_SNAPSHOT: AppDataSnapshot = {
-  schemaVersion: 2,
+  schemaVersion: 3,
   routines: [],
   records: [],
   expHistory: [],

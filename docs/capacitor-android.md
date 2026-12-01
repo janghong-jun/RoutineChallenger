@@ -89,6 +89,13 @@ pnpm mobile:run
 - 수정 후에는 **APK 재빌드**가 필요하고, Pages 배포는 영향이 없습니다.
 - 웹의 `@capacitor/app` `backButton` 리스너는 사용하지 않습니다.
 
+## 시스템 영역 (safe-area)
+
+- `MainActivity`는 상태바·내비게이션 바를 투명하게 두고, `WindowInsetsCompat`의 시스템 바·디스플레이 컷아웃 인셋을 CSS 픽셀로 변환해 웹에 전달합니다.
+- `--rc-inset-top`, `--rc-inset-left`, `--rc-inset-right`는 웹 레이아웃의 상단·좌우 안전 여백에 사용합니다. 웹 일반 UI에서 하단 인셋을 추가 보정하지 않습니다.
+- 하단 내비게이션 바와 키보드 영역은 네이티브가 처리합니다. 내비게이션 모드, 탭 가능한 영역, 키보드 높이도 각각 전달하므로 하단 여백을 CSS에서 중복 적용하지 마세요.
+- `MainActivity` 또는 네이티브 시스템 영역 동작을 변경하면 **APK 재빌드**가 필요합니다. 웹의 상단·좌우 레이아웃 변경은 Pages 배포로 반영됩니다.
+
 ## 4. 로컬 dev URL (임시)
 
 `.env` 예:
