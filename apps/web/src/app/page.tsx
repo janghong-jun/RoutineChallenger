@@ -27,7 +27,7 @@ export default function Home() {
   const { selectedDate } = useAppSelector(state => state.date);
 
   const reminderTimerRef = useRef<number | null>(null);
-  const REMINDER_TOAST_MS = 10000;
+  const REMINDER_TOAST_MS = 5000;
 
   const clearReminderTimer = useCallback(() => {
     if (reminderTimerRef.current !== null) {
@@ -116,10 +116,7 @@ export default function Home() {
 
         <footer className={styles.footer}>
           <span className={styles.footerAccent} aria-hidden="true" />
-          <p>
-            Routine Challenger는 AI를 활용해 제작되었으며, 모든 산출물의 소유권은 제작자인 저에게
-            있습니다.
-          </p>
+          <p>Routine Challenger는 제가 직접 기획하고 만든 개인 프로젝트입니다.</p>
         </footer>
       </div>
 
