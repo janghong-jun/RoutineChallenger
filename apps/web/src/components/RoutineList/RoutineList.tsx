@@ -27,6 +27,16 @@ const CATEGORY_TABS: { label: string; value: RoutineCategory | 'ALL'; icon?: Ico
   { label: '생활습관', value: 'HABIT', icon: CATEGORY_ICON_NAMES.HABIT },
 ];
 
+interface TouchDragState {
+  routineId: string;
+  identifier: number;
+  startX: number;
+  startY: number;
+  started: boolean;
+}
+
+const TOUCH_DRAG_THRESHOLD = 8;
+
 export const RoutineList: React.FC<RoutineListProps> = ({ onOpenCreateModal, onTitleUnlocked }) => {
   const dispatch = useAppDispatch();
   const routines = useAppSelector(state => state.routine.routines);
@@ -39,6 +49,7 @@ export const RoutineList: React.FC<RoutineListProps> = ({ onOpenCreateModal, onT
   const [isSavingOrder, setIsSavingOrder] = useState(false);
   const [orderError, setOrderError] = useState<string | null>(null);
   const draggedRoutineIdRef = useRef<string | null>(null);
+  const touchDragRef = useRef<TouchDragState | null>(null);
 
   const isToday = selectedDate === todayDate;
   const canReorder = isToday && !isSavingOrder;
@@ -59,16 +70,35 @@ export const RoutineList: React.FC<RoutineListProps> = ({ onOpenCreateModal, onT
 
   const isAllDone = totalCount > 0 && completedCount === totalCount;
 
-  const handleDrop = async (event: React.DragEvent<HTMLLIElement>, targetId: string) => {
-    event.preventDefault();
-    const draggedId = draggedRoutineIdRef.current;
+  const setDragOverRoutine = (routineId: string | null) => {
+    setDragOverRoutineId(routineId);
+  };
+
+  const clearDragState = () => {
+    draggedRoutineIdRef.current = null;
+    touchDragRef.current = null;
+    setDraggedRoutineId(null);
     setDragOverRoutineId(null);
-    if (!canDragRoutines || !draggedId || draggedId === targetId) return;
+  };
+
+  const getRoutineIdAtPoint = (x: number, y: number) => {
+    const target = document.elementFromPoint(x, y)?.closest<HTMLElement>('[data-routine-id]');
+    return target?.dataset.routineId ?? null;
+  };
+
+  const saveRoutineOrder = async (draggedId: string, targetId: string) => {
+    if (!canDragRoutines || draggedId === targetId) {
+      clearDragState();
+      return;
+    }
 
     const nextVisibleIds = displayRoutines.map(routine => routine.id);
     const fromIndex = nextVisibleIds.indexOf(draggedId);
     const toIndex = nextVisibleIds.indexOf(targetId);
-    if (fromIndex < 0 || toIndex < 0) return;
+    if (fromIndex < 0 || toIndex < 0) {
+      clearDragState();
+      return;
+    }
 
     nextVisibleIds.splice(fromIndex, 1);
     nextVisibleIds.splice(toIndex, 0, draggedId);
@@ -91,8 +121,78 @@ export const RoutineList: React.FC<RoutineListProps> = ({ onOpenCreateModal, onT
       );
     } finally {
       setIsSavingOrder(false);
-      setDraggedRoutineId(null);
-      draggedRoutineIdRef.current = null;
+      clearDragState();
+    }
+  };
+
+  const handleDrop = (event: React.DragEvent<HTMLLIElement>, targetId: string) => {
+    event.preventDefault();
+    const draggedId = draggedRoutineIdRef.current;
+    if (draggedId) void saveRoutineOrder(draggedId, targetId);
+  };
+
+  const handleTouchStart = (event: React.TouchEvent<HTMLButtonElement>, routineId: string) => {
+    if (!canDragRoutines || event.touches.length !== 1) return;
+    const touch = event.touches.item(0);
+    if (!touch) return;
+
+    touchDragRef.current = {
+      routineId,
+      identifier: touch.identifier,
+      startX: touch.clientX,
+      startY: touch.clientY,
+      started: false,
+    };
+  };
+
+  const handleTouchMove = (event: React.TouchEvent<HTMLButtonElement>) => {
+    const touchDrag = touchDragRef.current;
+    if (!touchDrag) return;
+
+    if (event.touches.length !== 1) {
+      clearDragState();
+      return;
+    }
+
+    const touch = Array.from(event.touches).find(item => item.identifier === touchDrag.identifier);
+    if (!touch) {
+      clearDragState();
+      return;
+    }
+
+    if (!touchDrag.started) {
+      const distance = Math.hypot(
+        touch.clientX - touchDrag.startX,
+        touch.clientY - touchDrag.startY
+      );
+      if (distance < TOUCH_DRAG_THRESHOLD) return;
+
+      touchDrag.started = true;
+      draggedRoutineIdRef.current = touchDrag.routineId;
+      setDraggedRoutineId(touchDrag.routineId);
+    }
+
+    const targetId = getRoutineIdAtPoint(touch.clientX, touch.clientY);
+    setDragOverRoutine(
+      targetId && displayRoutines.some(routine => routine.id === targetId) ? targetId : null
+    );
+  };
+
+  const handleTouchEnd = (event: React.TouchEvent<HTMLButtonElement>) => {
+    const touchDrag = touchDragRef.current;
+    if (!touchDrag) return;
+
+    const touch = Array.from(event.changedTouches).find(
+      item => item.identifier === touchDrag.identifier
+    );
+    const targetId = touch ? getRoutineIdAtPoint(touch.clientX, touch.clientY) : null;
+    const draggedId = touchDrag.started ? touchDrag.routineId : null;
+    touchDragRef.current = null;
+
+    if (draggedId && targetId && displayRoutines.some(routine => routine.id === targetId)) {
+      void saveRoutineOrder(draggedId, targetId);
+    } else {
+      clearDragState();
     }
   };
 
@@ -182,13 +282,14 @@ export const RoutineList: React.FC<RoutineListProps> = ({ onOpenCreateModal, onT
             {displayRoutines.map(routine => (
               <li
                 key={routine.id}
+                data-routine-id={routine.id}
                 className={`${styles.listItem} ${
                   dragOverRoutineId === routine.id ? styles.dropTarget : ''
                 }`}
                 onDragOver={event => {
                   if (canDragRoutines && draggedRoutineIdRef.current) {
                     event.preventDefault();
-                    setDragOverRoutineId(routine.id);
+                    setDragOverRoutine(routine.id);
                   }
                 }}
                 onDrop={event => void handleDrop(event, routine.id)}
@@ -202,16 +303,21 @@ export const RoutineList: React.FC<RoutineListProps> = ({ onOpenCreateModal, onT
                       aria-label={`${routine.title} 이동 핸들. 드래그하여 순서 변경`}
                       title="드래그하여 순서 변경"
                       onDragStart={event => {
+                        if (touchDragRef.current) {
+                          event.preventDefault();
+                          return;
+                        }
                         draggedRoutineIdRef.current = routine.id;
                         setDraggedRoutineId(routine.id);
+                        setDragOverRoutine(routine.id);
                         event.dataTransfer.effectAllowed = 'move';
                         event.dataTransfer.setData('text/plain', routine.id);
                       }}
-                      onDragEnd={() => {
-                        draggedRoutineIdRef.current = null;
-                        setDraggedRoutineId(null);
-                        setDragOverRoutineId(null);
-                      }}
+                      onDragEnd={clearDragState}
+                      onTouchStart={event => handleTouchStart(event, routine.id)}
+                      onTouchMove={handleTouchMove}
+                      onTouchEnd={handleTouchEnd}
+                      onTouchCancel={clearDragState}
                     >
                       <Icon name="grip-vertical" size={20} strokeWidth={3.2} />
                     </button>
