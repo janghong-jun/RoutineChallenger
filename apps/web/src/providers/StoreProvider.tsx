@@ -32,8 +32,13 @@ import { hasInitialSeedBeenLoaded, markInitialSeedLoaded } from '@/lib/initialDa
 
 let initQueue: Promise<void> = Promise.resolve();
 
-export function StoreProvider({ children }: { children: React.ReactNode }) {
-  const [store] = useState<AppStore>(() => makeStore());
+interface StoreProviderProps {
+  children: React.ReactNode;
+  initialToday: string;
+}
+
+export function StoreProvider({ children, initialToday }: StoreProviderProps) {
+  const [store] = useState<AppStore>(() => makeStore(initialToday));
 
   useEffect(() => {
     store.dispatch(goToToday());

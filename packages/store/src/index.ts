@@ -3,7 +3,7 @@ import { TypedUseSelectorHook, useDispatch, useSelector } from 'react-redux';
 import routineReducer from './slices/routineSlice';
 import recordReducer from './slices/recordSlice';
 import userReducer from './slices/userSlice';
-import dateReducer from './slices/dateSlice';
+import dateReducer, { initializeDateState } from './slices/dateSlice';
 import dayDifficultyReducer from './slices/dayDifficultySlice';
 import dayOrderReducer from './slices/dayOrderSlice';
 
@@ -14,8 +14,8 @@ export * from './slices/dateSlice';
 export * from './slices/dayDifficultySlice';
 export * from './slices/dayOrderSlice';
 
-export const makeStore = () => {
-  return configureStore({
+export const makeStore = (initialDate?: string) => {
+  const store = configureStore({
     reducer: {
       routine: routineReducer,
       record: recordReducer,
@@ -29,6 +29,12 @@ export const makeStore = () => {
         serializableCheck: false,
       }),
   });
+
+  if (initialDate) {
+    store.dispatch(initializeDateState(initialDate));
+  }
+
+  return store;
 };
 
 export type AppStore = ReturnType<typeof makeStore>;

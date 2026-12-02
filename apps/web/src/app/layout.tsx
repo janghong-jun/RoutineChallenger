@@ -4,6 +4,7 @@ import './globals.css';
 import { NativePlatformMarker } from '@/components/NativePlatformMarker';
 import { ReactFrameworkMarkerCleanup } from '@/components/ReactFrameworkMarkerCleanup';
 import { StoreProvider } from '@/providers/StoreProvider';
+import { getKoreaTodayDateString } from '@routine-challenger/core';
 
 export const metadata: Metadata = {
   title: 'Routine Challenger — 성장형 개인 루틴 관리 서비스',
@@ -17,6 +18,8 @@ export const viewport = {
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
+  const initialToday = getKoreaTodayDateString();
+
   return (
     <html lang="ko" data-theme="light" suppressHydrationWarning>
       <body>
@@ -25,7 +28,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <a href="#main-content" className="skip-link">
           본문 바로가기
         </a>
-        <StoreProvider>{children}</StoreProvider>
+        <StoreProvider initialToday={initialToday}>{children}</StoreProvider>
       </body>
     </html>
   );

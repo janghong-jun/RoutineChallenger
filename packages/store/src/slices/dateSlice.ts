@@ -28,6 +28,13 @@ export const dateSlice = createSlice({
   name: 'date',
   initialState,
   reducers: {
+    initializeDateState(state, action: PayloadAction<string>) {
+      state.selectedDate = action.payload;
+      state.todayDate = action.payload;
+      const holiday = defaultHolidayService.getHoliday(action.payload);
+      state.isHoliday = holiday !== undefined;
+      state.holidayName = holiday ? holiday.name : null;
+    },
     setSelectedDate(state, action: PayloadAction<string>) {
       state.selectedDate = action.payload;
       const holiday = defaultHolidayService.getHoliday(action.payload);
@@ -59,6 +66,7 @@ export const dateSlice = createSlice({
   },
 });
 
-export const { setSelectedDate, goToToday, goToPreviousDay, goToNextDay } = dateSlice.actions;
+export const { initializeDateState, setSelectedDate, goToToday, goToPreviousDay, goToNextDay } =
+  dateSlice.actions;
 
 export default dateSlice.reducer;

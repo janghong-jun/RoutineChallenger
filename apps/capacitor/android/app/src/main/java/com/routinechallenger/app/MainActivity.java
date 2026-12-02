@@ -40,6 +40,7 @@ public class MainActivity extends BridgeActivity {
   private int safeInsetIme;
   private int safeInsetLeft;
   private int safeInsetRight;
+  private volatile boolean activityDestroyed;
 
   @Override
   protected void onCreate(Bundle savedInstanceState) {
@@ -48,10 +49,18 @@ public class MainActivity extends BridgeActivity {
     AtomicBoolean keepSplash = new AtomicBoolean(true);
     splashScreen.setKeepOnScreenCondition(keepSplash::get);
     splashScreen.setOnExitAnimationListener(splashViewProvider -> {
-      View iconView = splashViewProvider.getIconView();
       Runnable finish = splashViewProvider::remove;
-      if (iconView != null) {
-        iconView
+      View splashView;
+      try {
+        splashView = splashViewProvider.getView();
+      } catch (RuntimeException e) {
+        Log.w(TAG, "Failed to get splash view; removing it without animation.", e);
+        finish.run();
+        return;
+      }
+
+      if (splashView != null) {
+        splashView
           .animate()
           .alpha(0f)
           .setDuration(SPLASH_EXIT_FADE_MS)
@@ -282,6 +291,12 @@ public class MainActivity extends BridgeActivity {
     ViewCompat.requestApplyInsets(decor);
   }
 
+  @Override
+  public void onDestroy() {
+    activityDestroyed = true;
+    super.onDestroy();
+  }
+
   private void pushSafeAreaCss(
     WebView webView,
     int top,
@@ -314,6 +329,20 @@ public class MainActivity extends BridgeActivity {
         navigationMode
       );
 
-    webView.post(() -> webView.evaluateJavascript(script, null));
+    if (activityDestroyed) {
+      return;
+    }
+
+    webView.post(() -> {
+      if (activityDestroyed) {
+        return;
+      }
+
+      try {
+        webView.evaluateJavascript(script, null);
+      } catch (IllegalStateException e) {
+        Log.w(TAG, "Skipping safe-area update because the WebView is no longer available.", e);
+      }
+    });
   }
 }
