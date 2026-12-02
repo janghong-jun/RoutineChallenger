@@ -12,6 +12,7 @@ import {
   setStreaks,
   setDayDifficulties,
   setDayOrders,
+  setError,
   goToToday,
 } from '@routine-challenger/store';
 import { getStorageContainer, isAppDataSnapshot } from '@routine-challenger/storage';
@@ -173,6 +174,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         store.dispatch(setUserProfile(profile));
         store.dispatch(setDayDifficulties(dayDifficulties));
         store.dispatch(setDayOrders(dayOrders));
+        store.dispatch(setError(null));
 
         // 스트릭 계산
         const completedDates = records.filter(r => r.completed).map(r => r.date);
@@ -181,6 +183,11 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         store.dispatch(setStreaks(streakResult));
       } catch (err) {
         console.error('Failed to initialize data from IndexedDB:', err);
+        store.dispatch(
+          setError(
+            err instanceof Error ? err.message : '기기 저장소에서 앱 데이터를 불러오지 못했습니다.'
+          )
+        );
       }
     }
 

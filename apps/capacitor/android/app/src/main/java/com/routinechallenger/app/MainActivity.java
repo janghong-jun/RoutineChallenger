@@ -8,6 +8,8 @@ import android.os.Looper;
 import android.view.View;
 import android.view.animation.AccelerateDecelerateInterpolator;
 import android.webkit.WebView;
+import android.webkit.WebResourceError;
+import android.webkit.WebResourceRequest;
 import androidx.activity.OnBackPressedCallback;
 import androidx.core.content.ContextCompat;
 import androidx.core.graphics.Insets;
@@ -18,12 +20,15 @@ import androidx.core.view.WindowInsetsCompat;
 import androidx.core.view.WindowInsetsControllerCompat;
 import com.getcapacitor.BridgeActivity;
 import com.getcapacitor.BridgeWebViewClient;
+import android.util.Log;
 import java.util.Locale;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 public class MainActivity extends BridgeActivity {
   private static final long MIN_SPLASH_MS = 3_000L;
+  private static final long MAX_SPLASH_MS = 12_000L;
   private static final long SPLASH_EXIT_FADE_MS = 450L;
+  private static final String TAG = "RoutineChallenger";
 
   // 뒤로가기 종료 안내: 토스트가 떠 있는 동안(이 시간) 한 번 더 누르면 종료
   private static final long BACK_EXIT_TOAST_MS = 2_000L;
@@ -58,6 +63,7 @@ public class MainActivity extends BridgeActivity {
       }
     });
 
+    registerPlugin(NotificationSettingsPlugin.class);
     super.onCreate(savedInstanceState);
 
     getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
@@ -166,6 +172,13 @@ public class MainActivity extends BridgeActivity {
 
     attachSafeAreaInsetForwarding();
 
+    new Handler(Looper.getMainLooper()).postDelayed(() -> {
+      if (keepSplash.get()) {
+        Log.e(TAG, "WebView did not finish loading before the splash timeout.");
+        keepSplash.set(false);
+      }
+    }, MAX_SPLASH_MS);
+
     // 웹뷰 로딩 완료 시점과 최소 3초 보장을 동기화하여 흰/검은 화면 깜빡임 방지
     if (getBridge() != null && getBridge().getWebView() != null) {
       getBridge().setWebViewClient(
@@ -187,6 +200,40 @@ public class MainActivity extends BridgeActivity {
             long remainingTime = Math.max(0L, MIN_SPLASH_MS - elapsedTime);
             new Handler(Looper.getMainLooper())
               .postDelayed(() -> keepSplash.set(false), remainingTime);
+          }
+
+          @Override
+          public void onReceivedError(
+            WebView view,
+            WebResourceRequest request,
+            WebResourceError error
+          ) {
+            super.onReceivedError(view, request, error);
+            if (request.isForMainFrame()) {
+              Log.e(
+                TAG,
+                "Main WebView frame failed to load: " + request.getUrl() + " (" + error.getErrorCode() + ")"
+              );
+              long elapsedTime = System.currentTimeMillis() - launchTime;
+              long remainingTime = Math.max(0L, MIN_SPLASH_MS - elapsedTime);
+              new Handler(Looper.getMainLooper())
+                .postDelayed(() -> keepSplash.set(false), remainingTime);
+            }
+          }
+
+          @Override
+          public void onReceivedHttpError(
+            WebView view,
+            WebResourceRequest request,
+            android.webkit.WebResourceResponse response
+          ) {
+            super.onReceivedHttpError(view, request, response);
+            if (request.isForMainFrame()) {
+              Log.e(
+                TAG,
+                "Main WebView frame returned HTTP " + response.getStatusCode() + ": " + request.getUrl()
+              );
+            }
           }
         }
       );

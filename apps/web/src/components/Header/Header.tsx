@@ -8,9 +8,14 @@ import styles from './Header.module.scss';
 interface HeaderProps {
   onOpenTitleModal: () => void;
   onOpenDataModal: () => void;
+  onOpenNotificationSettings?: () => void;
 }
 
-export const Header: React.FC<HeaderProps> = ({ onOpenTitleModal, onOpenDataModal }) => {
+export const Header: React.FC<HeaderProps> = ({
+  onOpenTitleModal,
+  onOpenDataModal,
+  onOpenNotificationSettings,
+}) => {
   const { totalExp, selectedTitleId, titles, currentStreak } = useAppSelector(state => state.user);
   const [theme, setTheme] = useState<'dark' | 'light'>('light');
 
@@ -91,6 +96,16 @@ export const Header: React.FC<HeaderProps> = ({ onOpenTitleModal, onOpenDataModa
         </div>
 
         <div className={styles.actions}>
+          {onOpenNotificationSettings && (
+            <button
+              type="button"
+              className={styles.themeButton}
+              onClick={onOpenNotificationSettings}
+              aria-label="알림 설정 열기"
+            >
+              <Icon name="bell" size={18} />
+            </button>
+          )}
           <button
             type="button"
             className={styles.themeButton}

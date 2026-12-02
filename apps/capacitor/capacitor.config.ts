@@ -1,3 +1,5 @@
+/// <reference types="@capacitor/local-notifications" />
+
 import { config as loadEnv } from 'dotenv';
 import { resolve } from 'node:path';
 import type { CapacitorConfig } from '@capacitor/cli';
@@ -15,6 +17,11 @@ const config: CapacitorConfig = {
   webDir: 'www',
   android: {
     allowMixedContent: false,
+  },
+  plugins: {
+    LocalNotifications: {
+      smallIcon: 'ic_stat_routine_challenger',
+    },
   },
   server: {
     url: serverUrl,

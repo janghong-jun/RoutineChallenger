@@ -1,0 +1,238 @@
+'use client';
+
+import React, { useRef } from 'react';
+import type { PermissionState } from '@capacitor/core';
+import { Icon } from '@routine-challenger/ui';
+import { useModalAccessibility } from '@/hooks/useModalAccessibility';
+import type { NotificationPreferences } from '@/lib/localNotifications';
+import styles from './NotificationSettingsModal.module.scss';
+
+interface NotificationSettingsModalProps {
+  mode: 'onboarding' | 'settings';
+  preferences: NotificationPreferences;
+  permission: PermissionState | null;
+  exactAlarmPermission: PermissionState | null;
+  isReminderScheduled: boolean | null;
+  statusMessage: string;
+  isBusy: boolean;
+  onClose: () => void;
+  onEnable: () => void;
+  onDisable: () => void;
+  onReminderTimeChange: (index: number, time: string) => void;
+  onAddReminderTime: () => void;
+  onRemoveReminderTime: (index: number) => void;
+  onTest: () => void;
+  onOpenAppSettings: () => void;
+  onOpenExactAlarmSettings: () => void;
+}
+
+function getPermissionLabel(permission: PermissionState | null): string {
+  if (permission === 'granted') return '허용';
+  if (permission === 'denied') return '거부됨';
+  if (permission === 'prompt') return '허용 필요';
+  return '확인 중';
+}
+
+export const NotificationSettingsModal: React.FC<NotificationSettingsModalProps> = ({
+  mode,
+  preferences,
+  permission,
+  exactAlarmPermission,
+  isReminderScheduled,
+  statusMessage,
+  isBusy,
+  onClose,
+  onEnable,
+  onDisable,
+  onReminderTimeChange,
+  onAddReminderTime,
+  onRemoveReminderTime,
+  onTest,
+  onOpenAppSettings,
+  onOpenExactAlarmSettings,
+}) => {
+  const dialogRef = useRef<HTMLDivElement>(null);
+  const isOnboarding = mode === 'onboarding';
+
+  useModalAccessibility(true, dialogRef, onClose);
+
+  return (
+    <div className={styles.overlay} role="presentation" onClick={onClose}>
+      <div
+        ref={dialogRef}
+        className={styles.modal}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="notification-modal-title"
+        aria-describedby="notification-modal-description"
+        aria-busy={isBusy}
+        tabIndex={-1}
+        onClick={event => event.stopPropagation()}
+      >
+        <div className={styles.header}>
+          <h2 className={styles.title} id="notification-modal-title">
+            {isOnboarding ? '알림 권한 설정' : '알림 설정'}
+          </h2>
+          {!isOnboarding && (
+            <button
+              type="button"
+              className={styles.closeButton}
+              aria-label="알림 설정 창 닫기"
+              onClick={onClose}
+            >
+              <Icon name="x" size={18} />
+            </button>
+          )}
+        </div>
+
+        <div className={styles.body}>
+          <p className={styles.description} id="notification-modal-description">
+            미완료 루틴이 있으면 지정한 시간마다 매일 알립니다. 기본 시간은 오후 9시이며, Android
+            기기의 시간대 기준으로 예약됩니다. 알림 권한을 허용하지 않아도 루틴 기능은 계속 사용할
+            수 있습니다.
+          </p>
+
+          {!isOnboarding && (
+            <>
+              <div className={styles.permissionRow}>
+                <span>알림 권한</span>
+                <strong>{getPermissionLabel(permission)}</strong>
+              </div>
+              <div className={styles.permissionRow}>
+                <span>미완료 알림 예약</span>
+                <strong>
+                  {isReminderScheduled === null
+                    ? '확인 중'
+                    : isReminderScheduled
+                      ? '예약됨'
+                      : '예약 없음'}
+                </strong>
+              </div>
+              {permission !== 'granted' && (
+                <button
+                  type="button"
+                  className={styles.secondaryAction}
+                  onClick={onOpenAppSettings}
+                  disabled={isBusy}
+                >
+                  Android 앱 알림 설정 열기
+                </button>
+              )}
+              <div className={styles.permissionRow}>
+                <span>정확한 알람</span>
+                <strong>{getPermissionLabel(exactAlarmPermission)}</strong>
+              </div>
+              {exactAlarmPermission !== null && exactAlarmPermission !== 'granted' && (
+                <button
+                  type="button"
+                  className={styles.secondaryAction}
+                  onClick={onOpenExactAlarmSettings}
+                  disabled={isBusy}
+                >
+                  정확한 알람 설정 열기
+                </button>
+              )}
+              {exactAlarmPermission !== 'granted' && (
+                <p className={styles.hint}>
+                  정확한 알람 권한이 없어도 예약은 유지되지만 Android가 알림 시각을 늦출 수
+                  있습니다.
+                </p>
+              )}
+            </>
+          )}
+
+          <div className={styles.timeSettings}>
+            <div className={styles.timeHeading}>
+              <span>매일 알림 시간</span>
+              <button
+                type="button"
+                className={styles.addTimeButton}
+                onClick={onAddReminderTime}
+                disabled={isBusy}
+              >
+                시간 추가
+              </button>
+            </div>
+            <div className={styles.timeList}>
+              {preferences.times.map((time, index) => (
+                <div className={styles.timeRow} key={`reminder-time-${index}`}>
+                  <label className={styles.timeField}>
+                    <span>알림 {index + 1}</span>
+                    <input
+                      type="time"
+                      value={time}
+                      onChange={event => onReminderTimeChange(index, event.target.value)}
+                      disabled={isBusy}
+                    />
+                  </label>
+                  <button
+                    type="button"
+                    className={styles.removeTimeButton}
+                    onClick={() => onRemoveReminderTime(index)}
+                    disabled={isBusy || preferences.times.length <= 1}
+                    aria-label={`${time} 알림 시간 삭제`}
+                  >
+                    삭제
+                  </button>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {isOnboarding ? (
+            <div className={styles.actionGroup}>
+              <button
+                type="button"
+                className={styles.primaryAction}
+                onClick={onEnable}
+                disabled={isBusy}
+              >
+                {permission === 'granted' ? '미완료 알림 켜기' : '알림 허용 및 켜기'}
+              </button>
+              <button
+                type="button"
+                className={styles.secondaryAction}
+                onClick={onClose}
+                disabled={isBusy}
+              >
+                나중에
+              </button>
+            </div>
+          ) : (
+            <>
+              <label className={styles.toggleRow}>
+                <input
+                  type="checkbox"
+                  checked={preferences.enabled}
+                  onChange={event => (event.target.checked ? onEnable() : onDisable())}
+                  disabled={isBusy || permission === null}
+                />
+                <span>미완료 루틴 자동 알림 사용</span>
+              </label>
+              <div className={styles.actionGroup}>
+                <button
+                  type="button"
+                  className={styles.primaryAction}
+                  onClick={onTest}
+                  disabled={isBusy || permission !== 'granted'}
+                >
+                  푸시 알림 테스트
+                </button>
+              </div>
+              <p className={styles.hint}>
+                테스트하려면 이 버튼을 누르세요. 알림 권한이 허용된 상태에서 5초 뒤 테스트 알림이
+                표시됩니다. 루틴 상태와 자동 알림 예약에는 영향을 주지 않습니다.
+              </p>
+            </>
+          )}
+
+          {statusMessage && (
+            <p className={styles.status} role="status" aria-live="polite" aria-atomic="true">
+              {statusMessage}
+            </p>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+};

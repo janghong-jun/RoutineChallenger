@@ -9,6 +9,17 @@
   background-color: var(--bg-canvas);
 }
 
+.initializationError {
+  margin: 1.2rem auto 0;
+  padding: 1.2rem 1.6rem;
+  font-size: 1.3rem;
+  line-height: 1.6;
+  color: var(--danger);
+  background-color: var(--danger-soft);
+  border: 0.1rem solid var(--danger);
+  border-radius: var(--radius-control);
+}
+
 /* 헤더 아래 콘텐츠 공통 폭 */
 .page {
   display: flex;

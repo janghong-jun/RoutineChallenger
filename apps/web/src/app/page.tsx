@@ -11,6 +11,8 @@ import { usePendingRoutineToast } from '@/hooks/usePendingRoutineToast';
 import { CreateRoutineModal } from '@/components/CreateRoutineModal/CreateRoutineModal';
 import { TitleGalleryModal } from '@/components/TitleGalleryModal/TitleGalleryModal';
 import { DataModal } from '@/components/DataModal/DataModal';
+import { NotificationSettingsModal } from '@/components/NotificationSettingsModal/NotificationSettingsModal';
+import { useLocalNotifications } from '@/hooks/useLocalNotifications';
 import { useAppSelector } from '@routine-challenger/store';
 import { Icon } from '@routine-challenger/ui';
 import { NATIVE_BACK_EXIT_CONFIRM_MS, useNativeBackButton } from '@/hooks/useNativeBackButton';
@@ -25,6 +27,9 @@ export default function Home() {
     | null
   >(null);
   const { selectedDate } = useAppSelector(state => state.date);
+  const initializationError = useAppSelector(state => state.routine.error);
+  const handleNotificationOpened = useCallback(() => setActiveModal(null), []);
+  const notifications = useLocalNotifications(handleNotificationOpened);
 
   const reminderTimerRef = useRef<number | null>(null);
   const REMINDER_TOAST_MS = 5000;
@@ -90,7 +95,16 @@ export default function Home() {
       <Header
         onOpenTitleModal={() => setActiveModal('titles')}
         onOpenDataModal={() => setActiveModal('data')}
+        onOpenNotificationSettings={notifications.isNative ? notifications.openSettings : undefined}
       />
+
+      {initializationError && (
+        <p className={styles.initializationError} role="alert">
+          앱 데이터를 불러오지 못했습니다. 저장소와 네트워크 상태를 확인한 뒤 다시 실행해 주세요.
+          <br />
+          {initializationError}
+        </p>
+      )}
 
       <div className={styles.page}>
         <section className={styles.dateSection} aria-label="날짜 선택">
@@ -127,6 +141,27 @@ export default function Home() {
       <TitleGalleryModal isOpen={activeModal === 'titles'} onClose={() => setActiveModal(null)} />
 
       {activeModal === 'data' && <DataModal onClose={() => setActiveModal(null)} />}
+
+      {notifications.modalMode && (
+        <NotificationSettingsModal
+          mode={notifications.modalMode}
+          preferences={notifications.preferences}
+          permission={notifications.permission}
+          exactAlarmPermission={notifications.exactAlarmPermission}
+          isReminderScheduled={notifications.isReminderScheduled}
+          statusMessage={notifications.statusMessage}
+          isBusy={notifications.isBusy}
+          onClose={notifications.closeModal}
+          onEnable={() => void notifications.enableNotifications()}
+          onDisable={notifications.disableNotifications}
+          onReminderTimeChange={notifications.updateReminderTime}
+          onAddReminderTime={notifications.addReminderTime}
+          onRemoveReminderTime={notifications.removeReminderTime}
+          onTest={() => void notifications.runTestNotification()}
+          onOpenAppSettings={() => void notifications.openAppNotificationSettings()}
+          onOpenExactAlarmSettings={() => void notifications.openExactAlarmSettings()}
+        />
+      )}
 
       <div className={styles.toastRegion} role="status" aria-live="polite" aria-atomic="true">
         {toast?.type === 'title' && (
