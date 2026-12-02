@@ -85,7 +85,7 @@ export const DateNavigator: React.FC = () => {
             }
           }}
         >
-          <h2 className={styles.dateTitle}>
+          <div className={styles.dateTitle} role="heading" aria-level={2}>
             <DatePicker
               ref={datePickerRef}
               customInput={<ReadOnlyDateInput />}
@@ -159,7 +159,7 @@ export const DateNavigator: React.FC = () => {
                 </div>
               )}
             />
-          </h2>
+          </div>
           <p className={styles.dateMeta}>
             <span
               id="date-nav-weekday"
