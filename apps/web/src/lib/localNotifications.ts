@@ -12,6 +12,7 @@ export const TEST_NOTIFICATION_ID = 840002;
 export const ROUTINE_REMINDER_KIND = 'routine-reminder';
 export const TEST_NOTIFICATION_KIND = 'notification-test';
 export const PENDING_NOTIFICATION_OPEN_KEY = 'rc_pending_local_notification_open';
+export const ROUTINE_CHANNEL_ID = 'routine-reminders';
 
 const PREFERENCES_KEY = 'rc_local_notification_preferences';
 const MINUTES_PER_DAY = 24 * 60;
@@ -27,6 +28,22 @@ export const DEFAULT_NOTIFICATION_PREFERENCES: NotificationPreferences = {
 };
 
 let routineReminderQueue: Promise<void> = Promise.resolve();
+
+async function ensureNotificationChannel(): Promise<void> {
+  try {
+    await LocalNotifications.createChannel({
+      id: ROUTINE_CHANNEL_ID,
+      name: '루틴 알림',
+      description: '미완료 루틴 리마인더 알림',
+      importance: 5,
+      visibility: 1,
+      sound: 'default',
+      vibration: true,
+    });
+  } catch (error) {
+    console.error('알림 채널을 생성하지 못했습니다.', error);
+  }
+}
 
 export function isValidReminderTime(value: string): boolean {
   return /^([01]\d|2[0-3]):[0-5]\d$/.test(value);
@@ -162,6 +179,8 @@ async function reconcileRoutineReminder(
     throw new Error('알림 시간은 하나 이상이며 서로 다른 HH:mm 형식이어야 합니다.');
   }
 
+  await ensureNotificationChannel();
+
   const notifications = times.map(time => {
     const [hour, minute] = time.split(':').map(Number);
     return {
@@ -172,11 +191,25 @@ async function reconcileRoutineReminder(
         on: { hour, minute },
         allowWhileIdle: true,
       },
+      channelId: ROUTINE_CHANNEL_ID,
       extra: { kind: ROUTINE_REMINDER_KIND },
     } satisfies LocalNotificationSchema;
   });
 
-  await LocalNotifications.schedule({ notifications });
+  try {
+    await LocalNotifications.schedule({ notifications });
+  } catch (error) {
+    console.warn('정확한 루틴 알림 예약 실패, 일반 알람으로 재시도합니다.', error);
+    const fallbackNotifications = notifications.map(n => ({
+      ...n,
+      schedule: {
+        on: n.schedule.on,
+        allowWhileIdle: false,
+      },
+    }));
+    await LocalNotifications.schedule({ notifications: fallbackNotifications });
+  }
+
   console.info('미완료 루틴 알림을 매일 예약했습니다.', { times, pendingCount });
   return true;
 }
@@ -199,15 +232,29 @@ export function syncRoutineReminder(
 }
 
 export async function scheduleTestNotification(): Promise<void> {
+  await ensureNotificationChannel();
   const notification: LocalNotificationSchema = {
     id: TEST_NOTIFICATION_ID,
     title: 'RoutineChallenger 테스트 알림',
     body: '알림을 눌러 앱이 정상적으로 실행되는지 확인하세요.',
     schedule: { at: new Date(Date.now() + 5_000), allowWhileIdle: true },
+    channelId: ROUTINE_CHANNEL_ID,
     extra: { kind: TEST_NOTIFICATION_KIND },
   };
 
   await cancelNotifications([TEST_NOTIFICATION_ID]);
-  await LocalNotifications.schedule({ notifications: [notification] });
+  try {
+    await LocalNotifications.schedule({ notifications: [notification] });
+  } catch (error) {
+    console.warn('정확한 테스트 알람 예약 실패, 일반 알람으로 재시도합니다.', error);
+    const fallbackNotification: LocalNotificationSchema = {
+      ...notification,
+      schedule: {
+        at: notification.schedule?.at ?? new Date(Date.now() + 5_000),
+        allowWhileIdle: false,
+      },
+    };
+    await LocalNotifications.schedule({ notifications: [fallbackNotification] });
+  }
   console.info('테스트 알림을 5초 뒤에 예약했습니다.');
 }
