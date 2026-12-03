@@ -7,6 +7,9 @@ import { useModalAccessibility } from '@/hooks/useModalAccessibility';
 import type { NotificationPreferences } from '@/lib/localNotifications';
 import styles from './NotificationSettingsModal.module.scss';
 
+const REMINDER_HOURS = Array.from({ length: 24 }, (_, hour) => String(hour).padStart(2, '0'));
+const REMINDER_MINUTES = Array.from({ length: 60 }, (_, minute) => String(minute).padStart(2, '0'));
+
 interface NotificationSettingsModalProps {
   mode: 'onboarding' | 'settings';
   preferences: NotificationPreferences;
@@ -156,15 +159,47 @@ export const NotificationSettingsModal: React.FC<NotificationSettingsModalProps>
             <div className={styles.timeList}>
               {preferences.times.map((time, index) => (
                 <div className={styles.timeRow} key={`reminder-time-${index}`}>
-                  <label className={styles.timeField}>
+                  <div className={styles.timeField}>
                     <span>알림 {index + 1}</span>
-                    <input
-                      type="time"
-                      value={time}
-                      onChange={event => onReminderTimeChange(index, event.target.value)}
-                      disabled={isBusy}
-                    />
-                  </label>
+                    <div className={styles.timePicker}>
+                      <label className={styles.timeSelectGroup}>
+                        <select
+                          className={styles.timeSelect}
+                          aria-label={`알림 ${index + 1} 시`}
+                          value={time.slice(0, 2)}
+                          onChange={event =>
+                            onReminderTimeChange(index, `${event.target.value}:${time.slice(3, 5)}`)
+                          }
+                          disabled={isBusy}
+                        >
+                          {REMINDER_HOURS.map(hour => (
+                            <option key={hour} value={hour}>
+                              {hour}
+                            </option>
+                          ))}
+                        </select>
+                        <span>시</span>
+                      </label>
+                      <label className={styles.timeSelectGroup}>
+                        <select
+                          className={styles.timeSelect}
+                          aria-label={`알림 ${index + 1} 분`}
+                          value={time.slice(3, 5)}
+                          onChange={event =>
+                            onReminderTimeChange(index, `${time.slice(0, 2)}:${event.target.value}`)
+                          }
+                          disabled={isBusy}
+                        >
+                          {REMINDER_MINUTES.map(minute => (
+                            <option key={minute} value={minute}>
+                              {minute}
+                            </option>
+                          ))}
+                        </select>
+                        <span>분</span>
+                      </label>
+                    </div>
+                  </div>
                   <button
                     type="button"
                     className={styles.removeTimeButton}

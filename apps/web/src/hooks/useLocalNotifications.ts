@@ -226,10 +226,6 @@ export function useLocalNotifications(
     }
 
     dispatch(goToToday());
-    window.requestAnimationFrame(() => {
-      window.focus();
-      document.getElementById('main-content')?.focus();
-    });
     onNotificationOpened();
     console.info('알림 클릭 후 초기 데이터 로딩이 완료되어 홈 화면을 표시했습니다.');
   }, [dispatch, isDataInitialized, isNative, notificationOpenVersion, onNotificationOpened]);
