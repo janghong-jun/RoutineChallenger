@@ -95,7 +95,11 @@ export default function Home() {
       <Header
         onOpenTitleModal={() => setActiveModal('titles')}
         onOpenDataModal={() => setActiveModal('data')}
-        onOpenNotificationSettings={notifications.isNative ? notifications.openSettings : undefined}
+        onOpenNotificationSettings={
+          notifications.isNative || process.env.NODE_ENV === 'development'
+            ? notifications.openSettings
+            : undefined
+        }
       />
 
       {initializationError && (
