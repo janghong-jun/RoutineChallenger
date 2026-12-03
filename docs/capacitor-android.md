@@ -17,13 +17,13 @@
 |                                        | **배포 앱 (기본)**                                                        | **개발 앱**                                  |
 | -------------------------------------- | ------------------------------------------------------------------------- | -------------------------------------------- |
 | WebView가 여는 UI                      | GitHub Pages **최신 main 배포분**                                         | PC `pnpm dev` 주소 (`apps/capacitor/.env`)   |
-| 변경 반영                              | `main` push → CI 배포 후 **앱만 재실행** (APK 재설치 불필요)              | `pnpm mobile:sync` 후 APK 재설치 또는 재실행 |
-| 아이콘·스플래시·상태표시줄·내비바 영역 | **APK(네이티브)** 에만 있음 → `gradlew assembleDebug` / `assembleRelease` | 동일                                         |
+| 변경 반영                              | `main` push → CI 배포 후 **앱만 재실행** (APK 재설치 불필요)              | `pnpm mobile:sync` 후 Android Studio에서 Run |
+| 아이콘·스플래시·상태표시줄·내비바 영역 | **APK(네이티브)** 에만 있음 → Android Studio에서 APK 빌드 | 동일                                         |
 | IndexedDB 데이터                       | `github.io` 출처 (PC Chrome과 **별도**)                                   | dev URL 출처 (또 별도)                       |
 | JSON 내보내기                          | 배포된 웹에 내보내기 수정이 있어야 함. 앱에서는 **공유 시트**로 저장      | 로컬 웹이면 PC와 동일 동작                   |
 
 로컬에서 웹만 고쳤는데 앱이 예전 화면이면 **Pages가 아직 옛날 JS**를 쓰는 것입니다.  
-개발 중 빠르게 보려면 `.env`에 `CAPACITOR_SERVER_URL=http://10.0.2.2:3000`(에뮬레이터) 등을 넣고 `pnpm mobile:sync` → APK 재빌드.
+개발 중 빠르게 보려면 `.env`에 `CAPACITOR_SERVER_URL=http://10.0.2.2:3000`(에뮬레이터) 등을 넣고 `pnpm mobile:sync`한 뒤 Android Studio에서 Run합니다.
 
 ## 1. URL 지정 (한 번)
 
@@ -58,25 +58,17 @@ Studio 기본 JDK가 **25**이면 Gradle이 바로 끊기고, 하단 진행 바�
 `local.properties`의 `sdk.dir`은 Studio가 자동 생성합니다. 없으면  
 `sdk.dir=C\:\\Users\\<사용자>\\AppData\\Local\\Android\\Sdk`
 
-`ANDROID_HOME` = `%LOCALAPPDATA%\Android\Sdk`, PATH에 `platform-tools` (CLI `adb`용).
-
-## 3. 동기화 & 실행
+## 3. 프로젝트 동기화 & Android Studio 실행
 
 ```powershell
 cd C:\Users\kbhj0\OneDrive\Desktop\routine-calendar
 pnpm install
 pnpm mobile:sync
-pnpm mobile:android
 ```
 
-Android Studio에서 **Run(▶)**.  
-**웹 빌드(`build:mobile`)는 필요 없습니다** — 배포 URL만 열면 됩니다.
+이 단계는 Capacitor 설정·플러그인을 Android 프로젝트에 동기화합니다. APK를 빌드하거나 배포하지는 않습니다.
 
-CLI:
-
-```powershell
-pnpm mobile:run
-```
+Android Studio에서 `apps/capacitor/android`를 열고 Gradle Sync가 끝나면 기기를 선택해 **Run(▶)** 으로 실행합니다. 기본 배포 URL을 사용하면 웹 번들을 따로 만들 필요가 없습니다.
 
 ## 앱 뒤로가기
 
@@ -98,11 +90,11 @@ pnpm mobile:run
 - Android 13 이상은 `POST_NOTIFICATIONS` 권한이 필요합니다. Android 12 이상에서 정확한 시각을 보장하려면 정확한 알람 접근이 필요하며, 권한이 없어도 플러그인은 가능한 비정확 알람으로 예약합니다. 알림 권한과 정확한 알람 권한은 별도로 표시하고, 설정 화면에서 각각 다시 열 수 있습니다.
 - 알림을 탭하면 Android의 `MainActivity`가 앱을 열거나 앞에 표시하고, Capacitor 알림 탭 이벤트가 웹 앱으로 전달됩니다. 웹 앱은 이벤트를 받은 뒤 IndexedDB 초기화가 끝날 때까지 처리를 보류하고, 준비되면 오늘 날짜로 이동합니다. 이전에는 `window.focus()`와 `main-content.focus()`를 호출해 포커스가 본문으로 튀는 문제가 있어 제거했습니다. 현재 알림 탭은 앱 화면을 열되 DOM 포커스를 강제로 옮기지 않습니다.
 - 테스트 알림은 앱 헤더의 종 아이콘 → `푸시 알림 테스트` 버튼을 누르면 5초 뒤 한 번 표시됩니다. 버튼 이름과 달리 이 역시 서버 푸시가 아닌 로컬 알림이며, 알림 권한이 허용되어야 사용할 수 있습니다. 테스트 전용 ID를 자동 루틴 알림 ID와 분리하므로 기존 루틴 완료 상태나 자동 예약을 변경하지 않습니다.
-- WebView의 첫 로딩은 최대 12초 후 스플래시를 해제하며, 메인 프레임 로딩 실패와 HTTP 오류는 `RoutineChallenger` 태그로 기록합니다. 확인 예: `adb logcat -s RoutineChallenger`.
+- WebView의 첫 로딩은 최대 12초 후 스플래시를 해제하며, 메인 프레임 로딩 실패와 HTTP 오류는 `RoutineChallenger` 태그로 기록합니다. Android Studio **Logcat**에서 이 태그를 필터링해 확인합니다.
 
 ### 기기 테스트
 
-1. `pnpm build:mobile`로 정적 웹 파일과 Capacitor 플러그인을 동기화한 뒤 debug APK를 빌드·설치합니다. 배포 URL을 쓰는 APK는 웹 배포가 완료된 후 테스트합니다.
+1. 플러그인이나 Capacitor 설정을 변경한 경우 루트에서 `pnpm mobile:sync`를 실행한 뒤 Android Studio에서 Gradle Sync를 합니다. Android Studio의 **Run(▶)** 으로 설치·실행하거나 **Build → Build APK(s)** 로 APK를 생성합니다. 배포 URL을 쓰는 앱은 웹 배포가 완료된 후 테스트합니다.
 2. 앱 최초 실행에서 알림 권한을 허용하고, 종 아이콘에서 자동 알림을 켭니다. `시간 추가`로 알림 시각을 더 등록할 수 있으며, 테스트 시각은 현재 시각에서 1~2분 뒤로 설정합니다.
 3. 미완료 루틴이 있을 때 예약되고, 전부 완료했을 때 취소되는지 확인합니다. Android 알림 설정에서 앱 알림 및 정확한 알람 접근 상태를 각각 확인합니다.
 4. `푸시 알림 테스트`로 앱 실행 중·백그라운드·최근 앱 화면에서 앱을 닫은 상태의 알림 표시와 탭 복귀를 시험합니다. 알림을 탭한 뒤 초기 데이터가 로드되면 오늘 화면으로 이동하고, 본문 포커스가 강제로 이동하지 않는지 확인합니다.
@@ -111,7 +103,7 @@ pnpm mobile:run
 
 ### 앱 실행·알림 탭 문제 확인
 
-- 알림을 눌렀는데 화면이 비어 있거나 WebView가 계속 스플래시에 머무르면 네트워크와 `CAPACITOR_SERVER_URL`의 Pages URL을 확인하고 `adb logcat -s RoutineChallenger`에서 메인 프레임 로딩 오류를 확인합니다. 스플래시는 최소 3초 표시되며 WebView 로딩이 끝나지 않으면 최대 12초 뒤 해제됩니다.
+- 알림을 눌렀는데 화면이 비어 있거나 WebView가 계속 스플래시에 머무르면 네트워크와 `CAPACITOR_SERVER_URL`의 Pages URL을 확인하고 Android Studio **Logcat**에서 `RoutineChallenger` 태그의 메인 프레임 로딩 오류를 확인합니다. 스플래시는 최소 3초 표시되며 WebView 로딩이 끝나지 않으면 최대 12초 뒤 해제됩니다.
 - 알림 탭 직후 날짜가 이전 선택에 머물면, IndexedDB 초기화 후 알림 탭 이벤트가 처리되어 오늘 날짜로 이동하는지 확인합니다. 앱을 강제 종료한 상태에서의 알림 전달·복귀는 Android가 제한할 수 있으므로, 최근 앱에서 닫은 경우와 설정의 강제 종료를 구분해 테스트합니다.
 - 앱이 열리면서 본문으로 스크롤되거나 키보드 포커스가 튀는 현상은 알림 처리 뒤 DOM 포커스를 강제로 지정하던 동작을 제거해 수정했습니다. 앱은 오늘 화면으로 이동하지만 `main-content`에 포커스를 강제로 주지 않습니다.
 
@@ -130,63 +122,19 @@ pnpm mobile:run
 CAPACITOR_SERVER_URL=http://10.0.2.2:3000
 ```
 
-PC에서 `pnpm dev` 실행 후 `pnpm mobile:sync` → 앱 재실행.  
+PC에서 `pnpm dev` 실행 후 `pnpm mobile:sync`를 실행하고 Android Studio에서 Run.
+
 `http://` 이면 `cleartext`가 자동으로 켜집니다.
 
-## 5. APK (로컬)
+## 5. APK 빌드·서명·배포 (Android Studio)
 
-**기본:** `apps/capacitor/android` 에서 **Gradle Wrapper** (JDK **21** 권장).
+Android Studio에서 `apps/capacitor/android` 프로젝트를 엽니다. Gradle Sync가 끝난 뒤 다음 작업을 모두 Studio에서 진행합니다.
 
-```text
-cd apps\capacitor\android
-gradlew.bat assembleDebug
-gradlew.bat assembleRelease
-```
+1. **기기 테스트:** 에뮬레이터 또는 USB 디버깅 기기를 선택하고 **Run(▶)** 을 눌러 설치·실행합니다.
+2. **Debug APK:** **Build → Build APK(s)** 를 선택합니다. 완료 알림의 링크를 눌러 APK 위치를 확인합니다.
+3. **배포용 APK:** **Build → Generate Signed Bundle / APK → APK** 를 선택하고 서명 키를 지정해 Release APK를 생성합니다. 서명 키와 비밀번호는 안전하게 보관하고 저장소에 올리지 않습니다.
 
-| 결과              | 경로                                                     |
-| ----------------- | -------------------------------------------------------- |
-| Debug             | `app\build\outputs\apk\debug\app-debug.apk`              |
-| Release (서명 전) | `app\build\outputs\apk\release\app-release-unsigned.apk` |
-
-**CMD 단축** (JAVA_HOME 자동 시도 포함):
-
-| 실행 파일                                     | 동작              |
-| --------------------------------------------- | ----------------- |
-| 루트 `build-apk.cmd`                          | `assembleDebug`   |
-| 루트 `build-apk-release.cmd`                  | `assembleRelease` |
-| `apps\capacitor\android\assemble-debug.cmd`   | `assembleDebug`   |
-| `apps\capacitor\android\assemble-release.cmd` | `assembleRelease` |
-
-**Android Studio:** `apps/capacitor/android` 열기 → **Build → Build APK(s)** 또는 **Build → Generate Signed Bundle / APK** (Release 서명 시).
-
-**pnpm** (Windows, Gradle과 동일):
-
-```text
-pnpm mobile:apk:debug
-pnpm mobile:apk:release
-```
-
-**보조 (Node):** `cap sync`까지 한 번에 — 저장소 **루트**에서만:
-
-```text
-node scripts/build-apk.mjs
-node scripts/build-apk.mjs release
-```
-
-(`pnpm mobile:apk` = 위 debug 보조 스크립트와 동일.)
-
-PowerShell에서 `pnpm`이 막히면 **CMD** 또는 `assemble-*.cmd` 더블클릭.  
-`JAVA_HOME`이 없으면: `set "JAVA_HOME=C:\Program Files\Microsoft\jdk-21.0.13.103-hotspot"` (경로는 설치에 맞게).
-
-## 6. (선택) 앱 안에 HTML 번들
-
-오프라인·번들 모드만 쓸 때:
-
-```powershell
-pnpm build:mobile
-```
-
-`CAPACITOR=true` 웹 export를 `webDir`에 넣는 방식입니다. **배포 URL을 쓰는 경우는 생략**하세요.
+네이티브 코드·플러그인·아이콘·스플래시 변경은 Android Studio에서 APK를 다시 빌드해야 합니다. 웹 UI만 변경한 경우에는 Pages 배포 후 앱을 다시 실행하면 반영됩니다.
 
 ## 문제 해결
 
@@ -198,6 +146,6 @@ pnpm build:mobile
 | 주소 변경                                                                                 | `.env` 수정 후 `pnpm mobile:sync`                                                                                                                                                                                                                                                                                                                      |
 | 스플래시가 미리보기와 다름 (링·로고 겹침)                                                 | API 31+는 `splash_screen` 배경만 + 중앙 AVD + 하단 `branding` — 배경 layer-list에 로고·장식 넣으면 **이중 표시**됨. `splash-preview.html`과 동일 구성.                                                                                                                                                                                                 |
 | Gradle                                                                                    | Android Studio에서 SDK 동기화                                                                                                                                                                                                                                                                                                                          |
-| `mergeReleaseResources` / `merger.xml` 쓰기 실패 (한글: **다른 프로세스가 파일 사용 중**) | ① **Android Studio 종료** ② `gradlew --stop` ③ `app\build` 폴더 삭제 ④ **OneDrive** 해당 폴더 동기화 일시 중지(프로젝트가 `OneDrive\Desktop`에 있음) ⑤ `gradlew assembleRelease` **한 번만** 재실행. Studio와 CLI를 **동시에** 돌리지 않음.                                                                                                            |
+| `mergeReleaseResources` / `merger.xml` 쓰기 실패 (한글: **다른 프로세스가 파일 사용 중**) | Android Studio를 종료하고 `app\build` 폴더를 정리한 뒤 **OneDrive** 동기화를 일시 중지하고 프로젝트를 다시 열어 Gradle Sync 후 Studio에서 한 번만 빌드합니다.                                                                                                                                                                                               |
 
-CI·Pages는 웹 전용. Capacitor APK는 로컬 빌드만 (무료 원칙)
+CI·Pages는 웹 전용. Capacitor APK는 Android Studio에서 로컬 빌드·서명합니다 (무료 원칙)

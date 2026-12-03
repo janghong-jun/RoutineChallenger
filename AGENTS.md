@@ -28,7 +28,7 @@ Routine Challenger는 사용자의 자기관리 및 습관 형성을 지원하�
 
 - Capacitor 7 (`apps/capacitor`)
 - GitHub Pages URL WebView (기본) 또는 정적 `webDir` 번들
-- APK 로컬 빌드 (`gradlew assembleDebug` / `assembleRelease`)
+- APK 빌드·서명·배포는 Android Studio에서 수행
 - 앱 데이터: WebView 내 **IndexedDB** (웹과 동일 출처·스키마)
 - 향후 로컬 알림·푸시는 Capacitor 플러그인 검토 (9장)
 
@@ -60,7 +60,7 @@ Routine Challenger는 사용자의 자기관리 및 습관 형성을 지원하�
 - 초기에는 사용자 인증 및 서버 동기화 제외
 - 데이터는 기기 로컬에 저장
 - 웹은 GitHub Pages를 통해 배포
-- Android APK는 로컬 빌드 방식 사용
+- Android APK는 Android Studio를 이용해 로컬에서 빌드·서명·배포
 - 무료 라이브러리와 오픈소스 우선 사용
 
 ### 개발 환경 설치 원칙
@@ -427,7 +427,7 @@ Android 빌드: JDK 21, `apps/capacitor/android`에서 Gradle. 상세는 `docs/c
 - 토스트가 떠 있는 동안 한 번 더 누르면 앱을 종료한다.
 - TalkBack 사용 시 안내 문구를 음성으로 읽어준다.
 
-위 항목은 네이티브(APK) 변경이므로 반영하려면 APK 재빌드가 필요하다. 상세 원인·절차는 `docs/capacitor-android.md`를 따른다.
+위 항목은 네이티브(APK) 변경이므로 반영하려면 Android Studio에서 APK를 다시 빌드해야 한다. 상세 원인·절차는 `docs/capacitor-android.md`를 따른다.
 
 ## 9. 향후 확장
 

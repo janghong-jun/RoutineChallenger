@@ -38,7 +38,7 @@
 
 ### 2026-11-29 (Capacitor)
 
-- `apps/capacitor`: Pages URL WebView, APK `gradlew assembleDebug|Release`
+- `apps/capacitor`: Pages URL WebView, Android Studio에서 APK 빌드·서명
 - 앱 JSON 내보내기(공유 시트), safe-area·시스템 바
 - 문서: `docs/capacitor-android.md`
 
@@ -59,23 +59,6 @@
 - Prettier에서 `**/*.md` 제외 (`format` / `format:check`)
 - 본 리포트·README 간략화
 
-## 자주 쓰는 경로
-
-| 목적 | 위치 |
-| ---- | ---- |
-| WebView URL | `apps/capacitor/capacitor.config.ts` (`CAPACITOR_SERVER_URL` → `pnpm mobile:sync`) |
-| 런처 앱 이름 | `apps/capacitor/android/.../values/strings.xml` |
-| APK 빌드 | `apps/capacitor/android` → `gradlew assembleDebug` |
-| 코어·EXP 테스트 | `packages/core/` |
-| Capacitor 안내 | `docs/capacitor-android.md` |
-| 데이터·루틴 스케줄 이슈 | `docs/data-routine-issues.md` |
-
-## 남은 일·한계 (짧게)
-
-- 웹: OS 알림 없음, 진입 시 미완료 토스트만. Android 앱의 로컬 알림과 서버/FCM 푸시는 별도
-- 앱(URL 모드): 오프라인 불가, UI 변경은 **Pages 배포** 후 앱 재실행
-- 향후 **DB 동기화·서버 기반 앱 푸시** (Capacitor, `AGENTS.md` 9장). 현재 구현은 서버/FCM 푸시가 아닌 로컬 알림
-
 ### 2026-11-30 (정리)
 
 - Playwright E2E(`e2e/`, `test:e2e`) 제거 — CI 미사용, Vitest로 검증 유지
@@ -90,27 +73,6 @@
 - 초기화·리셋: 시드 JSON **1회** 로드 플래그 (`initialDataSeed`), 리셋 후 샘플이 매번 덮어쓰이지 않도록 수정
 - 모달·페이지: `--rc-inset-*` safe-area (웹 `env(safe-area-inset-*)`, Capacitor `MainActivity` 인셋 주입)
 - Prettier: `endOfLine: "auto"`, Windows CRLF와 CI `format:check` 정합
-
-### 2026-11-30 (루틴 스케줄·내 템플릿) — 이슈
-
-**증상**
-
-- 오늘·미래 날짜에서 예정 루틴 목록이 비음 (과거만 보임)
-- 직접 만든 루틴이 「루틴 추가 → 내 템플릿」에 없음
-
-**원인**
-
-- 백업/데모 데이터: `status: ACTIVE`인데 전 루틴 `endDate`가 어제로 고정 → `isRoutineScheduledForDate`가 오늘 이후 제외
-- `userRoutineTemplates: []` — `routines`만 있고 템플릿 테이블 비어 있음
-
-**수정**
-
-- `packages/core/src/routineMaintenance.ts` — 종료일 자동 해제·템플릿 백필·`normalizeAppDataSnapshot`
-- `StoreProvider` 기동 시 DB 보정, `DataModal` 가져오기 시 정규화
-- `CreateRoutineModal` 커스텀 생성 시 항상 내 템플릿 저장
-- Vitest `routineMaintenance` 케이스 추가
-
-**문서:** [`docs/data-routine-issues.md`](./docs/data-routine-issues.md)
 
 ### 2026-11-30 (루틴 UX)
 
@@ -142,9 +104,15 @@
 
 ### 2026-12-03 (로컬 알림·알림 탭 복귀)
 
-- Capacitor Local Notifications로 Android 앱의 미완료 루틴 알림을 구현. 여러 시각 예약, 테스트 알림, 알림·정확한 알람 권한 안내, 알림 채널, 예약 실패 시 비정확 알람 재시도, 기기 재부팅 뒤 예약 복구를 추가
+- Capacitor Local Notifications로 Android 앱의 미완료 루틴 로컬 알림을 구현. 여러 시각 예약, 테스트 알림, 알림·정확한 알람 권한 안내, 알림 채널, 예약 실패 시 비정확 알람 재시도, 기기 재부팅 뒤 예약 복구를 추가
 - 알림을 눌러 앱을 실행하거나 복귀하면 데이터 초기화가 끝난 뒤 오늘 날짜로 이동하도록 처리. 알림 처리 후 `window.focus()` / `main-content.focus()`로 본문에 강제 포커스를 주던 동작은 예상치 못한 화면 이동을 일으켜 제거
 - WebView 로딩이 완료되지 않을 때 스플래시가 계속 남지 않도록 12초 제한을 추가하고, 메인 프레임 로딩/HTTP 오류를 `RoutineChallenger` 로그 태그로 기록
 - 초기 렌더 전에 한국 기준 오늘 날짜를 Store에 전달하고 DatePicker의 잘못된 heading 내부 마크업을 수정해 날짜 초기화 및 hydration 오류를 해결
 - 알림 설정 모달을 루틴 추가 모달과 같은 반응형 고정 규칙으로 정리하고, 알림 시간을 시·분 선택 메뉴로 변경. 설정 버튼은 Android 앱에서만 노출
 - 상세 동작·탭 복귀 점검 방법: [`docs/capacitor-android.md`](./docs/capacitor-android.md#로컬-알림)
+
+## 알림 기능 현황
+
+- Android 앱: 사용자가 켜면 미완료 루틴이 있을 때 기기에서 로컬 알림을 예약합니다. 권한·테스트·알림 탭 복귀 방법은 [`docs/capacitor-android.md`](./docs/capacitor-android.md)를 참고하세요.
+- 웹: OS 알림은 없으며 앱 진입 시 미완료 루틴 토스트를 표시합니다.
+- 서버/FCM 푸시는 구현하지 않았습니다.
