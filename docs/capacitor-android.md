@@ -28,8 +28,8 @@
 ## 1. URL 지정 (한 번)
 
 ```powershell
-cd C:\Users\kbhj0\OneDrive\Desktop\routine-calendar\apps\capacitor
-copy .env.example .env
+# 저장소 루트에서 실행
+Copy-Item apps\capacitor\.env.example apps\capacitor\.env
 # 다른 주소 쓰려면 .env 의 CAPACITOR_SERVER_URL 만 수정
 ```
 
@@ -39,7 +39,7 @@ copy .env.example .env
 
 1. [Android Studio](https://developer.android.com/studio) 설치 → SDK · Platform-Tools
 2. (선택) 에뮬레이터 또는 USB 디버깅 폰
-3. **프로젝트는 반드시** `apps/capacitor/android` 만 Open (루트 `routine-calendar` ❌ — node_modules 색인·Gradle 실패)
+3. 저장소의 **`apps/capacitor/android`만** Android Studio에서 Open (루트 저장소를 열면 node_modules 색인·Gradle 오류가 발생할 수 있음)
 
 ### Gradle JDK (필수)
 
@@ -61,7 +61,7 @@ Studio 기본 JDK가 **25**이면 Gradle이 바로 끊기고, 하단 진행 바�
 ## 3. 프로젝트 동기화 & Android Studio 실행
 
 ```powershell
-cd C:\Users\kbhj0\OneDrive\Desktop\routine-calendar
+# 저장소 루트에서 실행
 pnpm install
 pnpm mobile:sync
 ```
@@ -146,6 +146,6 @@ Android Studio에서 `apps/capacitor/android` 프로젝트를 엽니다. Gradle 
 | 주소 변경                                                                                 | `.env` 수정 후 `pnpm mobile:sync`                                                                                                                                                                                                                                                                                                                      |
 | 스플래시가 미리보기와 다름 (링·로고 겹침)                                                 | API 31+는 `splash_screen` 배경만 + 중앙 AVD + 하단 `branding` — 배경 layer-list에 로고·장식 넣으면 **이중 표시**됨. `splash-preview.html`과 동일 구성.                                                                                                                                                                                                 |
 | Gradle                                                                                    | Android Studio에서 SDK 동기화                                                                                                                                                                                                                                                                                                                          |
-| `mergeReleaseResources` / `merger.xml` 쓰기 실패 (한글: **다른 프로세스가 파일 사용 중**) | Android Studio를 종료하고 `app\build` 폴더를 정리한 뒤 **OneDrive** 동기화를 일시 중지하고 프로젝트를 다시 열어 Gradle Sync 후 Studio에서 한 번만 빌드합니다.                                                                                                                                                                                               |
+| `mergeReleaseResources` / `merger.xml` 쓰기 실패 (한글: **다른 프로세스가 파일 사용 중**) | Android Studio를 종료하고 `app\build` 폴더를 정리합니다. 프로젝트가 클라우드 동기화 폴더에 있다면 동기화를 잠시 중지한 뒤 Studio에서 프로젝트를 다시 열고 Gradle Sync 후 한 번만 빌드합니다.                                                                                                                                 |
 
 CI·Pages는 웹 전용. Capacitor APK는 Android Studio에서 로컬 빌드·서명합니다 (무료 원칙)
