@@ -90,9 +90,9 @@ export const NotificationSettingsModal: React.FC<NotificationSettingsModalProps>
 
         <div className={styles.body}>
           <p className={styles.description} id="notification-modal-description">
-            미완료 루틴이 있으면 지정한 시간마다 매일 알립니다. 기본 시간은 오후 9시이며, Android
-            기기의 시간대 기준으로 예약됩니다. 알림 권한을 허용하지 않아도 루틴 기능은 계속 사용할
-            수 있습니다.
+            알림 권한을 허용하고 자동 알림을 켜면, 오늘 미완료 루틴이 있을 때 선택한 시간에 기기
+            시간대 기준으로 매일 알림을 발송합니다. 미완료 루틴이 없으면 알림을 발송하지 않습니다.
+            알림 권한이 없어도 루틴 기록은 계속 사용할 수 있습니다.
           </p>
 
           {!isOnboarding && (
@@ -244,7 +244,7 @@ export const NotificationSettingsModal: React.FC<NotificationSettingsModalProps>
                 />
                 <span>미완료 루틴 자동 알림 사용</span>
               </label>
-              <div className={styles.actionGroup}>
+              {/* <div className={styles.actionGroup}>
                 <button
                   type="button"
                   className={styles.primaryAction}
@@ -257,7 +257,7 @@ export const NotificationSettingsModal: React.FC<NotificationSettingsModalProps>
               <p className={styles.hint}>
                 테스트하려면 이 버튼을 누르세요. 알림 권한이 허용된 상태에서 5초 뒤 테스트 알림이
                 표시됩니다. 루틴 상태와 자동 알림 예약에는 영향을 주지 않습니다.
-              </p>
+              </p> */}
             </>
           )}
 

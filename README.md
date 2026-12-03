@@ -10,7 +10,7 @@
 
 - 루틴·난이도·날짜별 일시중지·순서·반복, 일별 실천 → EXP (휴식일 규칙 별도)
 - 타이틀, 통계·차트, JSON 백업/복원
-- 미완료 안내: **앱 진입 시 토스트** (푸시 없음)
+- 미완료 안내: 웹은 **앱 진입 시 토스트**, Android 앱은 선택형 **로컬 알림** (서버/FCM 푸시는 없음)
 
 **Android:** Capacitor APK → GitHub Pages WebView ([`docs/capacitor-android.md`](./docs/capacitor-android.md)).
 
