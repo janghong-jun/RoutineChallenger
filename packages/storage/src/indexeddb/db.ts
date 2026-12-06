@@ -8,6 +8,7 @@ import {
   UserRoutineTemplate,
   RoutineDayDifficulty,
   RoutineDayOrder,
+  DailyReflection,
 } from '@routine-challenger/types';
 
 export interface RoutineChallengerDB extends DBSchema {
@@ -62,10 +63,14 @@ export interface RoutineChallengerDB extends DBSchema {
       'by-date': string;
     };
   };
+  daily_reflections: {
+    key: string;
+    value: DailyReflection;
+  };
 }
 
 const DB_NAME = 'routine_challenger_db';
-const DB_VERSION = 4;
+const DB_VERSION = 5;
 
 let dbPromise: Promise<IDBPDatabase<RoutineChallengerDB>> | null = null;
 
@@ -109,6 +114,9 @@ export function getDatabase(): Promise<IDBPDatabase<RoutineChallengerDB>> {
         if (!db.objectStoreNames.contains('routine_day_orders')) {
           const store = db.createObjectStore('routine_day_orders', { keyPath: 'id' });
           store.createIndex('by-date', 'date');
+        }
+        if (!db.objectStoreNames.contains('daily_reflections')) {
+          db.createObjectStore('daily_reflections', { keyPath: 'date' });
         }
       },
     });

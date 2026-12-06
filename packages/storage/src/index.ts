@@ -8,9 +8,11 @@ import {
   IUserRoutineTemplateRepository,
   IRoutineDayDifficultyRepository,
   IRoutineDayOrderRepository,
+  IDailyReflectionRepository,
   UserRoutineTemplate,
   RoutineDayDifficulty,
   RoutineDayOrder,
+  DailyReflection,
 } from '@routine-challenger/types';
 import {
   IndexedDbExpRepository,
@@ -21,6 +23,7 @@ import {
   IndexedDbUserRoutineTemplateRepository,
   IndexedDbRoutineDayDifficultyRepository,
   IndexedDbRoutineDayOrderRepository,
+  IndexedDbDailyReflectionRepository,
   replaceDatabaseData,
 } from './indexeddb/repositories';
 import { getDatabase } from './indexeddb/db';
@@ -37,6 +40,7 @@ export interface StorageContainer {
   userRoutineTemplates: IUserRoutineTemplateRepository;
   routineDayDifficulties: IRoutineDayDifficultyRepository;
   routineDayOrders: IRoutineDayOrderRepository;
+  dailyReflections: IDailyReflectionRepository;
   exportSnapshot(): Promise<AppDataSnapshot>;
   importSnapshot(snapshot: AppDataSnapshot): Promise<void>;
 }
@@ -45,7 +49,12 @@ export function isAppDataSnapshot(value: unknown): value is AppDataSnapshot {
   if (!value || typeof value !== 'object') return false;
   const snapshot = value as Partial<AppDataSnapshot>;
   const versionOk =
-    snapshot.schemaVersion === 1 || snapshot.schemaVersion === 2 || snapshot.schemaVersion === 3;
+    snapshot.schemaVersion === 1 ||
+    snapshot.schemaVersion === 2 ||
+    snapshot.schemaVersion === 3 ||
+    snapshot.schemaVersion === 4;
+  const reflectionsOk =
+    snapshot.dailyReflections === undefined || Array.isArray(snapshot.dailyReflections);
   const templatesOk =
     snapshot.userRoutineTemplates === undefined || Array.isArray(snapshot.userRoutineTemplates);
   const dayDifficultiesOk =
@@ -54,6 +63,7 @@ export function isAppDataSnapshot(value: unknown): value is AppDataSnapshot {
     snapshot.routineDayOrders === undefined || Array.isArray(snapshot.routineDayOrders);
   return (
     versionOk &&
+    reflectionsOk &&
     templatesOk &&
     dayDifficultiesOk &&
     dayOrdersOk &&
@@ -74,6 +84,7 @@ function normalizeSnapshotForImport(snapshot: AppDataSnapshot): {
   userRoutineTemplates: UserRoutineTemplate[];
   routineDayDifficulties: RoutineDayDifficulty[];
   routineDayOrders: RoutineDayOrder[];
+  dailyReflections: DailyReflection[];
 } {
   return {
     routines: snapshot.routines,
@@ -84,6 +95,7 @@ function normalizeSnapshotForImport(snapshot: AppDataSnapshot): {
     userRoutineTemplates: snapshot.userRoutineTemplates ?? [],
     routineDayDifficulties: snapshot.routineDayDifficulties ?? [],
     routineDayOrders: snapshot.routineDayOrders ?? [],
+    dailyReflections: snapshot.dailyReflections ?? [],
   };
 }
 
@@ -99,6 +111,7 @@ export function getStorageContainer(): StorageContainer {
     const userRoutineTemplates = new IndexedDbUserRoutineTemplateRepository();
     const routineDayDifficulties = new IndexedDbRoutineDayDifficultyRepository();
     const routineDayOrders = new IndexedDbRoutineDayOrderRepository();
+    const dailyReflections = new IndexedDbDailyReflectionRepository();
 
     activeStorageContainer = {
       routines,
@@ -109,6 +122,7 @@ export function getStorageContainer(): StorageContainer {
       userRoutineTemplates,
       routineDayDifficulties,
       routineDayOrders,
+      dailyReflections,
       async exportSnapshot() {
         const [
           allRoutines,
@@ -119,6 +133,7 @@ export function getStorageContainer(): StorageContainer {
           savedTemplates,
           dayDifficulties,
           dayOrders,
+          reflections,
         ] = await Promise.all([
           routines.getAll(),
           records.getAll(),
@@ -128,9 +143,10 @@ export function getStorageContainer(): StorageContainer {
           userRoutineTemplates.getAll(),
           routineDayDifficulties.getAll(),
           routineDayOrders.getAll(),
+          dailyReflections.getAll(),
         ]);
         return {
-          schemaVersion: 3,
+          schemaVersion: 4,
           routines: allRoutines,
           records: allRecords,
           expHistory,
@@ -139,6 +155,7 @@ export function getStorageContainer(): StorageContainer {
           userRoutineTemplates: savedTemplates,
           routineDayDifficulties: dayDifficulties,
           routineDayOrders: dayOrders,
+          dailyReflections: reflections,
         };
       },
       async importSnapshot(snapshot) {

@@ -12,7 +12,9 @@ import {
   RoutineRecord,
   RoutineDayDifficulty,
   IRoutineDayOrderRepository,
+  IDailyReflectionRepository,
   RoutineDayOrder,
+  DailyReflection,
   UserProfile,
   UserRoutineTemplate,
 } from '@routine-challenger/types';
@@ -163,6 +165,24 @@ export class IndexedDbRoutineDayOrderRepository implements IRoutineDayOrderRepos
   }
 }
 
+export class IndexedDbDailyReflectionRepository implements IDailyReflectionRepository {
+  async getByDate(date: string): Promise<DailyReflection | undefined> {
+    return (await getDatabase()).get('daily_reflections', date);
+  }
+
+  async getAll(): Promise<DailyReflection[]> {
+    return (await getDatabase()).getAll('daily_reflections');
+  }
+
+  async save(reflection: DailyReflection): Promise<void> {
+    await (await getDatabase()).put('daily_reflections', reflection);
+  }
+
+  async delete(date: string): Promise<void> {
+    await (await getDatabase()).delete('daily_reflections', date);
+  }
+}
+
 export class IndexedDbUserRoutineTemplateRepository implements IUserRoutineTemplateRepository {
   async getAll(): Promise<UserRoutineTemplate[]> {
     const items = await (await getDatabase()).getAll('user_routine_templates');
@@ -191,6 +211,7 @@ export async function replaceDatabaseData(snapshot: {
   userRoutineTemplates?: UserRoutineTemplate[];
   routineDayDifficulties?: RoutineDayDifficulty[];
   routineDayOrders?: RoutineDayOrder[];
+  dailyReflections?: DailyReflection[];
 }): Promise<void> {
   const db = await getDatabase();
   const tx = db.transaction(
@@ -203,6 +224,7 @@ export async function replaceDatabaseData(snapshot: {
       'user_routine_templates',
       'routine_day_difficulties',
       'routine_day_orders',
+      'daily_reflections',
     ],
     'readwrite'
   );
@@ -217,6 +239,8 @@ export async function replaceDatabaseData(snapshot: {
   const dayDifficultyItems = snapshot.routineDayDifficulties ?? [];
   const dayOrders = tx.objectStore('routine_day_orders');
   const dayOrderItems = snapshot.routineDayOrders ?? [];
+  const dailyReflectionsStore = tx.objectStore('daily_reflections');
+  const dailyReflectionItems = snapshot.dailyReflections ?? [];
 
   await Promise.all([
     routines.clear(),
@@ -235,6 +259,8 @@ export async function replaceDatabaseData(snapshot: {
     ...dayDifficultyItems.map(item => dayDifficulties.put(item)),
     dayOrders.clear(),
     ...dayOrderItems.map(item => dayOrders.put(item)),
+    dailyReflectionsStore.clear(),
+    ...dailyReflectionItems.map(item => dailyReflectionsStore.put(item)),
   ]);
   await tx.done;
 }

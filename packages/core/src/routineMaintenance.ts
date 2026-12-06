@@ -103,20 +103,33 @@ export function backfillUserRoutineTemplates(
   return merged;
 }
 
+export function migrateAppDataSnapshot(snapshot: AppDataSnapshot): AppDataSnapshot {
+  const dailyReflections = snapshot.dailyReflections ?? [];
+  if (snapshot.schemaVersion >= 4) {
+    return { ...snapshot, dailyReflections };
+  }
+  return {
+    ...snapshot,
+    schemaVersion: 4,
+    dailyReflections,
+  };
+}
+
 export function normalizeAppDataSnapshot(
   snapshot: AppDataSnapshot,
   today: string
 ): AppDataSnapshot {
+  const migrated = migrateAppDataSnapshot(snapshot);
   const routines = reopenActiveRoutinesPastEndDate(
-    normalizeLegacyRoutineStatuses(snapshot.routines, today),
+    normalizeLegacyRoutineStatuses(migrated.routines, today),
     today
   );
   const userRoutineTemplates = backfillUserRoutineTemplates(
     routines,
-    snapshot.userRoutineTemplates ?? []
+    migrated.userRoutineTemplates ?? []
   );
   return {
-    ...snapshot,
+    ...migrated,
     routines,
     userRoutineTemplates,
   };

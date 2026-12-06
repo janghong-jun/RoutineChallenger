@@ -25,7 +25,14 @@ import {
   reopenActiveRoutinesPastEndDate,
   normalizeLegacyRoutineStatuses,
   backfillUserRoutineTemplates,
+  migrateAppDataSnapshot,
+  getDailyReflectionAccess,
+  validateDailyReflectionContent,
+  buildDailyReflection,
+  assertCanSaveDailyReflection,
+  sortDailyReflectionsByDateDesc,
 } from '../src';
+import { AppDataSnapshot } from '@routine-challenger/types';
 import { ExpHistory, Routine, UserProfile } from '@routine-challenger/types';
 
 describe('ExpCalculator', () => {
@@ -852,6 +859,58 @@ describe('통계', () => {
       rate: null,
     });
     expect(monthly[11]?.month).toBe('2026-12');
+  });
+});
+
+describe('DailyReflection', () => {
+  const today = '2026-12-06';
+
+  it('날짜 접근 권한을 오늘·과거·미래에 맞게 반환한다', () => {
+    expect(getDailyReflectionAccess(today, today)).toBe('editable');
+    expect(getDailyReflectionAccess('2026-12-05', today)).toBe('readonly');
+    expect(getDailyReflectionAccess('2026-12-07', today)).toBe('unavailable');
+  });
+
+  it('빈 소감과 상한 초과를 거부한다', () => {
+    expect(validateDailyReflectionContent('   ').ok).toBe(false);
+    expect(validateDailyReflectionContent('a'.repeat(1001)).ok).toBe(false);
+    expect(validateDailyReflectionContent('오늘도 잘 버텼다.').ok).toBe(true);
+  });
+
+  it('최신 날짜 순으로 소감 목록을 정렬한다', () => {
+    const sorted = sortDailyReflectionsByDateDesc([
+      { date: '2026-12-01', content: 'a', createdAt: '', updatedAt: '' },
+      { date: '2026-12-06', content: 'b', createdAt: '', updatedAt: '' },
+      { date: '2026-12-03', content: 'c', createdAt: '', updatedAt: '' },
+    ]);
+    expect(sorted.map(item => item.date)).toEqual(['2026-12-06', '2026-12-03', '2026-12-01']);
+  });
+
+  it('오늘만 저장할 수 있고 본문을 정규화한다', () => {
+    expect(() => assertCanSaveDailyReflection('2026-12-05', today)).toThrow();
+    const built = buildDailyReflection({
+      date: today,
+      rawContent: '  오늘의 기록\r\n',
+      nowIso: '2026-12-06T12:00:00.000Z',
+    });
+    expect(built.content).toBe('오늘의 기록');
+    expect(built.createdAt).toBe('2026-12-06T12:00:00.000Z');
+  });
+});
+
+describe('migrateAppDataSnapshot', () => {
+  it('스키마 3 스냅샷을 4로 올리고 소감 배열을 보장한다', () => {
+    const legacy: AppDataSnapshot = {
+      schemaVersion: 3,
+      routines: [],
+      records: [],
+      expHistory: [],
+      userProfile: null,
+      customHolidays: [],
+    };
+    const migrated = migrateAppDataSnapshot(legacy);
+    expect(migrated.schemaVersion).toBe(4);
+    expect(migrated.dailyReflections).toEqual([]);
   });
 });
 

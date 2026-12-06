@@ -5,6 +5,7 @@ import { UserProfile } from './title';
 import { Holiday } from './holiday';
 import { UserRoutineTemplate } from './template';
 import { RoutineDayDifficulty, RoutineDayOrder } from './routineDay';
+import { DailyReflection } from './dailyReflection';
 
 export interface IRoutineRepository {
   getAll(): Promise<Routine[]>;
@@ -48,7 +49,7 @@ export interface IUserRoutineTemplateRepository {
 }
 
 export interface AppDataSnapshot {
-  schemaVersion: 1 | 2 | 3;
+  schemaVersion: 1 | 2 | 3 | 4;
   routines: Routine[];
   records: RoutineRecord[];
   expHistory: ExpHistory[];
@@ -57,4 +58,6 @@ export interface AppDataSnapshot {
   userRoutineTemplates?: UserRoutineTemplate[];
   routineDayDifficulties?: RoutineDayDifficulty[];
   routineDayOrders?: RoutineDayOrder[];
+  /** schema 4: 일별 하루 소감 (구버전 JSON에는 없을 수 있음) */
+  dailyReflections?: DailyReflection[];
 }

@@ -16,13 +16,14 @@ interface DataModalProps {
 }
 
 const EMPTY_SNAPSHOT: AppDataSnapshot = {
-  schemaVersion: 3,
+  schemaVersion: 4,
   routines: [],
   records: [],
   expHistory: [],
   userProfile: null,
   customHolidays: [],
   userRoutineTemplates: [],
+  dailyReflections: [],
 };
 
 export const DataModal: React.FC<DataModalProps> = ({ onClose }) => {
@@ -65,7 +66,8 @@ export const DataModal: React.FC<DataModalProps> = ({ onClose }) => {
         throw new Error('가져올 JSON 데이터의 형식이 올바르지 않습니다.');
       }
 
-      const confirmationMessage = `루틴 ${parsed.routines.length}개, 실천 기록 ${parsed.records.length}개, 경험치 내역 ${parsed.expHistory.length}개를 가져올까요? 현재 브라우저의 IndexedDB 데이터는 이 파일 내용으로 교체됩니다.`;
+      const reflectionCount = parsed.dailyReflections?.length ?? 0;
+      const confirmationMessage = `루틴 ${parsed.routines.length}개, 실천 기록 ${parsed.records.length}개, 경험치 내역 ${parsed.expHistory.length}개, 하루 소감 ${reflectionCount}개를 가져올까요? 현재 브라우저의 IndexedDB 데이터는 이 파일 내용으로 교체됩니다.`;
 
       if (!window.confirm(confirmationMessage)) {
         return;

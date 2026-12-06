@@ -12,6 +12,7 @@ import {
   setStreaks,
   setDayDifficulties,
   setDayOrders,
+  setDailyReflections,
   setError,
   goToToday,
 } from '@routine-challenger/store';
@@ -172,6 +173,7 @@ export function StoreProvider({ children, initialToday }: StoreProviderProps) {
 
         const dayDifficulties = await storage.routineDayDifficulties.getAll();
         const dayOrders = await storage.routineDayOrders.getAll();
+        const dailyReflections = await storage.dailyReflections.getAll();
 
         store.dispatch(setRoutines(routines));
         store.dispatch(setRecords(records));
@@ -179,6 +181,7 @@ export function StoreProvider({ children, initialToday }: StoreProviderProps) {
         store.dispatch(setUserProfile(profile));
         store.dispatch(setDayDifficulties(dayDifficulties));
         store.dispatch(setDayOrders(dayOrders));
+        store.dispatch(setDailyReflections(dailyReflections));
         store.dispatch(setError(null));
 
         // 스트릭 계산

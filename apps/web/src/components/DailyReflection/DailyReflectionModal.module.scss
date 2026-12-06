@@ -1,0 +1,218 @@
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 150;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem;
+  background-color: var(--bg-overlay);
+  animation: overlayIn 0.2s ease both;
+
+  @media (max-width: 640px) {
+    align-items: flex-end;
+    padding-inline: var(--rc-inset-left) var(--rc-inset-right);
+    padding-bottom: calc(0px + var(--rc-inset-bottom, 0px));
+  }
+}
+
+.overlayStacked {
+  z-index: 160;
+}
+
+.modal {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 56rem;
+  max-height: min(90dvh, 72rem);
+  overflow: hidden;
+  background-color: var(--bg-surface);
+  border: 0.1rem solid var(--border-subtle);
+  border-radius: 2rem;
+  box-shadow: var(--shadow-lg);
+  animation: sheetIn 0.25s cubic-bezier(0.16, 1, 0.3, 1) both;
+
+  &:focus {
+    outline: none;
+  }
+
+  @media (max-width: 640px) {
+    width: 100%;
+    max-width: none;
+    max-height: calc(92dvh - var(--rc-inset-bottom, 0px));
+    padding-bottom: calc(0px + var(--rc-inset-bottom, 0px));
+    border-bottom: 0;
+    border-radius: 2rem 2rem 0 0;
+  }
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 2rem 2.4rem 0.8rem;
+}
+
+.title {
+  font-size: 2rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--text-primary);
+}
+
+.closeButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 3.6rem;
+  height: 3.6rem;
+  color: var(--text-muted);
+  border-radius: 99.9rem;
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease;
+
+  &:hover:not(:disabled) {
+    color: var(--text-primary);
+    background-color: var(--bg-surface-elevated);
+  }
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+}
+
+.notice {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.8rem;
+  margin: 0.8rem 2.4rem 0;
+  padding: 1.2rem 1.4rem;
+  font-size: 1.3rem;
+  line-height: 1.5;
+  color: var(--text-secondary);
+  background-color: var(--bg-surface-elevated);
+  border-radius: var(--radius-control);
+
+  svg {
+    flex: none;
+    margin-top: 0.2rem;
+  }
+}
+
+.body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 1.2rem;
+  min-height: 0;
+  padding: 1rem 2.4rem 1.4rem;
+  overflow-y: auto;
+}
+
+.label {
+  font-size: 1.3rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.textarea {
+  width: 100%;
+  min-height: 16rem;
+  padding: 1.2rem 1.4rem;
+  overflow: auto;
+  font-size: 1.4rem;
+  line-height: 1.55;
+  color: var(--text-primary);
+  background-color: var(--bg-surface-elevated);
+  border: 0.1rem solid var(--border-medium);
+  border-radius: var(--radius-control);
+  resize: vertical;
+  transition: border-color 0.15s ease;
+
+  &:focus-visible {
+    border-color: var(--accent);
+    outline: 0.2rem solid var(--focus-ring);
+    outline-offset: 0.1rem;
+  }
+
+  &:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+}
+
+.counter {
+  margin: 0;
+  font-size: 1.2rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-secondary);
+}
+
+.error {
+  margin: 0;
+  font-size: 1.3rem;
+  color: var(--danger);
+}
+
+.footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.8rem;
+  padding: 1.4rem 2.4rem;
+  border-top: 0.1rem solid var(--border-subtle);
+}
+
+.cancelButton {
+  height: 4.2rem;
+  padding: 0 1.8rem;
+  font-size: 1.4rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  border-radius: var(--radius-control);
+  transition: background-color 0.15s ease;
+
+  &:hover:not(:disabled) {
+    background-color: var(--bg-surface-elevated);
+  }
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+}
+
+.saveButton {
+  height: 4.2rem;
+  padding: 0 2rem;
+  font-size: 1.4rem;
+  font-weight: 600;
+  color: var(--ink-text);
+  background-color: var(--ink);
+  border-radius: var(--radius-control);
+  transition: background-color 0.15s ease;
+
+  &:hover:not(:disabled) {
+    background-color: var(--ink-hover);
+  }
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .overlay,
+  .modal,
+  .closeButton,
+  .textarea,
+  .cancelButton,
+  .saveButton {
+    animation: none;
+    transition: none;
+  }
+}

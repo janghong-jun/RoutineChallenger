@@ -6,6 +6,7 @@ import userReducer from './slices/userSlice';
 import dateReducer, { initializeDateState } from './slices/dateSlice';
 import dayDifficultyReducer from './slices/dayDifficultySlice';
 import dayOrderReducer from './slices/dayOrderSlice';
+import dailyReflectionReducer from './slices/dailyReflectionSlice';
 
 export * from './slices/routineSlice';
 export * from './slices/recordSlice';
@@ -13,6 +14,7 @@ export * from './slices/userSlice';
 export * from './slices/dateSlice';
 export * from './slices/dayDifficultySlice';
 export * from './slices/dayOrderSlice';
+export * from './slices/dailyReflectionSlice';
 
 export const makeStore = (initialDate?: string) => {
   const store = configureStore({
@@ -23,6 +25,7 @@ export const makeStore = (initialDate?: string) => {
       date: dateReducer,
       dayDifficulty: dayDifficultyReducer,
       dayOrder: dayOrderReducer,
+      dailyReflection: dailyReflectionReducer,
     },
     middleware: getDefaultMiddleware =>
       getDefaultMiddleware({

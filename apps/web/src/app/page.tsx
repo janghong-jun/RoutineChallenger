@@ -12,6 +12,7 @@ import { CreateRoutineModal } from '@/components/CreateRoutineModal/CreateRoutin
 import { TitleGalleryModal } from '@/components/TitleGalleryModal/TitleGalleryModal';
 import { DataModal } from '@/components/DataModal/DataModal';
 import { NotificationSettingsModal } from '@/components/NotificationSettingsModal/NotificationSettingsModal';
+import { DailyReflectionJournalModal } from '@/components/DailyReflection/DailyReflectionJournalModal';
 import { useLocalNotifications } from '@/hooks/useLocalNotifications';
 import { useAppSelector } from '@routine-challenger/store';
 import { Icon } from '@routine-challenger/ui';
@@ -19,7 +20,9 @@ import { NATIVE_BACK_EXIT_CONFIRM_MS, useNativeBackButton } from '@/hooks/useNat
 import styles from './page.module.scss';
 
 export default function Home() {
-  const [activeModal, setActiveModal] = useState<'create' | 'titles' | 'data' | null>(null);
+  const [activeModal, setActiveModal] = useState<
+    'create' | 'titles' | 'data' | 'reflections' | null
+  >(null);
   const [toast, setToast] = useState<
     | { type: 'title'; titleName: string }
     | { type: 'reminder'; message: string; routineTitles: string[] }
@@ -116,6 +119,7 @@ export default function Home() {
           <div className={styles.leftCol}>
             <RoutineList
               onOpenCreateModal={() => setActiveModal('create')}
+              onOpenReflectionJournal={() => setActiveModal('reflections')}
               onTitleUnlocked={handleTitleUnlocked}
             />
           </div>
@@ -141,6 +145,11 @@ export default function Home() {
       <TitleGalleryModal isOpen={activeModal === 'titles'} onClose={() => setActiveModal(null)} />
 
       {activeModal === 'data' && <DataModal onClose={() => setActiveModal(null)} />}
+
+      <DailyReflectionJournalModal
+        isOpen={activeModal === 'reflections'}
+        onClose={() => setActiveModal(null)}
+      />
 
       {notifications.modalMode && (
         <NotificationSettingsModal

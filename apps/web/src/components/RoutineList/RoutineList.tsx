@@ -12,10 +12,12 @@ import { filterRoutinesForDate, resolveRoutineOrder } from '@routine-challenger/
 import { Icon, CATEGORY_ICON_NAMES, IconName } from '@routine-challenger/ui';
 import { getStorageContainer } from '@routine-challenger/storage';
 import { RoutineCard } from '../RoutineCard/RoutineCard';
+import { DailyReflectionSection } from '../DailyReflection/DailyReflectionSection';
 import styles from './RoutineList.module.scss';
 
 interface RoutineListProps {
   onOpenCreateModal: () => void;
+  onOpenReflectionJournal: () => void;
   onTitleUnlocked?: (titleName: string) => void;
 }
 
@@ -37,7 +39,11 @@ interface TouchDragState {
 
 const TOUCH_DRAG_THRESHOLD = 8;
 
-export const RoutineList: React.FC<RoutineListProps> = ({ onOpenCreateModal, onTitleUnlocked }) => {
+export const RoutineList: React.FC<RoutineListProps> = ({
+  onOpenCreateModal,
+  onOpenReflectionJournal,
+  onTitleUnlocked,
+}) => {
   const dispatch = useAppDispatch();
   const routines = useAppSelector(state => state.routine.routines);
   const selectedCategory = useAppSelector(state => state.routine.selectedCategory);
@@ -339,7 +345,11 @@ export const RoutineList: React.FC<RoutineListProps> = ({ onOpenCreateModal, onT
             ))}
           </ul>
         </>
-      ) : (
+      ) : null}
+
+      <DailyReflectionSection selectedDate={selectedDate} onOpenJournal={onOpenReflectionJournal} />
+
+      {displayRoutines.length === 0 ? (
         <div className={styles.emptyState}>
           <span className={styles.emptyIcon} aria-hidden="true">
             <Icon name="target" size={24} />
@@ -356,7 +366,7 @@ export const RoutineList: React.FC<RoutineListProps> = ({ onOpenCreateModal, onT
             첫 루틴 추가하기
           </button>
         </div>
-      )}
+      ) : null}
     </section>
   );
 };
