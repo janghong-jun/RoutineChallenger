@@ -124,7 +124,7 @@
   transform: translateX(-50%);
   animation: toastIn 0.3s cubic-bezier(0.16, 1, 0.3, 1) both;
   @media (max-width: 640px) {
-    width: calc(100vw - 6rem);
+    width: calc(100vw - 3.6rem);
   }
 }
 

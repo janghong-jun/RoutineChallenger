@@ -129,7 +129,7 @@
   background-color: var(--bg-surface-elevated);
   border: 0.1rem solid var(--border-medium);
   border-radius: var(--radius-control);
-  resize: vertical;
+  resize: none;
   transition: border-color 0.15s ease;
 
   &:focus-visible {
