@@ -19,7 +19,13 @@
 - Android 로컬 알림 - Capacitor Local Notifications로 미완료 루틴 알림을 여러 시각에 예약하고, 시간·사용 여부를 기기에 저장한다. 알림 권한과 정확한 알람 권한을 각각 확인하며, 정확한 예약 실패 시 비정확 알람으로 재시도한다. 앱 재부팅 후 예약 복구 권한과 알림 채널도 추가했다. 서버/FCM 푸시가 아닌 기기 로컬 알림이다.
 - 알림 탭 복귀 및 실행 안정화 - 알림 탭 이벤트를 받은 뒤 IndexedDB 초기화가 끝나면 오늘 날짜로 이동한다. 이전에는 `window.focus()`와 `main-content.focus()`가 화면 포커스를 강제로 옮겼지만, 예상치 못한 스크롤·포커스 이동을 막기 위해 제거했다. WebView 로딩이 끝나지 않는 경우를 위한 12초 스플래시 제한과 메인 프레임 오류 로그도 추가했다.
 - 날짜 초기화·하이드레이션 수정 - 첫 렌더 전에 한국 기준 오늘 날짜를 Store에 주입해 초기 날짜 상태를 맞추고, DatePicker가 `h2` 안에 잘못된 `div`를 렌더링하던 구조를 heading role을 사용하는 요소로 바꿔 하이드레이션 마크업 오류를 해결했다.
-- 알림 설정 UI - 시간 입력을 시·분 선택 메뉴로 바꾸고, 알림 설정 모달의 크기·스크롤·모바일 하단 인셋을 루틴 추가 모달과 맞췄다. 알림 설정 버튼은 Android 앱에서만 노출한다.
+- 알림 설정 UI - 시간 입력을 시·분 선택 메뉴로 바꾸고, 알림 설정 모달의 크기·스크롤·모바일 하단 인셋을 루틴 추가 모달과 맞췄다. (이후 2026-12-06에 웹에서도 헤더 종 아이콘 노출)
+
+## 2026-12-06
+
+- **하루 소감** — 날짜(YYYY-MM-DD)당 회고 1건. 오늘만 작성·수정, 과거 읽기, 미래 미표시. 루틴 목록 하단 카드와 모달, **하루 소감 모음** 모달(최신순·날짜 이동·오늘 수정). `RoutineRecord.note` 건별 메모는 범위 밖. 정책은 `data/daily-reflection-config`, 로직은 `packages/core`, 저장은 IndexedDB `daily_reflections`와 Repository.
+- **JSON 스키마 4** — `dailyReflections` 필드 추가. 내보내기·가져오기·초기화 포함. 구 스키마(1~3) 가져오기 시 `migrateAppDataSnapshot`으로 4로 승격. 샘플 `data/routine-challenger.json`·`apps/web/public/data/routine-challenger.json`에 소감 예시 2일분 포함.
+- **웹 미완료 토스트 알림** — Android와 동일 `localStorage` 설정(`rc_local_notification_preferences`)을 사용한다. 웹은 자동 알림을 켜면 한국 시간 기준 설정 시각에, 탭이 열려 있고 오늘·미완료 루틴이 있을 때 기존 「오늘의 루틴 알림」 토스트를 표시한다(시각당 1회, `rc_web_toast_reminder_fired`). 탭이 닫혀 있으면 표시되지 않는다. 진입·새로 고침 1회 토스트는 기존과 동일. 헤더 종 아이콘·알림 설정 모달을 웹에서도 연다(`platform=web` 안내·토스트 테스트). Android 로컬 알림·권한·정확한 알람은 `docs/capacitor-android.md` 그대로.
 
 ## 공휴일 데이터 동기화
 

@@ -99,9 +99,6 @@ export const DailyReflectionJournalModal: React.FC<DailyReflectionJournalModalPr
                           </time>
                           {isToday && <span className={styles.todayBadge}>오늘</span>}
                         </div>
-                        <span className={styles.meta}>
-                          {entry.content.length.toLocaleString()}자
-                        </span>
                       </div>
                       <p className={styles.content}>{entry.content}</p>
                       <div className={styles.entryActions}>

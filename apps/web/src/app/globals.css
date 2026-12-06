@@ -96,6 +96,7 @@ input,
 select,
 textarea {
   font-family: inherit;
+  resize: none;
 }
 
 ul {

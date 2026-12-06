@@ -1,6 +1,6 @@
 # Routine Challenger — 작업 이력
 
-최종 갱신: **2026-12-03**
+최종 갱신: **2026-12-06**
 
 상세 기획·스택·Phase 로드맵은 [`AGENTS.md`](./AGENTS.md), 실행 방법은 [`README.md`](./README.md).
 패치·업데이트 이력은 [`docs/updates.md`](./docs/updates.md) 한 파일에 날짜별로 누적 관리한다.
@@ -111,8 +111,21 @@
 - 알림 설정 모달을 루틴 추가 모달과 같은 반응형 고정 규칙으로 정리하고, 알림 시간을 시·분 선택 메뉴로 변경. 설정 버튼은 Android 앱에서만 노출
 - 상세 동작·탭 복귀 점검 방법: [`docs/capacitor-android.md`](./docs/capacitor-android.md#로컬-알림)
 
+### 2026-12-06 (하루 소감)
+
+- 날짜당 1개 **하루 소감** (`daily_reflections`, Redux, `packages/core` 검증). 오늘만 작성·수정, 과거 읽기, 미래 숨김
+- 루틴 목록 하단 카드, 작성 모달(다른 모달과 동일 셸), **하루 소감 모음** 모달, JSON **스키마 4**·마이그레이션·초기 시드 예시 2건 (`2026-12-04`·`05`)
+- 상세: [`docs/updates.md`](./docs/updates.md#2026-12-06)
+
+### 2026-12-06 (웹 토스트 알림)
+
+- 헤더 알림 설정을 **웹·앱 공통** 노출. 웹은 자동 알림 ON 시 한국 시간·설정 시각에 미완료가 있으면 **토스트**(탭 열림, 시각당 1회). 설정·시각은 Android와 동일 `localStorage` 키
+- 알림 설정 모달 `platform=web` 안내·토스트 테스트. Android 로컬 알림 동작은 변경 없음
+- 상세: [`docs/updates.md`](./docs/updates.md#2026-12-06)
+
 ## 알림 기능 현황
 
-- Android 앱: 사용자가 켜면 미완료 루틴이 있을 때 기기에서 로컬 알림을 예약합니다. 권한·테스트·알림 탭 복귀 방법은 [`docs/capacitor-android.md`](./docs/capacitor-android.md)를 참고하세요.
-- 웹: OS 알림은 없으며 앱 진입 시 미완료 루틴 토스트를 표시합니다.
+- **Android 앱**: 미완료가 있을 때 기기 **로컬 알림** 예약. 권한·테스트·알림 탭 복귀는 [`docs/capacitor-android.md`](./docs/capacitor-android.md)
+- **웹**: OS 푸시 없음. **진입·새로 고침** 시 미완료 토스트 + (설정 ON 시) **예약 시각 토스트**(브라우저 탭이 열려 있을 때만)
+- **공통**: 헤더 종 아이콘 → 알림 시각·자동 알림 on/off (`rc_local_notification_preferences`)
 - 서버/FCM 푸시는 구현하지 않았습니다.

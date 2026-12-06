@@ -29,8 +29,8 @@ SCSS와 CSS의 style 속성은 다음 순서로 작성한다.
 
 ## 데이터 저장
 
-- 테마 설정만 브라우저 localStorage에 저장한다.
-- 루틴, 실천 기록, 경험치, 타이틀, 휴일 등 나머지 웹 앱 데이터는 IndexedDB에 저장한다.
+- 브라우저 localStorage: 테마(`rc_theme`), **알림 시각·자동 알림 on/off**(`rc_local_notification_preferences`, Android와 동일), 웹 예약 토스트 발송 기록(`rc_web_toast_reminder_fired`), 시드 1회 로드 플래그 등
+- IndexedDB: 루틴, 실천, 경험치, 타이틀, 휴일, **하루 소감**(`daily_reflections`) 등
 - GitHub API나 Git에 앱 사용자 데이터를 저장하지 않는다.
 - JSON 내보내기와 가져오기 기능을 유지한다.
 - 가져오기 전 스키마를 검증하고 사용자 확인을 받는다.

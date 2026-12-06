@@ -8,6 +8,7 @@ import { RoutineList } from '@/components/RoutineList/RoutineList';
 import { StatsOverview } from '@/components/StatsOverview/StatsOverview';
 import { PeriodStats } from '@/components/PeriodStats/PeriodStats';
 import { usePendingRoutineToast } from '@/hooks/usePendingRoutineToast';
+import { useWebRoutineReminderToast } from '@/hooks/useWebRoutineReminderToast';
 import { CreateRoutineModal } from '@/components/CreateRoutineModal/CreateRoutineModal';
 import { TitleGalleryModal } from '@/components/TitleGalleryModal/TitleGalleryModal';
 import { DataModal } from '@/components/DataModal/DataModal';
@@ -31,9 +32,6 @@ export default function Home() {
   >(null);
   const { selectedDate } = useAppSelector(state => state.date);
   const initializationError = useAppSelector(state => state.routine.error);
-  const handleNotificationOpened = useCallback(() => setActiveModal(null), []);
-  const notifications = useLocalNotifications(handleNotificationOpened);
-
   const reminderTimerRef = useRef<number | null>(null);
   const REMINDER_TOAST_MS = 5000;
 
@@ -43,6 +41,35 @@ export default function Home() {
       reminderTimerRef.current = null;
     }
   }, []);
+
+  const handleNotificationOpened = useCallback(() => setActiveModal(null), []);
+
+  const handlePendingRoutineToast = useCallback(
+    (payload: { message: string; routineTitles: string[] }) => {
+      clearReminderTimer();
+      setToast({
+        type: 'reminder',
+        message: payload.message,
+        routineTitles: payload.routineTitles,
+      });
+      reminderTimerRef.current = window.setTimeout(() => {
+        setToast(current => (current?.type === 'reminder' ? null : current));
+        reminderTimerRef.current = null;
+      }, REMINDER_TOAST_MS);
+    },
+    [clearReminderTimer]
+  );
+
+  const notifications = useLocalNotifications({
+    onNotificationOpened: handleNotificationOpened,
+    onWebReminderToast: handlePendingRoutineToast,
+  });
+
+  useWebRoutineReminderToast({
+    enabled: !notifications.isNative,
+    preferences: notifications.preferences,
+    onRemind: handlePendingRoutineToast,
+  });
 
   const dismissToast = useCallback(() => {
     clearReminderTimer();
@@ -75,22 +102,6 @@ export default function Home() {
     setToast({ type: 'title', titleName });
   };
 
-  const handlePendingRoutineToast = useCallback(
-    (payload: { message: string; routineTitles: string[] }) => {
-      clearReminderTimer();
-      setToast({
-        type: 'reminder',
-        message: payload.message,
-        routineTitles: payload.routineTitles,
-      });
-      reminderTimerRef.current = window.setTimeout(() => {
-        setToast(current => (current?.type === 'reminder' ? null : current));
-        reminderTimerRef.current = null;
-      }, REMINDER_TOAST_MS);
-    },
-    [clearReminderTimer]
-  );
-
   usePendingRoutineToast(handlePendingRoutineToast);
 
   return (
@@ -98,7 +109,7 @@ export default function Home() {
       <Header
         onOpenTitleModal={() => setActiveModal('titles')}
         onOpenDataModal={() => setActiveModal('data')}
-        onOpenNotificationSettings={notifications.isNative ? notifications.openSettings : undefined}
+        onOpenNotificationSettings={notifications.openSettings}
       />
 
       {initializationError && (
@@ -153,6 +164,7 @@ export default function Home() {
 
       {notifications.modalMode && (
         <NotificationSettingsModal
+          platform={notifications.isNative ? 'native' : 'web'}
           mode={notifications.modalMode}
           preferences={notifications.preferences}
           permission={notifications.permission}

@@ -10,12 +10,11 @@ import {
   useAppDispatch,
   useAppSelector,
 } from '@routine-challenger/store';
-import { listPendingRoutinesForDate } from '@routine-challenger/core';
+import { buildPendingRoutinesMessage, listPendingRoutinesForDate } from '@routine-challenger/core';
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import {
   checkExactAlarmPermission,
   checkNotificationPermission,
-  DEFAULT_NOTIFICATION_PREFERENCES,
   getNextAvailableReminderTime,
   isNotificationLaunchData,
   isValidReminderTime,
@@ -36,6 +35,11 @@ const NotificationSettings = registerPlugin<NotificationSettingsPlugin>('Notific
 const ONBOARDING_SEEN_KEY = 'rc_local_notification_onboarding_seen';
 
 type ModalMode = 'onboarding' | 'settings' | null;
+
+interface UseLocalNotificationsOptions {
+  onNotificationOpened: () => void;
+  onWebReminderToast?: (payload: { message: string; routineTitles: string[] }) => void;
+}
 
 interface UseLocalNotificationsResult {
   isNative: boolean;
@@ -84,9 +88,10 @@ function readOnboardingSeen(): boolean {
   }
 }
 
-export function useLocalNotifications(
-  onNotificationOpened: () => void
-): UseLocalNotificationsResult {
+export function useLocalNotifications({
+  onNotificationOpened,
+  onWebReminderToast,
+}: UseLocalNotificationsOptions): UseLocalNotificationsResult {
   const isNative = useSyncExternalStore(
     subscribeToNativePlatform,
     getNativePlatformSnapshot,
@@ -261,6 +266,15 @@ export function useLocalNotifications(
     setIsBusy(true);
     setStatusMessage('');
     try {
+      if (!isNative) {
+        if (persistPreferences({ ...preferences, enabled: true })) {
+          setStatusMessage(
+            '선택한 시간에 미완료 루틴이 있으면 이 탭에서 토스트로 안내합니다. 탭이 닫혀 있으면 알림이 표시되지 않습니다.'
+          );
+        }
+        return;
+      }
+
       const nextPermission = await requestNotificationPermission();
       setPermission(nextPermission);
       if (nextPermission === 'granted') {
@@ -286,7 +300,9 @@ export function useLocalNotifications(
 
   const disableNotifications = () => {
     persistPreferences({ ...preferences, enabled: false });
-    setStatusMessage('자동 알림을 사용하지 않습니다.');
+    setStatusMessage(
+      isNative ? '자동 알림을 사용하지 않습니다.' : '웹 토스트 알림을 사용하지 않습니다.'
+    );
   };
 
   const updateReminderTime = (index: number, time: string) => {
@@ -328,6 +344,27 @@ export function useLocalNotifications(
   };
 
   const runTestNotification = async () => {
+    if (!isNative) {
+      if (!onWebReminderToast) {
+        setStatusMessage('토스트 알림을 표시할 수 없습니다.');
+        return;
+      }
+      const pending = listPendingRoutinesForDate(routines, Object.values(recordsMap), todayDate);
+      if (pending.length > 0) {
+        onWebReminderToast({
+          message: buildPendingRoutinesMessage(pending.length),
+          routineTitles: pending.map(item => item.title),
+        });
+      } else {
+        onWebReminderToast({
+          message: '알림 테스트입니다. 오늘 미완료 루틴이 없어 예시 문구를 표시합니다.',
+          routineTitles: ['(미완료 루틴 없음)'],
+        });
+      }
+      setStatusMessage('토스트 알림 테스트를 표시했습니다.');
+      return;
+    }
+
     if (permission !== 'granted') {
       setStatusMessage('테스트 알림을 보내려면 먼저 알림 권한을 허용하세요.');
       return;
@@ -373,13 +410,19 @@ export function useLocalNotifications(
     }
   };
 
+  const webReminderScheduled =
+    !isNative &&
+    preferences.enabled &&
+    isDataInitialized &&
+    listPendingRoutinesForDate(routines, Object.values(recordsMap), todayDate).length > 0;
+
   return {
     isNative,
     modalMode,
-    preferences: isNative ? preferences : DEFAULT_NOTIFICATION_PREFERENCES,
+    preferences,
     permission,
     exactAlarmPermission,
-    isReminderScheduled,
+    isReminderScheduled: isNative ? isReminderScheduled : webReminderScheduled,
     statusMessage,
     isBusy,
     openSettings: () => {

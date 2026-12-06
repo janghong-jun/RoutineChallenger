@@ -11,6 +11,7 @@ const REMINDER_HOURS = Array.from({ length: 24 }, (_, hour) => String(hour).padS
 const REMINDER_MINUTES = Array.from({ length: 60 }, (_, minute) => String(minute).padStart(2, '0'));
 
 interface NotificationSettingsModalProps {
+  platform: 'web' | 'native';
   mode: 'onboarding' | 'settings';
   preferences: NotificationPreferences;
   permission: PermissionState | null;
@@ -37,6 +38,7 @@ function getPermissionLabel(permission: PermissionState | null): string {
 }
 
 export const NotificationSettingsModal: React.FC<NotificationSettingsModalProps> = ({
+  platform,
   mode,
   preferences,
   permission,
@@ -56,6 +58,7 @@ export const NotificationSettingsModal: React.FC<NotificationSettingsModalProps>
 }) => {
   const dialogRef = useRef<HTMLDivElement>(null);
   const isOnboarding = mode === 'onboarding';
+  const isWeb = platform === 'web';
 
   useModalAccessibility(true, dialogRef, onClose);
 
@@ -90,56 +93,71 @@ export const NotificationSettingsModal: React.FC<NotificationSettingsModalProps>
 
         <div className={styles.body}>
           <p className={styles.description} id="notification-modal-description">
-            알림 권한을 허용하고 자동 알림을 켜면, 오늘 미완료 루틴이 있을 때 선택한 시간에 기기
-            시간대 기준으로 매일 알림을 발송합니다. 미완료 루틴이 없으면 알림을 발송하지 않습니다.
-            알림 권한이 없어도 루틴 기록은 계속 사용할 수 있습니다.
+            {isWeb
+              ? '자동 알림을 켜면 오늘 미완료 루틴이 있을 때 선택한 시각(한국 시간)에 이 페이지에서 토스트로 안내합니다. 브라우저 탭이 열려 있어야 하며, 탭이 닫혀 있거나 백그라운드만 있는 동안에는 표시되지 않습니다. 첫 방문·새로고침 시에도 미완료가 있으면 한 번 안내합니다.'
+              : '알림 권한을 허용하고 자동 알림을 켜면, 오늘 미완료 루틴이 있을 때 선택한 시간에 기기 시간대 기준으로 매일 알림을 발송합니다. 미완료 루틴이 없으면 알림을 발송하지 않습니다. 알림 권한이 없어도 루틴 기록은 계속 사용할 수 있습니다.'}
           </p>
 
           {!isOnboarding && (
             <>
-              <div className={styles.permissionRow}>
-                <span>알림 권한</span>
-                <strong>{getPermissionLabel(permission)}</strong>
-              </div>
-              <div className={styles.permissionRow}>
-                <span>미완료 알림 예약</span>
-                <strong>
-                  {isReminderScheduled === null
-                    ? '확인 중'
-                    : isReminderScheduled
-                      ? '예약됨'
-                      : '예약 없음'}
-                </strong>
-              </div>
-              {permission !== 'granted' && (
-                <button
-                  type="button"
-                  className={styles.secondaryAction}
-                  onClick={onOpenAppSettings}
-                  disabled={isBusy}
-                >
-                  Android 앱 알림 설정 열기
-                </button>
-              )}
-              <div className={styles.permissionRow}>
-                <span>정확한 알람</span>
-                <strong>{getPermissionLabel(exactAlarmPermission)}</strong>
-              </div>
-              {exactAlarmPermission !== null && exactAlarmPermission !== 'granted' && (
-                <button
-                  type="button"
-                  className={styles.secondaryAction}
-                  onClick={onOpenExactAlarmSettings}
-                  disabled={isBusy}
-                >
-                  정확한 알람 설정 열기
-                </button>
-              )}
-              {exactAlarmPermission !== 'granted' && (
-                <p className={styles.hint}>
-                  정확한 알람 권한이 없어도 예약은 유지되지만 Android가 알림 시각을 늦출 수
-                  있습니다.
-                </p>
+              {isWeb ? (
+                <div className={styles.permissionRow}>
+                  <span>오늘 토스트 알림</span>
+                  <strong>
+                    {preferences.enabled
+                      ? isReminderScheduled
+                        ? '대기 중'
+                        : '미완료 없음'
+                      : '꺼짐'}
+                  </strong>
+                </div>
+              ) : (
+                <>
+                  <div className={styles.permissionRow}>
+                    <span>알림 권한</span>
+                    <strong>{getPermissionLabel(permission)}</strong>
+                  </div>
+                  <div className={styles.permissionRow}>
+                    <span>미완료 알림 예약</span>
+                    <strong>
+                      {isReminderScheduled === null
+                        ? '확인 중'
+                        : isReminderScheduled
+                          ? '예약됨'
+                          : '예약 없음'}
+                    </strong>
+                  </div>
+                  {permission !== 'granted' && (
+                    <button
+                      type="button"
+                      className={styles.secondaryAction}
+                      onClick={onOpenAppSettings}
+                      disabled={isBusy}
+                    >
+                      Android 앱 알림 설정 열기
+                    </button>
+                  )}
+                  <div className={styles.permissionRow}>
+                    <span>정확한 알람</span>
+                    <strong>{getPermissionLabel(exactAlarmPermission)}</strong>
+                  </div>
+                  {exactAlarmPermission !== null && exactAlarmPermission !== 'granted' && (
+                    <button
+                      type="button"
+                      className={styles.secondaryAction}
+                      onClick={onOpenExactAlarmSettings}
+                      disabled={isBusy}
+                    >
+                      정확한 알람 설정 열기
+                    </button>
+                  )}
+                  {exactAlarmPermission !== 'granted' && (
+                    <p className={styles.hint}>
+                      정확한 알람 권한이 없어도 예약은 유지되지만 Android가 알림 시각을 늦출 수
+                      있습니다.
+                    </p>
+                  )}
+                </>
               )}
             </>
           )}
@@ -240,24 +258,27 @@ export const NotificationSettingsModal: React.FC<NotificationSettingsModalProps>
                   type="checkbox"
                   checked={preferences.enabled}
                   onChange={event => (event.target.checked ? onEnable() : onDisable())}
-                  disabled={isBusy || permission === null}
+                  disabled={isBusy || (!isWeb && permission === null)}
                 />
                 <span>미완료 루틴 자동 알림 사용</span>
               </label>
-              {/* <div className={styles.actionGroup}>
-                <button
-                  type="button"
-                  className={styles.primaryAction}
-                  onClick={onTest}
-                  disabled={isBusy || permission !== 'granted'}
-                >
-                  푸시 알림 테스트
-                </button>
-              </div>
-              <p className={styles.hint}>
-                테스트하려면 이 버튼을 누르세요. 알림 권한이 허용된 상태에서 5초 뒤 테스트 알림이
-                표시됩니다. 루틴 상태와 자동 알림 예약에는 영향을 주지 않습니다.
-              </p> */}
+              {/* {isWeb && (
+                <>
+                  <div className={styles.actionGroup}>
+                    <button
+                      type="button"
+                      className={styles.primaryAction}
+                      onClick={onTest}
+                      disabled={isBusy}
+                    >
+                      토스트 알림 테스트
+                    </button>
+                  </div>
+                  <p className={styles.hint}>
+                    지금 화면 하단에 루틴 알림 토스트가 어떻게 보이는지 확인할 수 있습니다.
+                  </p>
+                </>
+              )} */}
             </>
           )}
 
