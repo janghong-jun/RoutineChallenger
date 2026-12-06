@@ -67,7 +67,7 @@ export const Header: React.FC<HeaderProps> = ({
             role="status"
             aria-live="polite"
             aria-atomic="true"
-            aria-label={`경험치 ${totalExp.toLocaleString()} EXP. 성공 시 획득, 일반일 미실천 시 차감`}
+            aria-label={`경험치 ${totalExp.toLocaleString()} EXP. 성공 시 획득, 평일 미실천 시 차감`}
           >
             <Icon name="zap" size={16} className={styles.expIcon} />
             <span className={styles.statValue} aria-hidden="true">

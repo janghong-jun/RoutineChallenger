@@ -2,9 +2,27 @@
 
 import React, { useSyncExternalStore } from 'react';
 import { useAppDispatch, useAppSelector, setSelectedDate } from '@routine-challenger/store';
-import { defaultHolidayService } from '@routine-challenger/core';
+import {
+  defaultHolidayService,
+  getDayTypeDisplay,
+  type DayTypeKind,
+} from '@routine-challenger/core';
 import { formatDateLabelA11y } from '@/lib/formatDateA11y';
 import styles from './WeeklyTracker.module.scss';
+
+function indicatorClassForDayType(kind: DayTypeKind, hasCompleted: boolean): string {
+  if (hasCompleted) return styles.hasDone;
+  switch (kind) {
+    case 'saturday':
+      return styles.isSaturday;
+    case 'sunday':
+      return styles.isSunday;
+    case 'publicHoliday':
+      return styles.isPublicHoliday;
+    default:
+      return '';
+  }
+}
 
 export const WeeklyTracker: React.FC = () => {
   const isHydrated = useSyncExternalStore(
@@ -42,7 +60,12 @@ export const WeeklyTracker: React.FC = () => {
         r => r.date === dateString && r.completed
       );
 
-      const isHoliday = defaultHolidayService.isHoliday(dateString);
+      const holiday = defaultHolidayService.getHoliday(dateString);
+      const isHoliday = holiday !== undefined;
+      const dayType = getDayTypeDisplay(dateString, {
+        isHoliday,
+        holidayName: holiday?.name ?? null,
+      });
 
       week.push({
         dateString,
@@ -53,6 +76,8 @@ export const WeeklyTracker: React.FC = () => {
         isSelected: dateString === selectedDate,
         hasCompleted,
         isHoliday,
+        dayTypeKind: dayType.kind,
+        dayTypeA11y: dayType.a11ySuffix,
       });
     }
 
@@ -74,13 +99,17 @@ export const WeeklyTracker: React.FC = () => {
           aria-label={`${formatDateLabelA11y(day.dateString)}, ${day.dayLabel}요일${
             day.isToday ? ', 오늘' : ''
           }${day.isSelected ? ', 선택됨' : ''}${
-            day.hasCompleted ? ', 완료 기록 있음' : day.isHoliday ? ', 휴식일' : ''
+            day.hasCompleted
+              ? ', 완료 기록 있음'
+              : day.isHoliday
+                ? `, ${day.dayTypeA11y}`
+                : ', 평일'
           }`}
           aria-pressed={day.isSelected}
         >
           <span
             className={`${styles.dayName} ${
-              day.isHoliday && !day.isWeekend ? styles.isHolidayLabel : ''
+              day.dayTypeKind === 'publicHoliday' ? styles.isHolidayLabel : ''
             }`}
             aria-hidden="true"
           >
@@ -91,9 +120,10 @@ export const WeeklyTracker: React.FC = () => {
           </span>
           <div
             aria-hidden="true"
-            className={`${styles.indicator} ${
-              day.hasCompleted ? styles.hasDone : day.isHoliday ? styles.isHoliday : ''
-            }`}
+            className={`${styles.indicator} ${indicatorClassForDayType(
+              day.dayTypeKind,
+              day.hasCompleted
+            )}`}
           />
         </button>
       ))}

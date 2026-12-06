@@ -8,6 +8,7 @@
     ".": "./src/index.ts"
   },
   "dependencies": {
+    "@routine-challenger/core": "workspace:*",
     "@routine-challenger/types": "workspace:*"
   },
   "peerDependencies": {

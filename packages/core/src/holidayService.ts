@@ -85,7 +85,7 @@ export class HolidayService {
 
     return {
       date: dateString,
-      name: weekday === 6 ? '토요일 휴식일' : '일요일 휴식일',
+      name: weekday === 6 ? '토요일' : '일요일',
     };
   }
 }

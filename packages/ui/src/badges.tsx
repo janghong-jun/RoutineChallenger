@@ -1,5 +1,6 @@
 import React from 'react';
 import { RoutineCategory, DifficultyLevel } from '@routine-challenger/types';
+import { getDayTypeDisplay, type DayTypeKind } from '@routine-challenger/core';
 import { CATEGORY_METADATA, DIFFICULTY_METADATA } from './tokens';
 import { Icon } from './Icon';
 import styles from './badges.module.scss';
@@ -75,29 +76,42 @@ export const ExpBadge: React.FC<ExpBadgeProps> = ({
 };
 
 export interface HolidayBadgeProps {
+  date: string;
   isHoliday: boolean;
   holidayName?: string | null;
   className?: string;
 }
 
+function badgeClassForKind(kind: DayTypeKind): string {
+  switch (kind) {
+    case 'weekday':
+      return styles.weekdayBadge;
+    case 'saturday':
+      return styles.saturdayBadge;
+    case 'sunday':
+      return styles.sundayBadge;
+    case 'publicHoliday':
+      return styles.holidayBadge;
+    default: {
+      const _exhaustive: never = kind;
+      return _exhaustive;
+    }
+  }
+}
+
 export const HolidayBadge: React.FC<HolidayBadgeProps> = ({
+  date,
   isHoliday,
   holidayName,
   className = '',
 }) => {
-  if (isHoliday) {
-    return (
-      <span className={`${styles.holidayBadge} ${className}`}>
-        <Icon name="calendar" size={14} />
-        <span>{holidayName || '휴식일'}</span>
-      </span>
-    );
-  }
+  const display = getDayTypeDisplay(date, { isHoliday, holidayName });
+  const toneClass = badgeClassForKind(display.kind);
 
   return (
-    <span className={`${styles.weekdayBadge} ${className}`}>
+    <span className={`${toneClass} ${className}`} data-day-kind={display.kind}>
       <Icon name="calendar" size={14} />
-      <span>일반일</span>
+      <span>{display.label}</span>
     </span>
   );
 };

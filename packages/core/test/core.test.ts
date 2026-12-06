@@ -31,6 +31,8 @@ import {
   buildDailyReflection,
   assertCanSaveDailyReflection,
   sortDailyReflectionsByDateDesc,
+  getDayTypeDisplay,
+  shouldShowDayTypeBadge,
 } from '../src';
 import { AppDataSnapshot } from '@routine-challenger/types';
 import { ExpHistory, Routine, UserProfile } from '@routine-challenger/types';
@@ -43,7 +45,7 @@ describe('ExpCalculator', () => {
     holidayFailDeduction: 2,
   });
 
-  it('일반일 성공 시 +10 EXP를 지급하고 EARN_NORMAL 타입을 반환한다', () => {
+  it('평일 성공 시 +10 EXP를 지급하고 EARN_NORMAL 타입을 반환한다', () => {
     const result = calculator.getSuccessExp(false);
     expect(result.amount).toBe(10);
     expect(result.type).toBe('EARN_NORMAL');
@@ -55,7 +57,7 @@ describe('ExpCalculator', () => {
     expect(result.type).toBe('EARN_HOLIDAY');
   });
 
-  it('일반일 실패 시 -5 EXP를 차감하고 DEDUCT_NORMAL 타입을 반환한다', () => {
+  it('평일 실패 시 -5 EXP를 차감하고 DEDUCT_NORMAL 타입을 반환한다', () => {
     const result = calculator.getFailureDeduction(false);
     expect(result.amount).toBe(-5);
     expect(result.type).toBe('DEDUCT_NORMAL');
@@ -512,9 +514,9 @@ describe('HolidayService', () => {
     const normalReward = calculator.getSuccessExp(false).amount;
 
     expect(holidayService.isHoliday('2026-11-21')).toBe(true);
-    expect(holidayService.getHoliday('2026-11-21')?.name).toBe('토요일 휴식일');
+    expect(holidayService.getHoliday('2026-11-21')?.name).toBe('토요일');
     expect(holidayService.isHoliday('2026-11-22')).toBe(true);
-    expect(holidayService.getHoliday('2026-11-22')?.name).toBe('일요일 휴식일');
+    expect(holidayService.getHoliday('2026-11-22')?.name).toBe('일요일');
     expect(calculator.getSuccessExp(holidayService.isHoliday('2026-11-21')).amount).toBe(
       normalReward * 2
     );
@@ -859,6 +861,49 @@ describe('통계', () => {
       rate: null,
     });
     expect(monthly[11]?.month).toBe('2026-12');
+  });
+});
+
+describe('getDayTypeDisplay', () => {
+  it('비휴식일은 평일로 표기한다', () => {
+    const display = getDayTypeDisplay('2026-11-25', { isHoliday: false });
+    expect(display.label).toBe('평일');
+    expect(display.kind).toBe('weekday');
+  });
+
+  it('주말 휴식은 토요일·일요일로 구분한다', () => {
+    expect(getDayTypeDisplay('2026-11-21', { isHoliday: true, holidayName: '토요일' }).label).toBe(
+      '토요일'
+    );
+    expect(getDayTypeDisplay('2026-11-22', { isHoliday: true, holidayName: '일요일' }).label).toBe(
+      '일요일'
+    );
+  });
+
+  it('법정 공휴일은 공휴일명을 표기한다', () => {
+    const display = getDayTypeDisplay('2026-01-01', {
+      isHoliday: true,
+      holidayName: '신정',
+    });
+    expect(display.label).toBe('신정');
+    expect(display.kind).toBe('publicHoliday');
+  });
+
+  it('주말 휴식만 있을 때는 요일 옆 유형 배지를 숨긴다', () => {
+    const saturday = getDayTypeDisplay('2026-11-21', {
+      isHoliday: true,
+      holidayName: '토요일',
+    });
+    expect(shouldShowDayTypeBadge(saturday)).toBe(false);
+
+    const weekday = getDayTypeDisplay('2026-11-25', { isHoliday: false });
+    expect(shouldShowDayTypeBadge(weekday)).toBe(true);
+
+    const saturdayPublicHoliday = getDayTypeDisplay('2026-11-21', {
+      isHoliday: true,
+      holidayName: '임시공휴일',
+    });
+    expect(shouldShowDayTypeBadge(saturdayPublicHoliday)).toBe(true);
   });
 });
 

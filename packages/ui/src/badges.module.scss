@@ -106,14 +106,34 @@
   background-color: var(--danger-soft);
 }
 
-/* 날짜 줄·휴식일 표시: 높이·패딩 통일 */
+/* 날짜 유형 배지: 높이·패딩 통일 */
 .holidayBadge,
-.weekdayBadge {
+.weekdayBadge,
+.saturdayBadge,
+.sundayBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
   height: 2.8rem;
   padding: 0 0.9rem;
   font-size: 1.2rem;
   font-weight: 600;
   border-radius: 99.9rem;
+}
+
+.weekdayBadge {
+  color: var(--text-secondary);
+  background-color: var(--bg-surface-elevated);
+}
+
+.saturdayBadge {
+  color: var(--weekend-sat);
+  background-color: var(--weekend-sat-soft);
+}
+
+.sundayBadge {
+  color: var(--weekend-sun);
+  background-color: var(--holiday-soft);
 }
 
 .holidayBadge {
@@ -128,9 +148,4 @@
   line-height: 1;
   border-left: 0.1rem solid currentColor;
   opacity: 0.92;
-}
-
-.weekdayBadge {
-  color: var(--text-secondary);
-  background-color: var(--bg-surface-elevated);
 }

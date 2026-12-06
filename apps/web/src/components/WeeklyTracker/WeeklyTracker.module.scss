@@ -106,8 +106,18 @@
     background-color: var(--accent);
   }
 
-  &.isHoliday {
+  &.isPublicHoliday {
     background-color: var(--holiday);
     opacity: 0.6;
+  }
+
+  &.isSaturday {
+    background-color: var(--weekend-sat);
+    opacity: 0.75;
+  }
+
+  &.isSunday {
+    background-color: var(--weekend-sun);
+    opacity: 0.75;
   }
 }

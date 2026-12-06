@@ -11,6 +11,7 @@ import {
   goToToday,
   setSelectedDate,
 } from '@routine-challenger/store';
+import { getDayTypeDisplay, shouldShowDayTypeBadge } from '@routine-challenger/core';
 import { HolidayBadge, Icon } from '@routine-challenger/ui';
 import { formatDateLabelA11y } from '@/lib/formatDateA11y';
 import { lockPageScroll } from '../../hooks/useModalAccessibility';
@@ -64,6 +65,8 @@ export const DateNavigator: React.FC = () => {
   const dayNames = ['일요일', '월요일', '화요일', '수요일', '목요일', '금요일', '토요일'];
   const weekdayIndex = selectedDateValue.getDay();
   const isToday = selectedDate === todayDate;
+  const dayType = getDayTypeDisplay(selectedDate, { isHoliday, holidayName });
+  const showDayTypeBadge = shouldShowDayTypeBadge(dayType);
 
   return (
     <nav className={styles.container} aria-label="날짜 탐색">
@@ -168,10 +171,18 @@ export const DateNavigator: React.FC = () => {
             >
               {dayNames[weekdayIndex]}
             </span>
-            <span className={styles.metaDivider} aria-hidden="true">
-              ·
-            </span>
-            <HolidayBadge isHoliday={isHoliday} holidayName={holidayName} />
+            {showDayTypeBadge && (
+              <>
+                <span className={styles.metaDivider} aria-hidden="true">
+                  ·
+                </span>
+                <HolidayBadge
+                  date={selectedDate}
+                  isHoliday={isHoliday}
+                  holidayName={holidayName}
+                />
+              </>
+            )}
           </p>
         </div>
 
