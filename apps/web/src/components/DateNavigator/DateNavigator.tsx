@@ -176,11 +176,7 @@ export const DateNavigator: React.FC = () => {
                 <span className={styles.metaDivider} aria-hidden="true">
                   ·
                 </span>
-                <HolidayBadge
-                  date={selectedDate}
-                  isHoliday={isHoliday}
-                  holidayName={holidayName}
-                />
+                <HolidayBadge date={selectedDate} isHoliday={isHoliday} holidayName={holidayName} />
               </>
             )}
           </p>
