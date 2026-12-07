@@ -1,4 +1,7 @@
-/** GitHub Pages·Capacitor WebView 공통 기본 CSP (정적 자산만 허용) */
+/**
+ * GitHub Pages·Capacitor WebView 공통 기본 CSP (정적 자산만 허용).
+ * `next dev`에서는 React/Turbopack이 `eval`·HMR에 의존하므로 layout에서 production일 때만 메타로 적용한다.
+ */
 export const ROUTINE_CHALLENGER_CSP = [
   "default-src 'self'",
   "base-uri 'self'",

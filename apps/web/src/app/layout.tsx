@@ -18,13 +18,17 @@ export const viewport = {
   viewportFit: 'cover' as const,
 };
 
+const isProduction = process.env.NODE_ENV === 'production';
+
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   const initialToday = getKoreaTodayDateString();
 
   return (
     <html lang="ko" data-theme="light" suppressHydrationWarning>
       <head>
-        <meta httpEquiv="Content-Security-Policy" content={ROUTINE_CHALLENGER_CSP} />
+        {isProduction && (
+          <meta httpEquiv="Content-Security-Policy" content={ROUTINE_CHALLENGER_CSP} />
+        )}
       </head>
       <body>
         <NativePlatformMarker />

@@ -45,9 +45,18 @@ function muteFrameworkTemplate(el: HTMLTemplateElement): void {
   el.setAttribute('hidden', '');
 }
 
+function muteFrameworkShellDiv(el: HTMLDivElement): void {
+  if (el.hasAttribute('data-rc-framework-muted')) {
+    return;
+  }
+  el.setAttribute('data-rc-framework-muted', '');
+  el.setAttribute('aria-hidden', 'true');
+}
+
 /**
  * DOM에서 프레임워크 전용 노드만 정리.
- * 빈 `div[hidden]`(메타데이터 경계 등)은 건드리지 않으며, 하이드레이션 이후에만 호출해야 한다.
+ * 노드는 제거하지 않는다 — Next dev·클라이언트 라우팅 시 React가 같은 노드를 관리해 remove() 시 오류가 난다.
+ * 정적 배포 HTML은 build 후 `strip-next-streaming-markers.mjs`에서 제거한다.
  */
 export function sanitizeReactFrameworkMarkers(root: ParentNode = document.body): void {
   if (typeof document === 'undefined') {
@@ -56,7 +65,7 @@ export function sanitizeReactFrameworkMarkers(root: ParentNode = document.body):
 
   root.querySelectorAll<HTMLDivElement>('div[hidden]').forEach(el => {
     if (isFrameworkShellDiv(el)) {
-      el.remove();
+      muteFrameworkShellDiv(el);
     }
   });
 
