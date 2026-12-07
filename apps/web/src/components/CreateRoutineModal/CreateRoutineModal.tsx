@@ -23,7 +23,12 @@ import {
   getRoutineIconPickerLabel,
   resolveRoutineIconName,
 } from '@routine-challenger/ui';
-import { buildTargetDaysForFrequency } from '@routine-challenger/core';
+import {
+  buildTargetDaysForFrequency,
+  validateRoutineDescription,
+  validateRoutineTargetUnit,
+  validateRoutineTitle,
+} from '@routine-challenger/core';
 import { useModalAccessibility } from '@/hooks/useModalAccessibility';
 import styles from './CreateRoutineModal.module.scss';
 
@@ -43,6 +48,7 @@ const isUserTemplate = (tpl: TemplateListItem): tpl is UserRoutineTemplate =>
 
 const getCustomFormValidationError = (params: {
   title: string;
+  description: string;
   iconName: IconName | null;
   category: RoutineCategory | '';
   targetType: TargetType | '';
@@ -51,7 +57,10 @@ const getCustomFormValidationError = (params: {
   frequencyType: RoutineFrequency | '';
   selectedDays: DayOfWeek[];
 }): string | null => {
-  if (!params.title.trim()) return '루틴 이름을 입력해 주세요.';
+  const titleResult = validateRoutineTitle(params.title);
+  if (!titleResult.ok) return titleResult.message;
+  const descriptionResult = validateRoutineDescription(params.description);
+  if (!descriptionResult.ok) return descriptionResult.message;
   if (!params.iconName) return '아이콘을 선택해 주세요.';
   if (!params.category) return '카테고리를 선택해 주세요.';
   if (!params.targetType) return '목표 형태를 선택해 주세요.';
@@ -59,7 +68,8 @@ const getCustomFormValidationError = (params: {
   if (!params.targetValue.trim() || Number.isNaN(value) || value < 1) {
     return '목표 수치를 1 이상 입력해 주세요.';
   }
-  if (!params.targetUnit.trim()) return '단위를 입력해 주세요.';
+  const unitResult = validateRoutineTargetUnit(params.targetUnit);
+  if (!unitResult.ok) return unitResult.message;
   if (!params.frequencyType) return '반복 일정을 선택해 주세요.';
   if (params.frequencyType === 'WEEKLY_DAYS' && params.selectedDays.length === 0) {
     return '실천 요일을 하나 이상 선택해 주세요.';
@@ -238,6 +248,7 @@ export const CreateRoutineModal: React.FC<CreateRoutineModalProps> = ({
   ): UserRoutineTemplate | null => {
     const validationError = getCustomFormValidationError({
       title,
+      description,
       iconName,
       category,
       targetType,
@@ -290,6 +301,7 @@ export const CreateRoutineModal: React.FC<CreateRoutineModalProps> = ({
 
     const validationError = getCustomFormValidationError({
       title,
+      description,
       iconName,
       category,
       targetType,
@@ -318,6 +330,7 @@ export const CreateRoutineModal: React.FC<CreateRoutineModalProps> = ({
 
     const validationError = getCustomFormValidationError({
       title,
+      description,
       iconName,
       category,
       targetType,

@@ -1,9 +1,13 @@
 'use client';
 
 import React, { useRef, useState } from 'react';
-import { normalizeAppDataSnapshot } from '@routine-challenger/core';
+import {
+  normalizeAppDataSnapshot,
+  parseAppDataSnapshot,
+  SNAPSHOT_IMPORT_POLICY,
+} from '@routine-challenger/core';
 import { getKoreaTodayDateString } from '@routine-challenger/store';
-import { getStorageContainer, isAppDataSnapshot } from '@routine-challenger/storage';
+import { getStorageContainer } from '@routine-challenger/storage';
 import { Icon } from '@routine-challenger/ui';
 import type { AppDataSnapshot } from '@routine-challenger/types';
 import { useModalAccessibility } from '@/hooks/useModalAccessibility';
@@ -61,20 +65,35 @@ export const DataModal: React.FC<DataModalProps> = ({ onClose }) => {
     setStatus('');
 
     try {
-      const parsed: unknown = JSON.parse(await file.text());
-      if (!isAppDataSnapshot(parsed)) {
-        throw new Error('가져올 JSON 데이터의 형식이 올바르지 않습니다.');
+      if (file.size > SNAPSHOT_IMPORT_POLICY.maxFileBytes) {
+        throw new Error(
+          `가져올 JSON 파일은 ${Math.round(SNAPSHOT_IMPORT_POLICY.maxFileBytes / (1024 * 1024))}MB 이하여야 합니다.`
+        );
       }
 
-      const reflectionCount = parsed.dailyReflections?.length ?? 0;
-      const confirmationMessage = `루틴 ${parsed.routines.length}개, 실천 기록 ${parsed.records.length}개, 경험치 내역 ${parsed.expHistory.length}개, 하루 소감 ${reflectionCount}개를 가져올까요? 현재 브라우저의 IndexedDB 데이터는 이 파일 내용으로 교체됩니다.`;
+      const rawText = await file.text();
+      if (rawText.length > SNAPSHOT_IMPORT_POLICY.maxFileBytes) {
+        throw new Error(
+          `가져올 JSON 파일은 ${Math.round(SNAPSHOT_IMPORT_POLICY.maxFileBytes / (1024 * 1024))}MB 이하여야 합니다.`
+        );
+      }
+
+      const parsed: unknown = JSON.parse(rawText);
+      const validation = parseAppDataSnapshot(parsed);
+      if (!validation.ok) {
+        throw new Error(validation.message);
+      }
+
+      const { snapshot } = validation;
+      const reflectionCount = snapshot.dailyReflections?.length ?? 0;
+      const confirmationMessage = `루틴 ${snapshot.routines.length}개, 실천 기록 ${snapshot.records.length}개, 경험치 내역 ${snapshot.expHistory.length}개, 하루 소감 ${reflectionCount}개를 가져올까요? 현재 브라우저의 IndexedDB 데이터는 이 파일 내용으로 교체됩니다.`;
 
       if (!window.confirm(confirmationMessage)) {
         return;
       }
 
       await getStorageContainer().importSnapshot(
-        normalizeAppDataSnapshot(parsed, getKoreaTodayDateString())
+        normalizeAppDataSnapshot(snapshot, getKoreaTodayDateString())
       );
       setStatus('JSON 데이터를 가져왔습니다. 화면을 새로고침합니다.');
       window.location.reload();

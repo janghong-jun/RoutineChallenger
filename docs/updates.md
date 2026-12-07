@@ -21,6 +21,14 @@
 - 날짜 초기화·하이드레이션 수정 - 첫 렌더 전에 한국 기준 오늘 날짜를 Store에 주입해 초기 날짜 상태를 맞추고, DatePicker가 `h2` 안에 잘못된 `div`를 렌더링하던 구조를 heading role을 사용하는 요소로 바꿔 하이드레이션 마크업 오류를 해결했다.
 - 알림 설정 UI - 시간 입력을 시·분 선택 메뉴로 바꾸고, 알림 설정 모달의 크기·스크롤·모바일 하단 인셋을 루틴 추가 모달과 맞췄다. (이후 2026-12-06에 웹에서도 헤더 종 아이콘 노출)
 
+## 2026-12-07
+
+- **보안 점검 반영 (로컬 앱·JSON·개발 환경)** — JSON 가져오기에 파일 크기 상한(`data/snapshot-import-config`)과 스냅샷 필드 검증(`packages/core/snapshotValidation`)을 추가했다. `__proto__` 키 거부, 배열·문자열·enum 상한, 하루 소감은 기존 `validateDailyReflectionContent`와 동일 규칙을 적용한다. `DataModal`·초기 시드 로드(`StoreProvider`)·`importSnapshot` 경로에서 `parseAppDataSnapshot`을 사용한다.
+- **루틴 입력 상한** — `data/routine-input-config`와 `packages/core/routineInput`으로 제목 100자·설명 500자·단위 20자를 검증하고 `CreateRoutineModal`에 연결했다.
+- **웹 CSP** — GitHub Pages·WebView 공통 기본 정책을 `apps/web/src/lib/contentSecurityPolicy.ts`에 두고 `layout.tsx` 메타 태그로 적용했다.
+- **Android 백업** — `AndroidManifest`의 `allowBackup`을 `false`로 변경했다. APK를 다시 빌드해야 기기에 반영된다.
+- **의존성 audit 0건** — `pnpm-workspace.yaml` overrides(`cross-spawn`, `tar`, `vite`, `esbuild`, `minimatch`), Vitest 5·Vite 6.4, `@capacitor/cli` 7.6.x로 dev transitive 취약점을 정리했다. CI에 `pnpm audit --prod`와 전체 `pnpm audit --audit-level=high` 단계를 추가했다.
+
 ## 2026-12-06
 
 - **하루 소감** — 날짜(YYYY-MM-DD)당 회고 1건. 오늘만 작성·수정, 과거 읽기, 미래 미표시. 루틴 목록 하단 카드와 모달, **하루 소감 모음** 모달(최신순·날짜 이동·오늘 수정). `RoutineRecord.note` 건별 메모는 범위 밖. 정책은 `data/daily-reflection-config`, 로직은 `packages/core`, 저장은 IndexedDB `daily_reflections`와 Repository.

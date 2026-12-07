@@ -16,7 +16,7 @@ import {
   setError,
   goToToday,
 } from '@routine-challenger/store';
-import { getStorageContainer, isAppDataSnapshot } from '@routine-challenger/storage';
+import { getStorageContainer } from '@routine-challenger/storage';
 import {
   HolidayService,
   calculateStreaks,
@@ -27,6 +27,7 @@ import {
   normalizeLegacyRoutineStatuses,
   backfillUserRoutineTemplates,
   normalizeAppDataSnapshot,
+  parseAppDataSnapshot,
 } from '@routine-challenger/core';
 import { getKoreaTodayDateString } from '@routine-challenger/store';
 import { hasInitialSeedBeenLoaded, markInitialSeedLoaded } from '@/lib/initialDataSeed';
@@ -68,10 +69,12 @@ export function StoreProvider({ children, initialToday }: StoreProviderProps) {
         if (isStorageEmpty && !hasInitialSeedBeenLoaded()) {
           const response = await fetch('/data/routine-challenger.json', { cache: 'no-store' });
           if (response.ok) {
-            const snapshot: unknown = await response.json();
-            if (!isAppDataSnapshot(snapshot)) {
+            const snapshotUnknown: unknown = await response.json();
+            const seedValidation = parseAppDataSnapshot(snapshotUnknown);
+            if (!seedValidation.ok) {
               throw new Error('초기 JSON 데이터의 형식이 올바르지 않습니다.');
             }
+            const snapshot = seedValidation.snapshot;
             if (
               snapshot.routines.length > 0 ||
               snapshot.records.length > 0 ||

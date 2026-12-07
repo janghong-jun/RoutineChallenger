@@ -1,3 +1,4 @@
+import { isAppDataSnapshot } from '@routine-challenger/core';
 import {
   AppDataSnapshot,
   IRoutineRepository,
@@ -30,6 +31,11 @@ import { getDatabase } from './indexeddb/db';
 
 export * from './indexeddb/db';
 export * from './indexeddb/repositories';
+export {
+  isAppDataSnapshot,
+  parseAppDataSnapshot,
+  SNAPSHOT_IMPORT_POLICY,
+} from '@routine-challenger/core';
 
 export interface StorageContainer {
   routines: IRoutineRepository;
@@ -43,36 +49,6 @@ export interface StorageContainer {
   dailyReflections: IDailyReflectionRepository;
   exportSnapshot(): Promise<AppDataSnapshot>;
   importSnapshot(snapshot: AppDataSnapshot): Promise<void>;
-}
-
-export function isAppDataSnapshot(value: unknown): value is AppDataSnapshot {
-  if (!value || typeof value !== 'object') return false;
-  const snapshot = value as Partial<AppDataSnapshot>;
-  const versionOk =
-    snapshot.schemaVersion === 1 ||
-    snapshot.schemaVersion === 2 ||
-    snapshot.schemaVersion === 3 ||
-    snapshot.schemaVersion === 4;
-  const reflectionsOk =
-    snapshot.dailyReflections === undefined || Array.isArray(snapshot.dailyReflections);
-  const templatesOk =
-    snapshot.userRoutineTemplates === undefined || Array.isArray(snapshot.userRoutineTemplates);
-  const dayDifficultiesOk =
-    snapshot.routineDayDifficulties === undefined || Array.isArray(snapshot.routineDayDifficulties);
-  const dayOrdersOk =
-    snapshot.routineDayOrders === undefined || Array.isArray(snapshot.routineDayOrders);
-  return (
-    versionOk &&
-    reflectionsOk &&
-    templatesOk &&
-    dayDifficultiesOk &&
-    dayOrdersOk &&
-    Array.isArray(snapshot.routines) &&
-    Array.isArray(snapshot.records) &&
-    Array.isArray(snapshot.expHistory) &&
-    Array.isArray(snapshot.customHolidays) &&
-    (snapshot.userProfile === null || typeof snapshot.userProfile === 'object')
-  );
 }
 
 function normalizeSnapshotForImport(snapshot: AppDataSnapshot): {

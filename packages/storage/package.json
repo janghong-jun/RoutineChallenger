@@ -9,6 +9,7 @@
     "./sqlite": "./src/sqlite/index.ts"
   },
   "dependencies": {
+    "@routine-challenger/core": "workspace:*",
     "@routine-challenger/types": "workspace:*",
     "@routine-challenger/data": "workspace:*",
     "idb": "^8.0.4"

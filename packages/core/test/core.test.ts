@@ -31,6 +31,9 @@ import {
   buildDailyReflection,
   assertCanSaveDailyReflection,
   sortDailyReflectionsByDateDesc,
+  parseAppDataSnapshot,
+  isAppDataSnapshot,
+  validateRoutineTitle,
   getDayTypeDisplay,
   shouldShowDayTypeBadge,
 } from '../src';
@@ -940,6 +943,50 @@ describe('DailyReflection', () => {
     });
     expect(built.content).toBe('오늘의 기록');
     expect(built.createdAt).toBe('2026-12-06T12:00:00.000Z');
+  });
+});
+
+describe('parseAppDataSnapshot', () => {
+  const minimalSnapshot = {
+    schemaVersion: 4,
+    routines: [],
+    records: [],
+    expHistory: [],
+    userProfile: null,
+    customHolidays: [],
+  };
+
+  it('최소 스냅샷을 허용한다', () => {
+    expect(parseAppDataSnapshot(minimalSnapshot).ok).toBe(true);
+    expect(isAppDataSnapshot(minimalSnapshot)).toBe(true);
+  });
+
+  it('__proto__ 키가 있으면 거부한다', () => {
+    const polluted = { ...minimalSnapshot, ['__proto__']: { x: 1 } };
+    expect(parseAppDataSnapshot(polluted).ok).toBe(false);
+  });
+
+  it('하루 소감 상한을 초과하면 거부한다', () => {
+    const result = parseAppDataSnapshot({
+      ...minimalSnapshot,
+      dailyReflections: [
+        {
+          date: '2026-12-01',
+          content: 'a'.repeat(1001),
+          createdAt: '2026-12-01T00:00:00.000Z',
+          updatedAt: '2026-12-01T00:00:00.000Z',
+        },
+      ],
+    });
+    expect(result.ok).toBe(false);
+  });
+});
+
+describe('validateRoutineTitle', () => {
+  it('빈 제목과 100자 초과를 거부한다', () => {
+    expect(validateRoutineTitle('   ').ok).toBe(false);
+    expect(validateRoutineTitle('a'.repeat(101)).ok).toBe(false);
+    expect(validateRoutineTitle('아침 스트레칭').ok).toBe(true);
   });
 });
 

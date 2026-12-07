@@ -5,6 +5,7 @@ import { NativePlatformMarker } from '@/components/NativePlatformMarker';
 import { ReactFrameworkMarkerCleanup } from '@/components/ReactFrameworkMarkerCleanup';
 import { StoreProvider } from '@/providers/StoreProvider';
 import { getKoreaTodayDateString } from '@routine-challenger/core';
+import { ROUTINE_CHALLENGER_CSP } from '@/lib/contentSecurityPolicy';
 
 export const metadata: Metadata = {
   title: 'Routine Challenger — 성장형 개인 루틴 관리 서비스',
@@ -22,6 +23,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
 
   return (
     <html lang="ko" data-theme="light" suppressHydrationWarning>
+      <head>
+        <meta httpEquiv="Content-Security-Policy" content={ROUTINE_CHALLENGER_CSP} />
+      </head>
       <body>
         <NativePlatformMarker />
         <ReactFrameworkMarkerCleanup />
