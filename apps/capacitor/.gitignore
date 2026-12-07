@@ -2,3 +2,7 @@
 .idea/
 *.iml
 local.properties
+
+# build:mobile 등으로 복사되는 정적 빌드(수백~수천 파일). placeholder만 Git 추적
+www/*
+!www/index.html
