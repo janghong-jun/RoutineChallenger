@@ -16,7 +16,6 @@
     "@capacitor/filesystem": "^7.1.4",
     "@capacitor/local-notifications": "7.0.7",
     "@capacitor/share": "^7.0.2",
-    "@next/third-parties": "16.4.6",
     "@reduxjs/toolkit": "^2.15.0",
     "@routine-challenger/core": "workspace:*",
     "@routine-challenger/data": "workspace:*",

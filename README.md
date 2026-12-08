@@ -38,7 +38,7 @@ pnpm test
 pnpm mobile:sync  # Capacitor 네이티브 프로젝트 동기화 (APK 빌드는 Android Studio)
 ```
 
-**GA4 (선택):** 측정 ID(`G-…`)를 GitHub **Settings → Secrets → Actions**에 `NEXT_PUBLIC_GA_MEASUREMENT_ID`로 등록하면 Pages production 빌드에만 반영된다. 비우면 수집 없음. 데이터 스트림 URL은 `https://janghong-jun.github.io/RoutineChallenger/` 로 맞춘다.
+**Google Tag Manager (선택):** 컨테이너 ID(`GTM-…`)를 GitHub **Settings → Secrets → Actions**에 `NEXT_PUBLIC_GTM_ID`로 등록하면 Pages production 빌드에 gtm.js·dataLayer 스니펫이 삽입된다. GA4 태그는 GTM 콘솔에서 설정·게시한다. 사이트 URL은 `https://janghong-jun.github.io/RoutineChallenger/`.
 
 Android 앱: `apps/capacitor/android`를 Android Studio로 열어 실행·APK 빌드·서명합니다 (JDK 21). 자세한 절차는 [`docs/capacitor-android.md`](./docs/capacitor-android.md)를 참고하세요.
 
