@@ -5,6 +5,7 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import * as prettier from 'prettier';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const OUT = join(__dirname, '../data/fixtures/all-titles-champion.snapshot.json');
@@ -155,6 +156,8 @@ for (let cursor = new Date(start); cursor <= end; cursor = addDays(cursor, 1)) {
       expGained: earnAmount,
       expDeducted: 0,
       isHoliday: holiday,
+      difficultyLevel: routine.difficultyLevel,
+      targetValue: routine.targetValue,
       completedAt: ts,
     });
 
@@ -187,6 +190,7 @@ const userRoutineTemplates = [
     description: '걷기 + 일기',
     iconName: 'sun',
     category: 'EXERCISE',
+    difficultyLevel: 1,
     targetType: 'TIME',
     targetValue: 20,
     targetUnit: '분',
@@ -198,17 +202,24 @@ const userRoutineTemplates = [
 ];
 
 const snapshot = {
-  schemaVersion: 2,
+  schemaVersion: 4,
   routines,
   records,
   expHistory,
   userProfile,
   customHolidays: [],
   userRoutineTemplates,
+  routineDayDifficulties: [],
+  routineDayOrders: [],
+  dailyReflections: [],
 };
 
 mkdirSync(dirname(OUT), { recursive: true });
-writeFileSync(OUT, `${JSON.stringify(snapshot, null, 2)}\n`, 'utf8');
+const formattedSnapshot = await prettier.format(JSON.stringify(snapshot, null, 2), {
+  filepath: OUT,
+  parser: 'json',
+});
+writeFileSync(OUT, formattedSnapshot, 'utf8');
 
 const completedDays = new Set(records.map(r => r.date)).size;
 console.log(`Wrote ${OUT}`);

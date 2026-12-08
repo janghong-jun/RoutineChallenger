@@ -129,6 +129,7 @@
 - 날짜 탐색기에서 일반 평일의 ‘평일’ 배지를 숨기고, 공휴일 표기는 유지
 - 페이지 푸터를 저작권 안내 문구로 변경
 - Android Gradle Wrapper를 8.9로 맞추고 JDK 21·AGP 8.7.2 빌드 구성을 문서화
+- 올 타이틀 데모 JSON과 생성 스크립트를 스키마 4로 갱신하고, 가져오기 검증 테스트 추가
 - 상세: [`docs/updates.md`](./docs/updates.md#2026-12-08), Android 빌드: [`docs/capacitor-android.md`](./docs/capacitor-android.md)
 
 ## 알림 기능 현황
