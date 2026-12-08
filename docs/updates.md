@@ -42,7 +42,7 @@
 - **푸터 저작권 안내** — 페이지 하단을 코드·디자인·콘텐츠의 무단 복제·배포 금지 문구로 변경했다.
 - **Android 빌드 버전 정합** — Android Gradle Wrapper를 8.9로 복원해 AGP 8.7.2와 맞추고, Android 문서에 버전을 기록했다.
 - **올 타이틀 데모 픽스처 스키마 4** — 빈 날짜별 계획·순서·하루 소감 배열과 실천 당시 난이도·목표 스냅샷을 포함하고, 생성 스크립트와 가져오기 검증 테스트를 함께 갱신했다.
-- **GA4 페이지뷰 (선택)** — `NEXT_PUBLIC_GA_MEASUREMENT_ID`가 있을 때만 production 빌드에서 Google Analytics 4로 페이지 조회를 수집한다. 루틴·소감 등 앱 데이터는 전송하지 않는다. CSP는 측정 ID 설정 시에만 Google 도메인을 허용한다. 로컬 예시는 `apps/web/.env.example`, CI는 GitHub Actions secret `NEXT_PUBLIC_GA_MEASUREMENT_ID`.
+- **Google Tag Manager (선택)** — `NEXT_PUBLIC_GTM_ID`가 있을 때만 production 빌드에서 GTM 스니펫을 로드한다. GA4 페이지뷰 등은 GTM 콘솔 태그로 설정하며, 앱 코드는 루틴·소감 데이터를 보내지 않는다. CI는 GitHub Actions secret `NEXT_PUBLIC_GTM_ID`.
 
 ## 공휴일 데이터 동기화
 
