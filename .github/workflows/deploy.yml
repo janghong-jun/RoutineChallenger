@@ -57,6 +57,8 @@ jobs:
         run: pnpm --filter web build
         env:
           GITHUB_PAGES: true
+          # 비어 있으면 GA4 비활성 (Repository → Settings → Secrets → Actions)
+          NEXT_PUBLIC_GA_MEASUREMENT_ID: ${{ secrets.NEXT_PUBLIC_GA_MEASUREMENT_ID }}
 
       - name: Configure GitHub Pages
         if: github.event_name != 'pull_request'

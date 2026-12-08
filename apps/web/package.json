@@ -16,6 +16,7 @@
     "@capacitor/filesystem": "^7.1.4",
     "@capacitor/local-notifications": "7.0.7",
     "@capacitor/share": "^7.0.2",
+    "@next/third-parties": "16.4.6",
     "@reduxjs/toolkit": "^2.15.0",
     "@routine-challenger/core": "workspace:*",
     "@routine-challenger/data": "workspace:*",
@@ -37,10 +38,10 @@
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "cross-env": "^7.0.3",
     "eslint": "^9",
     "eslint-config-next": "16.4.6",
     "eslint-config-prettier": "^10.1.9",
-    "cross-env": "^7.0.3",
     "typescript": "^5"
   },
   "packageManager": "pnpm@11.1.3"
