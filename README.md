@@ -6,6 +6,11 @@
 - 작업 이력(시간순): [`REPORTS.md`](./REPORTS.md)
 - 업데이트 이력(단일 파일): [`docs/updates.md`](./docs/updates.md)
 
+## 확인하기
+
+- [웹 서비스 열기](https://janghong-jun.github.io/RoutineChallenger/)
+- [Android APK 다운로드](https://github.com/janghong-jun/RoutineChallenger/releases/latest/download/app-release.apk) — APK가 GitHub Release에 등록되면 여기서 받을 수 있습니다.
+
 ## 기능 요약
 
 - 루틴·난이도·날짜별 일시중지·순서·반복, 일별 실천 → EXP (휴식일 규칙 별도)
