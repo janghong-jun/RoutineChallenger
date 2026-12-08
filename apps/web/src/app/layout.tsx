@@ -1,7 +1,10 @@
 import type { Metadata } from 'next';
 import 'react-datepicker/dist/react-datepicker.css';
 import './globals.css';
-import { GoogleTagManagerInsert } from '@/components/GoogleTagManagerInsert/GoogleTagManagerInsert';
+import {
+  GoogleTagManagerBody,
+  GoogleTagManagerHead,
+} from '@/components/GoogleTagManagerInsert/GoogleTagManagerInsert';
 import { NativePlatformMarker } from '@/components/NativePlatformMarker';
 import { ReactFrameworkMarkerCleanup } from '@/components/ReactFrameworkMarkerCleanup';
 import { StoreProvider } from '@/providers/StoreProvider';
@@ -29,12 +32,13 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="ko" data-theme="light" suppressHydrationWarning>
       <head>
+        {gtmContainerId ? <GoogleTagManagerHead gtmId={gtmContainerId} /> : null}
         {isProduction && (
           <meta httpEquiv="Content-Security-Policy" content={ROUTINE_CHALLENGER_CSP} />
         )}
       </head>
       <body>
-        {gtmContainerId ? <GoogleTagManagerInsert gtmId={gtmContainerId} /> : null}
+        {gtmContainerId ? <GoogleTagManagerBody gtmId={gtmContainerId} /> : null}
         <NativePlatformMarker />
         <ReactFrameworkMarkerCleanup />
         <a href="#main-content" className="skip-link">
