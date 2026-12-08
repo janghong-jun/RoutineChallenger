@@ -1,16 +1,16 @@
-/** 빌드 시 `NEXT_PUBLIC_GTM_ID`가 있으면 production에서 Google Tag Manager만 로드한다. 태그(GA4 등)는 GTM 콘솔에서 관리. */
-const rawGtmId = process.env.NEXT_PUBLIC_GTM_ID?.trim() ?? '';
+/** 빌드 시 `NEXT_PUBLIC_GA_MEASUREMENT_ID`가 있으면 production에서 GA4 페이지뷰만 수집한다. */
+const rawGaId = process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID?.trim() ?? '';
 
-export function getGtmContainerId(): string | null {
-  if (!rawGtmId) {
+export function getGaMeasurementId(): string | null {
+  if (!rawGaId) {
     return null;
   }
-  if (!/^GTM-[A-Z0-9]+$/i.test(rawGtmId)) {
+  if (!/^G-[A-Z0-9]+$/i.test(rawGaId)) {
     return null;
   }
-  return rawGtmId;
+  return rawGaId;
 }
 
-export function isGoogleTagManagerConfigured(): boolean {
-  return getGtmContainerId() !== null;
+export function isGaAnalyticsConfigured(): boolean {
+  return getGaMeasurementId() !== null;
 }

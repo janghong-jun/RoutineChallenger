@@ -1,12 +1,12 @@
 import type { Metadata } from 'next';
-import { GoogleTagManager } from '@next/third-parties/google';
+import { GoogleAnalytics } from '@next/third-parties/google';
 import 'react-datepicker/dist/react-datepicker.css';
 import './globals.css';
 import { NativePlatformMarker } from '@/components/NativePlatformMarker';
 import { ReactFrameworkMarkerCleanup } from '@/components/ReactFrameworkMarkerCleanup';
 import { StoreProvider } from '@/providers/StoreProvider';
 import { getKoreaTodayDateString } from '@routine-challenger/core';
-import { getGtmContainerId } from '@/lib/analytics';
+import { getGaMeasurementId } from '@/lib/analytics';
 import { ROUTINE_CHALLENGER_CSP } from '@/lib/contentSecurityPolicy';
 
 export const metadata: Metadata = {
@@ -21,7 +21,7 @@ export const viewport = {
 };
 
 const isProduction = process.env.NODE_ENV === 'production';
-const gtmContainerId = isProduction ? getGtmContainerId() : null;
+const gaMeasurementId = isProduction ? getGaMeasurementId() : null;
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   const initialToday = getKoreaTodayDateString();
@@ -34,7 +34,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         )}
       </head>
       <body>
-        {gtmContainerId ? <GoogleTagManager gtmId={gtmContainerId} /> : null}
         <NativePlatformMarker />
         <ReactFrameworkMarkerCleanup />
         <a href="#main-content" className="skip-link">
@@ -42,6 +41,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         </a>
         <StoreProvider initialToday={initialToday}>{children}</StoreProvider>
       </body>
+      {gaMeasurementId ? <GoogleAnalytics gaId={gaMeasurementId} /> : null}
     </html>
   );
 }
