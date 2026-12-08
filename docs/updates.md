@@ -35,6 +35,13 @@
 - **Android 백업** — `AndroidManifest`의 `allowBackup`을 `false`로 변경했다. APK를 다시 빌드해야 기기에 반영된다.
 - **의존성 audit 0건** — `pnpm-workspace.yaml` overrides(`cross-spawn`, `tar`, `vite`, `esbuild`, `minimatch`), Vitest 5·Vite 6.4, `@capacitor/cli` 7.6.x로 dev transitive 취약점을 정리했다. CI에 `pnpm audit --prod`와 전체 `pnpm audit --audit-level=high` 단계를 추가했다.
 
+## 2026-12-08
+
+- **Android v1.0 공개** — GitHub Releases에 `v1.0`과 `app-release.apk`를 등록하고 README에 웹 서비스 및 APK 다운로드 링크를 추가했다.
+- **날짜 유형 배지 정리** — 날짜 탐색기에서 일반 평일의 ‘평일’ 배지는 숨기고 공휴일명 배지는 유지한다. 주말 휴식일은 요일명과 중복되지 않도록 계속 숨긴다.
+- **푸터 저작권 안내** — 페이지 하단을 코드·디자인·콘텐츠의 무단 복제·배포 금지 문구로 변경했다.
+- **Android 빌드 버전 정합** — Android Gradle Wrapper를 8.9로 복원해 AGP 8.7.2와 맞추고, Android 문서에 버전을 기록했다.
+
 ## 공휴일 데이터 동기화
 
 - 한국천문연구원 「특일 정보」 API를 사용하는 로컬 동기화 도구: `pnpm holidays:sync <연도>`

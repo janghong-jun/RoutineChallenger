@@ -892,7 +892,7 @@ describe('getDayTypeDisplay', () => {
     expect(display.kind).toBe('publicHoliday');
   });
 
-  it('주말 휴식만 있을 때는 요일 옆 유형 배지를 숨긴다', () => {
+  it('평일과 일반 주말은 중복 배지를 숨기고 특별 휴일은 표시한다', () => {
     const saturday = getDayTypeDisplay('2026-11-21', {
       isHoliday: true,
       holidayName: '토요일',
@@ -900,7 +900,7 @@ describe('getDayTypeDisplay', () => {
     expect(shouldShowDayTypeBadge(saturday)).toBe(false);
 
     const weekday = getDayTypeDisplay('2026-11-25', { isHoliday: false });
-    expect(shouldShowDayTypeBadge(weekday)).toBe(true);
+    expect(shouldShowDayTypeBadge(weekday)).toBe(false);
 
     const saturdayPublicHoliday = getDayTypeDisplay('2026-11-21', {
       isHoliday: true,

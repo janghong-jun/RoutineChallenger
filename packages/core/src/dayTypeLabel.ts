@@ -59,9 +59,12 @@ export function getDayTypeDisplay(
   };
 }
 
-/** 요일 이름 옆에 유형 배지를 함께 쓸지 (토·일 휴식만 있을 때는 요일과 중복) */
+/** 요일 이름 옆에 유형 배지를 함께 쓸지 (평일 기본 표기와 토·일 휴식 표기는 숨김) */
 export function shouldShowDayTypeBadge(display: DayTypeDisplay): boolean {
-  if (display.kind === 'weekday' || display.kind === 'publicHoliday') {
+  if (display.kind === 'weekday') {
+    return false;
+  }
+  if (display.kind === 'publicHoliday') {
     return true;
   }
   return !WEEKEND_REST_NAMES.has(display.label);

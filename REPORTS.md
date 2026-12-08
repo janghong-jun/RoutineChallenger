@@ -1,6 +1,6 @@
 # Routine Challenger — 작업 이력
 
-최종 갱신: **2026-12-06**
+최종 갱신: **2026-12-08**
 
 상세 기획·스택·Phase 로드맵은 [`AGENTS.md`](./AGENTS.md), 실행 방법은 [`README.md`](./README.md).
 패치·업데이트 이력은 [`docs/updates.md`](./docs/updates.md) 한 파일에 날짜별로 누적 관리한다.
@@ -122,6 +122,14 @@
 - 헤더 알림 설정을 **웹·앱 공통** 노출. 웹은 자동 알림 ON 시 한국 시간·설정 시각에 미완료가 있으면 **토스트**(탭 열림, 시각당 1회). 설정·시각은 Android와 동일 `localStorage` 키
 - 알림 설정 모달 `platform=web` 안내·토스트 테스트. Android 로컬 알림 동작은 변경 없음
 - 상세: [`docs/updates.md`](./docs/updates.md#2026-12-06)
+
+### 2026-12-08 (APK 배포·표시 개선)
+
+- Android v1.0을 GitHub Releases에 공개하고 README에 웹 서비스·APK 다운로드 링크를 추가
+- 날짜 탐색기에서 일반 평일의 ‘평일’ 배지를 숨기고, 공휴일 표기는 유지
+- 페이지 푸터를 저작권 안내 문구로 변경
+- Android Gradle Wrapper를 8.9로 맞추고 JDK 21·AGP 8.7.2 빌드 구성을 문서화
+- 상세: [`docs/updates.md`](./docs/updates.md#2026-12-08), Android 빌드: [`docs/capacitor-android.md`](./docs/capacitor-android.md)
 
 ## 알림 기능 현황
 

@@ -44,7 +44,7 @@ Copy-Item apps\capacitor\.env.example apps\capacitor\.env
 ### Gradle JDK (필수)
 
 Studio 기본 JDK가 **25**이면 Gradle이 바로 끊기고, 하단 진행 바가 **잠깐 떴다 사라지기**를 반복할 수 있습니다.  
-**JDK 21**로 맞춥니다 (Capacitor 7 / AGP 8.7).
+**JDK 21**로 맞춥니다 (Capacitor 7 / AGP 8.7.2 / Gradle Wrapper 8.9).
 
 1. **File → Settings** (mac: Preferences)
 2. **Build, Execution, Deployment → Build Tools → Gradle**

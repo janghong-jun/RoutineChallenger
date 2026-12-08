@@ -9,7 +9,7 @@
 ## 확인하기
 
 - [웹 서비스 열기](https://janghong-jun.github.io/RoutineChallenger/)
-- [Android APK 다운로드](https://github.com/janghong-jun/RoutineChallenger/releases/latest/download/app-release.apk) — APK가 GitHub Release에 등록되면 여기서 받을 수 있습니다.
+- [Android APK 다운로드](https://github.com/janghong-jun/RoutineChallenger/releases/latest/download/app-release.apk) — 공개된 v1.0 APK를 내려받을 수 있습니다.
 
 ## 기능 요약
 
