@@ -145,7 +145,10 @@ export default function Home() {
 
         <footer className={styles.footer}>
           <span className={styles.footerAccent} aria-hidden="true" />
-          <p>© 2026 Routine Challenger. 코드·디자인·콘텐츠의 무단 복제 및 배포를 금합니다.</p>
+          <p>
+            © 2026 Routine Challenger. 코드&middot;디자인&middot;콘텐츠의 무단 복제 및 배포를
+            금합니다.
+          </p>
         </footer>
       </div>
 
