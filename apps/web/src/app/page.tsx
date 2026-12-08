@@ -145,7 +145,7 @@ export default function Home() {
 
         <footer className={styles.footer}>
           <span className={styles.footerAccent} aria-hidden="true" />
-          <p>Routine Challenger는 제가 직접 기획하고 만든 개인 프로젝트입니다.</p>
+          <p>© 2026 Routine Challenger. 코드·디자인·콘텐츠의 무단 복제 및 배포를 금합니다.</p>
         </footer>
       </div>
 
