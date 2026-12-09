@@ -35,6 +35,11 @@
 - **Android 백업** — `AndroidManifest`의 `allowBackup`을 `false`로 변경했다. APK를 다시 빌드해야 기기에 반영된다.
 - **의존성 audit 0건** — `pnpm-workspace.yaml` overrides(`cross-spawn`, `tar`, `vite`, `esbuild`, `minimatch`), Vitest 5·Vite 6.4, `@capacitor/cli` 7.6.x로 dev transitive 취약점을 정리했다. CI에 `pnpm audit --prod`와 전체 `pnpm audit --audit-level=high` 단계를 추가했다.
 
+## 2026-12-09
+
+- **CSP** — Pretendard(jsDelivr) `font-src` 허용, meta CSP에서 무시되는 `frame-ancestors` 제거.
+- **GTM 로드** — `beforeInteractive` → `afterInteractive`로 변경해 정적 Pages 하이드레이션(#418) 충돌 완화.
+
 ## 2026-12-08
 
 - **Android v1.0 공개** — GitHub Releases에 `v1.0`과 `app-release.apk`를 등록하고 README에 웹 서비스 및 APK 다운로드 링크를 추가했다.

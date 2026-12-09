@@ -9,10 +9,10 @@ export function buildGoogleTagManagerBootstrap(gtmId: string): string {
   return `(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','${gtmId}');`;
 }
 
-/** `<head>` 최상단 부근 — 정적 export HTML에 gtm.js 부트스트랩이 포함되도록 beforeInteractive 사용 */
+/** 하이드레이션 이후 로드 — beforeInteractive 는 head DOM 불일치(React #418)를 유발할 수 있다 */
 export function GoogleTagManagerHead({ gtmId }: GoogleTagManagerInsertProps) {
   return (
-    <Script id="gtm-bootstrap" strategy="beforeInteractive">
+    <Script id="gtm-bootstrap" strategy="afterInteractive">
       {buildGoogleTagManagerBootstrap(gtmId)}
     </Script>
   );

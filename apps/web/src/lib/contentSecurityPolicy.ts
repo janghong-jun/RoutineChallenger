@@ -23,15 +23,15 @@ function buildRoutineChallengerCsp(includeGoogleTagManager: boolean): string {
     frameSrc.push('https://www.googletagmanager.com');
   }
 
+  // frame-ancestors 는 HTTP 헤더에서만 적용된다. meta CSP 에 넣으면 브라우저 경고만 난다.
   const directives = [
     "default-src 'self'",
     "base-uri 'self'",
     "object-src 'none'",
-    "frame-ancestors 'none'",
     `script-src ${scriptSrc.join(' ')}`,
     "style-src 'self' 'unsafe-inline'",
     `img-src ${imgSrc.join(' ')}`,
-    "font-src 'self' data:",
+    "font-src 'self' data: https://cdn.jsdelivr.net",
     `connect-src ${connectSrc.join(' ')}`,
     "worker-src 'self' blob:",
   ];
