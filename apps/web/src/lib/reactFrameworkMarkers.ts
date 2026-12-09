@@ -55,8 +55,7 @@ function muteFrameworkShellDiv(el: HTMLDivElement): void {
 
 /**
  * DOM에서 프레임워크 전용 노드만 정리.
- * 노드는 제거하지 않는다 — Next dev·클라이언트 라우팅 시 React가 같은 노드를 관리해 remove() 시 오류가 난다.
- * 정적 배포 HTML은 build 후 `strip-next-streaming-markers.mjs`에서 제거한다.
+ * 노드는 제거하지 않는다 — 정적 Pages HTML에서 제거하면 클라이언트 하이드레이션(React #418)이 깨진다.
  */
 export function sanitizeReactFrameworkMarkers(root: ParentNode = document.body): void {
   if (typeof document === 'undefined') {

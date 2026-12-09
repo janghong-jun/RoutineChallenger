@@ -39,6 +39,7 @@
 
 - **CSP** — Pretendard(jsDelivr) `font-src` 허용, meta CSP에서 무시되는 `frame-ancestors` 제거.
 - **GTM 로드** — `next/script`를 쓰지 않고 하이드레이션 후 `useEffect`로 gtm.js를 주입해 정적 export HTML `<head>`와 React 트리 불일치(콘솔 #418)를 제거.
+- **React #418 (HTML)** — 빌드 후 `strip-next-streaming-markers`가 제거하던 Next hidden 스트리밍 마커를 DOM에 유지하고, 스크린리더 정리는 `ReactFrameworkMarkerCleanup`만 사용.
 
 ## 2026-12-08
 

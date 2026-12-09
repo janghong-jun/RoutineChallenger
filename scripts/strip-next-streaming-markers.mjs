@@ -1,53 +1,8 @@
 #!/usr/bin/env node
 /**
- * next export(out) HTML에서 TalkBack이 읽는 빈 hidden 스트리밍 셸을 제거한다.
+ * (사용 중단) next export HTML에서 스트리밍 마커를 제거하면 React #418 하이드레이션 오류가 난다.
+ * TalkBack 등은 `ReactFrameworkMarkerCleanup` + `sanitizeReactFrameworkMarkers`로 처리한다.
  */
-import fs from 'node:fs';
-import path from 'node:path';
-import { fileURLToPath } from 'node:url';
-
-const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const outDir = path.join(root, 'apps', 'web', 'out');
-
-/** @type {Array<[RegExp, string]>} */
-const replacements = [
-  [/<div hidden=""><!--\$--><!--\/\$--><\/div>/g, ''],
-  [/<!--\$--><!--\/\$-->/g, ''],
-  [/<!--\$!--><template data-dgst=""><\/template><!--\/\$-->/g, ''],
-];
-
-function stripFile(filePath) {
-  const before = fs.readFileSync(filePath, 'utf8');
-  let next = before;
-  for (const [pattern, replacement] of replacements) {
-    next = next.replace(pattern, replacement);
-  }
-  if (next !== before) {
-    fs.writeFileSync(filePath, next, 'utf8');
-    return true;
-  }
-  return false;
-}
-
-function walkHtml(dir) {
-  if (!fs.existsSync(dir)) {
-    console.warn(`strip-next-streaming-markers: out 없음 (${dir}) — 건너뜀`);
-    return 0;
-  }
-  let count = 0;
-  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
-    const full = path.join(dir, entry.name);
-    if (entry.isDirectory()) {
-      count += walkHtml(full);
-    } else if (entry.isFile() && entry.name.endsWith('.html')) {
-      if (stripFile(full)) {
-        count += 1;
-        console.log(`strip-next-streaming-markers: ${path.relative(root, full)}`);
-      }
-    }
-  }
-  return count;
-}
-
-const changed = walkHtml(outDir);
-console.log(`strip-next-streaming-markers: ${changed}개 HTML 파일 정리`);
+console.warn(
+  'strip-next-streaming-markers: 사용 중단 — `apps/web` `pnpm build`에서 더 이상 호출하지 않습니다.'
+);
