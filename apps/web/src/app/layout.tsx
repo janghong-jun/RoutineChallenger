@@ -3,7 +3,7 @@ import 'react-datepicker/dist/react-datepicker.css';
 import './globals.css';
 import {
   GoogleTagManagerBody,
-  GoogleTagManagerHead,
+  GoogleTagManagerLoader,
 } from '@/components/GoogleTagManagerInsert/GoogleTagManagerInsert';
 import { NativePlatformMarker } from '@/components/NativePlatformMarker';
 import { ReactFrameworkMarkerCleanup } from '@/components/ReactFrameworkMarkerCleanup';
@@ -32,12 +32,12 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="ko" data-theme="light" suppressHydrationWarning>
       <head>
-        {gtmContainerId ? <GoogleTagManagerHead gtmId={gtmContainerId} /> : null}
         {isProduction && (
           <meta httpEquiv="Content-Security-Policy" content={ROUTINE_CHALLENGER_CSP} />
         )}
       </head>
       <body>
+        {gtmContainerId ? <GoogleTagManagerLoader gtmId={gtmContainerId} /> : null}
         {gtmContainerId ? <GoogleTagManagerBody gtmId={gtmContainerId} /> : null}
         <NativePlatformMarker />
         <ReactFrameworkMarkerCleanup />

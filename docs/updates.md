@@ -38,7 +38,7 @@
 ## 2026-12-09
 
 - **CSP** — Pretendard(jsDelivr) `font-src` 허용, meta CSP에서 무시되는 `frame-ancestors` 제거.
-- **GTM 로드** — `beforeInteractive` → `afterInteractive`로 변경해 정적 Pages 하이드레이션(#418) 충돌 완화.
+- **GTM 로드** — `next/script`를 쓰지 않고 하이드레이션 후 `useEffect`로 gtm.js를 주입해 정적 export HTML `<head>`와 React 트리 불일치(콘솔 #418)를 제거.
 
 ## 2026-12-08
 
