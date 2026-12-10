@@ -113,12 +113,10 @@ export const Header: React.FC<HeaderProps> = ({
             className={styles.themeButton}
             onClick={onOpenDataModal}
             aria-label={
-              supabaseOn
-                ? '계정 및 클라우드 데이터 관리 열기'
-                : 'JSON 데이터 관리 열기. 내보내기 및 가져오기'
+              supabaseOn ? '계정 설정 열기' : '데이터 관리 설정 열기. JSON 내보내기 및 가져오기'
             }
           >
-            <Icon name="save" size={18} />
+            <Icon name="settings" size={18} />
           </button>
           <button
             type="button"

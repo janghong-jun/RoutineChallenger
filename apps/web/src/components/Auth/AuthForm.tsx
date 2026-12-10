@@ -5,6 +5,7 @@ import { FormEvent, useId, useState } from 'react';
 
 import { signIn, signUp } from '@/auth/auth';
 import { toKoreanAuthMessage } from '@/auth/authErrors';
+import { PasswordHelpModal } from './PasswordHelpModal';
 import styles from './Auth.module.scss';
 
 export type AuthMode = 'signIn' | 'signUp';
@@ -24,6 +25,7 @@ export function AuthForm({ onSessionChange }: AuthFormProps) {
   const [submitting, setSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
+  const [isPasswordHelpOpen, setIsPasswordHelpOpen] = useState(false);
 
   const isSignUp = mode === 'signUp';
 
@@ -90,91 +92,100 @@ export function AuthForm({ onSessionChange }: AuthFormProps) {
   const feedbackIsError = Boolean(errorMessage);
 
   return (
-    <main className={styles.shell}>
-      <section className={styles.card} aria-labelledby={`${formId}-heading`}>
-        <h1 className={styles.title} id={`${formId}-heading`}>
-          Routine Challenger
-        </h1>
-        <p className={styles.desc}>
-          {isSignUp
-            ? '계정을 만들고 루틴 데이터를 클라우드에 맞춰 둡니다.'
-            : '로그인하면 루틴·경험치 데이터를 클라우드와 맞춥니다.'}
-        </p>
-
-        <form className={styles.form} onSubmit={handleSubmit} noValidate>
-          <div className={styles.field}>
-            <label className={styles.label} htmlFor={emailId}>
-              이메일
-            </label>
-            <input
-              className={styles.input}
-              id={emailId}
-              name="email"
-              type="email"
-              autoComplete="email"
-              required
-              value={email}
-              disabled={submitting}
-              onChange={event => setEmail(event.target.value)}
-            />
-          </div>
-
-          <div className={styles.field}>
-            <label className={styles.label} htmlFor={passwordId}>
-              비밀번호
-            </label>
-            <input
-              className={styles.input}
-              id={passwordId}
-              name="password"
-              type="password"
-              autoComplete={isSignUp ? 'new-password' : 'current-password'}
-              required
-              minLength={6}
-              value={password}
-              disabled={submitting}
-              onChange={event => setPassword(event.target.value)}
-            />
-          </div>
-
-          <p
-            className={`${styles.message} ${feedback ? styles.messageVisible : ''} ${
-              feedback && !feedbackIsError ? styles.messageSuccess : ''
-            }`}
-            role={feedbackIsError ? 'alert' : 'status'}
-            aria-live="polite"
-          >
-            {feedback ?? '\u00a0'}
+    <>
+      <main className={styles.shell}>
+        <section className={styles.card} aria-labelledby={`${formId}-heading`}>
+          <h1 className={styles.title} id={`${formId}-heading`}>
+            Routine Challenger
+          </h1>
+          <p className={styles.desc}>
+            {isSignUp
+              ? '계정을 만들고 루틴 데이터를 클라우드에 맞춰 둡니다.'
+              : '로그인하면 루틴·경험치 데이터를 클라우드와 맞춥니다.'}
           </p>
 
-          <button
-            className={styles.submit}
-            type="submit"
-            disabled={submitting}
-            aria-busy={submitting}
-          >
-            {submitting ? '처리 중…' : isSignUp ? '가입하기' : '로그인'}
-          </button>
+          <form className={styles.form} onSubmit={handleSubmit} noValidate>
+            <div className={styles.field}>
+              <label className={styles.label} htmlFor={emailId}>
+                이메일
+              </label>
+              <input
+                className={styles.input}
+                id={emailId}
+                name="email"
+                type="email"
+                autoComplete="email"
+                required
+                value={email}
+                disabled={submitting}
+                onChange={event => setEmail(event.target.value)}
+              />
+            </div>
 
-          <p className={styles.switch}>
-            {isSignUp ? '이미 계정이 있으신가요?' : '처음이신가요?'}{' '}
-            <button
-              className={styles.switchBtn}
-              type="button"
-              disabled={submitting}
-              onClick={() => switchMode(isSignUp ? 'signIn' : 'signUp')}
+            <div className={styles.field}>
+              <label className={styles.label} htmlFor={passwordId}>
+                비밀번호
+              </label>
+              <input
+                className={styles.input}
+                id={passwordId}
+                name="password"
+                type="password"
+                autoComplete={isSignUp ? 'new-password' : 'current-password'}
+                required
+                minLength={6}
+                value={password}
+                disabled={submitting}
+                onChange={event => setPassword(event.target.value)}
+              />
+            </div>
+
+            <p
+              className={`${styles.message} ${feedback ? styles.messageVisible : ''} ${
+                feedback && !feedbackIsError ? styles.messageSuccess : ''
+              }`}
+              role={feedbackIsError ? 'alert' : 'status'}
+              aria-live="polite"
             >
-              {isSignUp ? '로그인' : '회원가입'}
-            </button>
-          </p>
-          {!isSignUp && (
-            <p className={styles.forgotPassword}>
-              비밀번호 찾기는 <a href="mailto:kbhj0729@gmail.com">kbhj0729@gmail.com</a>로 문의해
-              주세요.
+              {feedback ?? '\u00a0'}
             </p>
-          )}
-        </form>
-      </section>
-    </main>
+
+            <button
+              className={styles.submit}
+              type="submit"
+              disabled={submitting}
+              aria-busy={submitting}
+            >
+              {submitting ? '처리 중…' : isSignUp ? '가입하기' : '로그인'}
+            </button>
+
+            <p className={styles.switch}>
+              {isSignUp ? '이미 계정이 있으신가요?' : '처음이신가요?'}{' '}
+              <button
+                className={styles.switchBtn}
+                type="button"
+                disabled={submitting}
+                onClick={() => switchMode(isSignUp ? 'signIn' : 'signUp')}
+              >
+                {isSignUp ? '로그인' : '회원가입'}
+              </button>
+            </p>
+            {!isSignUp && (
+              <p className={styles.forgotPassword}>
+                비밀번호를 잊으셨나요?{' '}
+                <button
+                  type="button"
+                  className={styles.forgotPasswordButton}
+                  onClick={() => setIsPasswordHelpOpen(true)}
+                >
+                  비밀번호 찾기
+                </button>
+              </p>
+            )}
+          </form>
+        </section>
+      </main>
+      {isPasswordHelpOpen && <PasswordHelpModal onClose={() => setIsPasswordHelpOpen(false)} />}
+    </>
   );
 }

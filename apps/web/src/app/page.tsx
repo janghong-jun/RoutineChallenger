@@ -12,6 +12,7 @@ import { useWebRoutineReminderToast } from '@/hooks/useWebRoutineReminderToast';
 import { CreateRoutineModal } from '@/components/CreateRoutineModal/CreateRoutineModal';
 import { TitleGalleryModal } from '@/components/TitleGalleryModal/TitleGalleryModal';
 import { DataModal } from '@/components/DataModal/DataModal';
+import { PasswordHelpModal } from '@/components/Auth/PasswordHelpModal';
 import { NotificationSettingsModal } from '@/components/NotificationSettingsModal/NotificationSettingsModal';
 import { DailyReflectionJournalModal } from '@/components/DailyReflection/DailyReflectionJournalModal';
 import { useLocalNotifications } from '@/hooks/useLocalNotifications';
@@ -22,7 +23,7 @@ import styles from './page.module.scss';
 
 export default function Home() {
   const [activeModal, setActiveModal] = useState<
-    'create' | 'titles' | 'data' | 'reflections' | null
+    'create' | 'titles' | 'data' | 'password-help' | 'reflections' | null
   >(null);
   const [toast, setToast] = useState<
     | { type: 'title'; titleName: string }
@@ -158,7 +159,15 @@ export default function Home() {
 
       <TitleGalleryModal isOpen={activeModal === 'titles'} onClose={() => setActiveModal(null)} />
 
-      {activeModal === 'data' && <DataModal onClose={() => setActiveModal(null)} />}
+      {activeModal === 'data' && (
+        <DataModal
+          onClose={() => setActiveModal(null)}
+          onOpenPasswordHelp={() => setActiveModal('password-help')}
+        />
+      )}
+      {activeModal === 'password-help' && (
+        <PasswordHelpModal onClose={() => setActiveModal(null)} />
+      )}
 
       <DailyReflectionJournalModal
         isOpen={activeModal === 'reflections'}

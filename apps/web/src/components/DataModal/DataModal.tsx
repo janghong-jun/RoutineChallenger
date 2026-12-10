@@ -17,10 +17,12 @@ import { flushCloudSyncNow } from '@/lib/supabase/cloudAutoSync';
 import { CLOUD_SYNC_WARNING_KEY } from '@/lib/supabase/userDataSync';
 import { useAuth } from '@/providers/AuthProvider';
 import { ChangePasswordForm } from './ChangePasswordForm';
+import { PasswordHelpModal } from '@/components/Auth/PasswordHelpModal';
 import styles from './DataModal.module.scss';
 
 interface DataModalProps {
   onClose: () => void;
+  onOpenPasswordHelp: () => void;
 }
 
 const EMPTY_SNAPSHOT: AppDataSnapshot = {
@@ -34,7 +36,7 @@ const EMPTY_SNAPSHOT: AppDataSnapshot = {
   dailyReflections: [],
 };
 
-export const DataModal: React.FC<DataModalProps> = ({ onClose }) => {
+export const DataModal: React.FC<DataModalProps> = ({ onClose, onOpenPasswordHelp }) => {
   const { configured: supabaseOn, session, email, signOutAndSync } = useAuth();
   const showLocalJsonBackup = !supabaseOn;
   const modalTitle = supabaseOn ? '계정 · 데이터' : 'JSON 데이터 관리';
@@ -218,6 +220,14 @@ export const DataModal: React.FC<DataModalProps> = ({ onClose }) => {
                 {email ?? '이메일 없음'}
               </p>
               <div className={styles.actionGroup}>
+                <button
+                  type="button"
+                  className={`${styles.dataAction} ${styles.dataActionImport}`}
+                  onClick={onOpenPasswordHelp}
+                  disabled={busy}
+                >
+                  비밀번호 찾기
+                </button>
                 <button
                   type="button"
                   className={`${styles.dataAction} ${styles.dataActionImport}`}
