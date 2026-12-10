@@ -14,7 +14,7 @@ import { useModalAccessibility } from '@/hooks/useModalAccessibility';
 import { exportJsonFile } from '@/lib/exportJsonFile';
 import { markInitialSeedLoaded } from '@/lib/initialDataSeed';
 import { flushCloudSyncNow } from '@/lib/supabase/cloudAutoSync';
-import { CLOUD_SYNC_WARNING_KEY } from '@/lib/supabase/userDataSync';
+import { CLOUD_SYNC_WARNING_KEY, pushUserSnapshot } from '@/lib/supabase/userDataSync';
 import { useAuth } from '@/providers/AuthProvider';
 import { ChangePasswordForm } from './ChangePasswordForm';
 import styles from './DataModal.module.scss';
@@ -95,7 +95,10 @@ export const DataModal: React.FC<DataModalProps> = ({ onClose }) => {
 
       const { snapshot } = validation;
       const reflectionCount = snapshot.dailyReflections?.length ?? 0;
-      const confirmationMessage = `루틴 ${snapshot.routines.length}개, 실천 기록 ${snapshot.records.length}개, 경험치 내역 ${snapshot.expHistory.length}개, 하루 소감 ${reflectionCount}개를 가져올까요? 현재 브라우저 저장소 데이터는 이 파일 내용으로 교체됩니다.`;
+      const cloudUpdateMessage = session?.user.id
+        ? ' 클라우드 계정의 데이터도 이 파일 내용으로 교체됩니다.'
+        : '';
+      const confirmationMessage = `루틴 ${snapshot.routines.length}개, 실천 기록 ${snapshot.records.length}개, 경험치 내역 ${snapshot.expHistory.length}개, 하루 소감 ${reflectionCount}개를 가져올까요? 현재 브라우저 저장소 데이터는 이 파일 내용으로 교체됩니다.${cloudUpdateMessage}`;
 
       if (!window.confirm(confirmationMessage)) {
         return;
@@ -104,6 +107,9 @@ export const DataModal: React.FC<DataModalProps> = ({ onClose }) => {
       await getStorageContainer().importSnapshot(
         normalizeAppDataSnapshot(snapshot, getKoreaTodayDateString())
       );
+      if (session?.user.id) {
+        await pushUserSnapshot(session.user.id);
+      }
       setStatus('JSON 데이터를 가져왔습니다. 화면을 새로고침합니다.');
       window.location.reload();
     } catch (error) {
@@ -163,6 +169,24 @@ export const DataModal: React.FC<DataModalProps> = ({ onClose }) => {
       setBusy(false);
     }
   };
+
+  const importAction = (
+    <label
+      className={`${styles.dataAction} ${styles.dataActionImport}`}
+      htmlFor="routine-data-import"
+      aria-disabled={busy}
+    >
+      가져오기
+      <input
+        id="routine-data-import"
+        type="file"
+        accept=".json,application/json"
+        aria-label="가져올 JSON 백업 파일 선택"
+        onChange={handleImport}
+        disabled={busy}
+      />
+    </label>
+  );
 
   return (
     <div className={styles.overlay} role="presentation" onClick={onClose}>
@@ -226,6 +250,7 @@ export const DataModal: React.FC<DataModalProps> = ({ onClose }) => {
                 >
                   지금 동기화
                 </button>
+                {importAction}
                 <button
                   type="button"
                   className={`${styles.dataAction} ${styles.dataActionReset}`}
@@ -250,21 +275,7 @@ export const DataModal: React.FC<DataModalProps> = ({ onClose }) => {
                 내보내기
               </button>
 
-              <label
-                className={`${styles.dataAction} ${styles.dataActionImport}`}
-                htmlFor="routine-data-import"
-                aria-disabled={busy}
-              >
-                가져오기
-                <input
-                  id="routine-data-import"
-                  type="file"
-                  accept=".json,application/json"
-                  aria-label="가져올 JSON 백업 파일 선택"
-                  onChange={handleImport}
-                  disabled={busy}
-                />
-              </label>
+              {importAction}
 
               <button
                 type="button"
