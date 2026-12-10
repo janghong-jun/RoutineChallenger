@@ -167,6 +167,12 @@ export function AuthForm({ onSessionChange }: AuthFormProps) {
               {isSignUp ? '로그인' : '회원가입'}
             </button>
           </p>
+          {!isSignUp && (
+            <p className={styles.forgotPassword}>
+              비밀번호 찾기는 <a href="mailto:kbhj0729@gmail.com">kbhj0729@gmail.com</a>로 문의해
+              주세요.
+            </p>
+          )}
         </form>
       </section>
     </main>

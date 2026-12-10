@@ -235,7 +235,15 @@ export const DataModal: React.FC<DataModalProps> = ({ onClose }) => {
                   로그아웃
                 </button>
               </div>
-              <ChangePasswordForm disabled={busy} onStatus={setStatus} onBusyChange={setBusy} />
+              {session.user.email && (
+                <ChangePasswordForm
+                  disabled={busy}
+                  email={session.user.email}
+                  userId={session.user.id}
+                  onStatus={setStatus}
+                  onBusyChange={setBusy}
+                />
+              )}
             </section>
           )}
 
