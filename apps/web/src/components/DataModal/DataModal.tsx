@@ -223,7 +223,7 @@ export const DataModal: React.FC<DataModalProps> = ({
                 <span className={styles.cloudEmailLabel}>로그인 계정 </span>
                 {email ?? '이메일 없음'}
               </p>
-              <div className={styles.actionGroup}>
+              <div className={`${styles.actionGroup} ${styles.col2}`}>
                 {accountEmail && (
                   <button
                     type="button"
@@ -236,7 +236,7 @@ export const DataModal: React.FC<DataModalProps> = ({
                 )}
                 <button
                   type="button"
-                  className={`${styles.dataAction} ${styles.dataActionImport}`}
+                  className={`${styles.dataAction} ${styles.dataActionSecondary}`}
                   onClick={onOpenPasswordHelp}
                   disabled={busy}
                 >
@@ -244,7 +244,7 @@ export const DataModal: React.FC<DataModalProps> = ({
                 </button>
                 <button
                   type="button"
-                  className={`${styles.dataAction} ${styles.dataActionImport}`}
+                  className={`${styles.dataAction} ${styles.dataActionExport}`}
                   onClick={() => void handleSyncNow()}
                   disabled={busy}
                 >
