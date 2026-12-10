@@ -13,6 +13,7 @@ import { CreateRoutineModal } from '@/components/CreateRoutineModal/CreateRoutin
 import { TitleGalleryModal } from '@/components/TitleGalleryModal/TitleGalleryModal';
 import { DataModal } from '@/components/DataModal/DataModal';
 import { PasswordHelpModal } from '@/components/Auth/PasswordHelpModal';
+import { ChangePasswordModal } from '@/components/DataModal/ChangePasswordModal';
 import { NotificationSettingsModal } from '@/components/NotificationSettingsModal/NotificationSettingsModal';
 import { DailyReflectionJournalModal } from '@/components/DailyReflection/DailyReflectionJournalModal';
 import { useLocalNotifications } from '@/hooks/useLocalNotifications';
@@ -23,8 +24,12 @@ import styles from './page.module.scss';
 
 export default function Home() {
   const [activeModal, setActiveModal] = useState<
-    'create' | 'titles' | 'data' | 'password-help' | 'reflections' | null
+    'create' | 'titles' | 'data' | 'password-help' | 'password-change' | 'reflections' | null
   >(null);
+  const [passwordChangeAccount, setPasswordChangeAccount] = useState<{
+    email: string;
+    userId: string;
+  } | null>(null);
   const [toast, setToast] = useState<
     | { type: 'title'; titleName: string }
     | { type: 'reminder'; message: string; routineTitles: string[] }
@@ -163,10 +168,24 @@ export default function Home() {
         <DataModal
           onClose={() => setActiveModal(null)}
           onOpenPasswordHelp={() => setActiveModal('password-help')}
+          onOpenPasswordChange={(email, userId) => {
+            setPasswordChangeAccount({ email, userId });
+            setActiveModal('password-change');
+          }}
         />
       )}
       {activeModal === 'password-help' && (
         <PasswordHelpModal onClose={() => setActiveModal(null)} />
+      )}
+      {activeModal === 'password-change' && passwordChangeAccount && (
+        <ChangePasswordModal
+          email={passwordChangeAccount.email}
+          userId={passwordChangeAccount.userId}
+          onClose={() => {
+            setActiveModal(null);
+            setPasswordChangeAccount(null);
+          }}
+        />
       )}
 
       <DailyReflectionJournalModal

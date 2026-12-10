@@ -16,12 +16,12 @@ import { markInitialSeedLoaded } from '@/lib/initialDataSeed';
 import { flushCloudSyncNow } from '@/lib/supabase/cloudAutoSync';
 import { CLOUD_SYNC_WARNING_KEY } from '@/lib/supabase/userDataSync';
 import { useAuth } from '@/providers/AuthProvider';
-import { ChangePasswordForm } from './ChangePasswordForm';
 import styles from './DataModal.module.scss';
 
 interface DataModalProps {
   onClose: () => void;
   onOpenPasswordHelp: () => void;
+  onOpenPasswordChange: (email: string, userId: string) => void;
 }
 
 const EMPTY_SNAPSHOT: AppDataSnapshot = {
@@ -35,10 +35,15 @@ const EMPTY_SNAPSHOT: AppDataSnapshot = {
   dailyReflections: [],
 };
 
-export const DataModal: React.FC<DataModalProps> = ({ onClose, onOpenPasswordHelp }) => {
+export const DataModal: React.FC<DataModalProps> = ({
+  onClose,
+  onOpenPasswordHelp,
+  onOpenPasswordChange,
+}) => {
   const { configured: supabaseOn, session, email, signOutAndSync } = useAuth();
   const showLocalJsonBackup = !supabaseOn;
   const modalTitle = supabaseOn ? '계정 · 데이터' : 'JSON 데이터 관리';
+  const accountEmail = session?.user.email;
   const dialogRef = useRef<HTMLDivElement>(null);
   const [status, setStatus] = useState(() =>
     typeof window !== 'undefined' ? (sessionStorage.getItem(CLOUD_SYNC_WARNING_KEY) ?? '') : ''
@@ -219,6 +224,16 @@ export const DataModal: React.FC<DataModalProps> = ({ onClose, onOpenPasswordHel
                 {email ?? '이메일 없음'}
               </p>
               <div className={styles.actionGroup}>
+                {accountEmail && (
+                  <button
+                    type="button"
+                    className={`${styles.dataAction} ${styles.dataActionImport}`}
+                    onClick={() => onOpenPasswordChange(accountEmail, session.user.id)}
+                    disabled={busy}
+                  >
+                    비밀번호 변경
+                  </button>
+                )}
                 <button
                   type="button"
                   className={`${styles.dataAction} ${styles.dataActionImport}`}
@@ -244,15 +259,6 @@ export const DataModal: React.FC<DataModalProps> = ({ onClose, onOpenPasswordHel
                   로그아웃
                 </button>
               </div>
-              {session.user.email && (
-                <ChangePasswordForm
-                  disabled={busy}
-                  email={session.user.email}
-                  userId={session.user.id}
-                  onStatus={setStatus}
-                  onBusyChange={setBusy}
-                />
-              )}
             </section>
           )}
 

@@ -82,14 +82,7 @@ export function ChangePasswordForm({
   }
 
   return (
-    <form
-      className={styles.passwordForm}
-      onSubmit={handleSubmit}
-      aria-labelledby={`${formId}-password-heading`}
-    >
-      <h4 className={styles.passwordTitle} id={`${formId}-password-heading`}>
-        비밀번호 변경
-      </h4>
+    <form className={styles.passwordForm} onSubmit={handleSubmit} aria-label="비밀번호 변경">
       <label className={styles.passwordLabel} htmlFor={currentId}>
         현재 비밀번호
       </label>
