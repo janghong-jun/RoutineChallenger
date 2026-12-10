@@ -69,28 +69,37 @@ export function AuthProvider({ children, initialToday }: AuthProviderProps) {
       return undefined;
     }
 
+    let active = true;
     let unsubscribe: { unsubscribe: () => void } | undefined;
+
+    const finishBoot = () => {
+      if (active) {
+        setReady(true);
+      }
+    };
 
     try {
       unsubscribe = onAuthChange((_event, nextSession) => {
         applySession(nextSession);
-        setReady(true);
+        finishBoot();
       });
     } catch {
-      setReady(true);
-      return undefined;
+      // 구독 실패 시에도 아래 getSession() finally에서 finishBoot 호출
     }
 
     void (async () => {
       try {
         const { data } = await getSession();
-        applySession(data.session);
+        if (active) {
+          applySession(data.session);
+        }
       } finally {
-        setReady(true);
+        finishBoot();
       }
     })();
 
     return () => {
+      active = false;
       unsubscribe?.unsubscribe();
     };
   }, [applySession, configured]);
