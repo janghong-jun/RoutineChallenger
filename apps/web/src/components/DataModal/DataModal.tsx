@@ -17,7 +17,6 @@ import { flushCloudSyncNow } from '@/lib/supabase/cloudAutoSync';
 import { CLOUD_SYNC_WARNING_KEY } from '@/lib/supabase/userDataSync';
 import { useAuth } from '@/providers/AuthProvider';
 import { ChangePasswordForm } from './ChangePasswordForm';
-import { PasswordHelpModal } from '@/components/Auth/PasswordHelpModal';
 import styles from './DataModal.module.scss';
 
 interface DataModalProps {
