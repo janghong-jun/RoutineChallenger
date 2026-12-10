@@ -1,14 +1,5 @@
 # Routine Challenger — 업데이트 이력
 
-## 2026-12-10
-
-- **Supabase 인증 · 클라우드 동기화 (웹)** — `apps/web`에 이메일·비밀번호 로그인(`AuthProvider`), 계정별 JSON 스냅샷 테이블 `user_app_snapshots`, 로그인 시 클라우드↔로컬 캐시 병합을 추가했다. 환경 변수 `NEXT_PUBLIC_SUPABASE_URL`·`NEXT_PUBLIC_SUPABASE_ANON_KEY`가 있을 때만 활성화되며, 없으면 기존처럼 로그인 없이 IndexedDB만 사용한다. 설정·SQL·배포는 `docs/supabase-setup.md`.
-- **자동 클라우드 동기화** — 로그인 후 Redux 상태 변경 시 약 2.5초 디바운스로 Supabase에 업로드하고, 탭 숨김·로그아웃 시 즉시 업로드한다(`cloudAutoSync.ts`). 실패 시 데이터 관리 모달에 안내하며 **지금 동기화**로 수동 재시도할 수 있다.
-- **계정 · 데이터 UI** — Supabase 모드에서 JSON 내보내기·가져오기·초기화는 숨기고, 계정 이메일·비밀번호 변경·로그아웃만 제공한다. 헤더 저장 아이콘 안내 문구를 클라우드 모드에 맞게 변경했다.
-- **인증 데모 앱** — `apps/auth`(Vite)는 Supabase 인증 단독 검증용으로 유지한다. 일반 사용은 `pnpm dev`의 메인 웹(3000)만 쓰면 된다.
-- **GitHub Pages CI** — `deploy.yml` 빌드에 `NEXT_PUBLIC_SUPABASE_URL`·`NEXT_PUBLIC_SUPABASE_ANON_KEY` secrets 주입(비어 있으면 Supabase 비활성 빌드).
-- **개발 환경** — 루트 `.npmrc`에 `pm-on-fail=ignore`, `scripts/dev.mjs`가 레포 루트에서 pnpm을 실행하도록 정리(로컬 pnpm 버전 차이 완화).
-
 ## 2026-11-30
 
 - Android 하단 시스템 영역 처리 개선 - 네이티브에서 투명 시스템 바와 상태바·노치 인셋을 처리하고, 내비게이션 바·키보드 영역을 보정한다. 웹은 상단·좌우 인셋을 처리하며 하단 인셋 중복 보정을 하지 않는다.
@@ -40,15 +31,9 @@
 
 - **보안 점검 반영 (로컬 앱·JSON·개발 환경)** — JSON 가져오기에 파일 크기 상한(`data/snapshot-import-config`)과 스냅샷 필드 검증(`packages/core/snapshotValidation`)을 추가했다. `__proto__` 키 거부, 배열·문자열·enum 상한, 하루 소감은 기존 `validateDailyReflectionContent`와 동일 규칙을 적용한다. `DataModal`·초기 시드 로드(`StoreProvider`)·`importSnapshot` 경로에서 `parseAppDataSnapshot`을 사용한다.
 - **루틴 입력 상한** — `data/routine-input-config`와 `packages/core/routineInput`으로 제목 100자·설명 500자·단위 20자를 검증하고 `CreateRoutineModal`에 연결했다.
-- **웹 CSP** — GitHub Pages·WebView 공통 기본 정책을 `apps/web/src/lib/contentSecurityPolicy.ts`에 두고 `layout.tsx` 메타 태그로 적용했다.
+- **웹 CSP** — GitHub Pages·WebView 공통 기본 정책을 `apps/web/src/lib/contentSecurityPolicy.ts`에 두고 `layout.tsx` 메타 태그로 적용한다.
 - **Android 백업** — `AndroidManifest`의 `allowBackup`을 `false`로 변경했다. APK를 다시 빌드해야 기기에 반영된다.
 - **의존성 audit 0건** — `pnpm-workspace.yaml` overrides(`cross-spawn`, `tar`, `vite`, `esbuild`, `minimatch`), Vitest 5·Vite 6.4, `@capacitor/cli` 7.6.x로 dev transitive 취약점을 정리했다. CI에 `pnpm audit --prod`와 전체 `pnpm audit --audit-level=high` 단계를 추가했다.
-
-## 2026-12-09
-
-- **CSP** — Pretendard(jsDelivr) `font-src` 허용, meta CSP에서 무시되는 `frame-ancestors` 제거.
-- **GTM 로드** — `next/script`를 쓰지 않고 하이드레이션 후 `useEffect`로 gtm.js를 주입해 정적 export HTML `<head>`와 React 트리 불일치(콘솔 #418)를 제거.
-- **React #418 (HTML)** — 빌드 후 `strip-next-streaming-markers`가 제거하던 Next hidden 스트리밍 마커를 DOM에 유지하고, 스크린리더 정리는 `ReactFrameworkMarkerCleanup`만 사용.
 
 ## 2026-12-08
 
@@ -57,7 +42,27 @@
 - **푸터 저작권 안내** — 페이지 하단을 코드·디자인·콘텐츠의 무단 복제·배포 금지 문구로 변경했다.
 - **Android 빌드 버전 정합** — Android Gradle Wrapper를 8.9로 복원해 AGP 8.7.2와 맞추고, Android 문서에 버전을 기록했다.
 - **올 타이틀 데모 픽스처 스키마 4** — 빈 날짜별 계획·순서·하루 소감 배열과 실천 당시 난이도·목표 스냅샷을 포함하고, 생성 스크립트와 가져오기 검증 테스트를 함께 갱신했다.
-- **Google Tag Manager (선택)** — `NEXT_PUBLIC_GTM_ID`가 있을 때만 production 빌드에 GTM 설치 스니펫(gtm.js·dataLayer)을 삽입한다. GA4 등은 GTM 콘솔 태그로 관리하며 앱은 루틴·소감 데이터를 보내지 않는다. CI secret `NEXT_PUBLIC_GTM_ID`.
+
+## 2026-12-09
+
+- **CSP** — Pretendard(jsDelivr) `font-src` 허용, meta CSP에서 무시되는 `frame-ancestors` 제거.
+- **React #418 (HTML)** — 빌드 후 `strip-next-streaming-markers`가 제거하던 Next hidden 스트리밍 마커를 DOM에 유지하고, 스크린리더 정리는 `ReactFrameworkMarkerCleanup`만 사용.
+
+## 2026-12-10
+
+- **Supabase 인증 · 클라우드 동기화 (웹)** — `apps/web`에 이메일·비밀번호 로그인(`AuthProvider`), 계정별 JSON 스냅샷 테이블 `user_app_snapshots`, 로그인 시 클라우드↔로컬 캐시 병합을 추가했다. 환경 변수 `NEXT_PUBLIC_SUPABASE_URL`·`NEXT_PUBLIC_SUPABASE_ANON_KEY`가 있을 때만 활성화되며, 없으면 기존처럼 로그인 없이 IndexedDB만 사용한다. 설정·SQL·배포는 `docs/supabase-setup.md`.
+- **자동 클라우드 동기화** — 로그인 후 Redux 상태 변경 시 약 2.5초 디바운스로 Supabase에 업로드하고, 탭 숨김·로그아웃 시 즉시 업로드한다(`cloudAutoSync.ts`). 실패 시 데이터 관리 모달에 안내하며 **지금 동기화**로 수동 재시도할 수 있다.
+- **계정 · 데이터 UI** — Supabase 모드에서 JSON 내보내기·가져오기·초기화는 숨기고, 계정 이메일·비밀번호 변경·로그아웃만 제공한다. 헤더 저장 아이콘 안내 문구를 클라우드 모드에 맞게 변경했다.
+- **인증 데모 앱** — `apps/auth`(Vite)는 Supabase 인증 단독 검증용으로 유지한다. 일반 사용은 `pnpm dev`의 메인 웹(3000)만 쓰면 된다.
+- **GitHub Pages CI** — `deploy.yml` 빌드에 `NEXT_PUBLIC_SUPABASE_URL`·`NEXT_PUBLIC_SUPABASE_ANON_KEY` secrets 주입(비어 있으면 Supabase 비활성 빌드).
+- **개발 환경** — 루트 `.npmrc`에 `pm-on-fail=ignore`, `scripts/dev.mjs`가 레포 루트에서 pnpm을 실행하도록 정리(로컬 pnpm 버전 차이 완화).
+
+## 2026-12-11
+
+- **클라우드 계정 데이터 가져오기 숨김** — Supabase 로그인 모드에서는 JSON 가져오기 기능을 숨기고, 가져오기 확인 문구와 처리에서 클라우드 데이터 교체 안내·즉시 업로드를 제거했다. 로컬 모드의 JSON 가져오기는 유지한다.
+- **비밀번호 변경 절차** — 계정 설정에서 기존 비밀번호를 먼저 확인한 뒤 새 비밀번호와 확인값을 검증해 변경하도록 수정했다. 현재 비밀번호 인증 시 로그인 이메일을 사용하고, 인증된 계정이 현재 세션 계정과 일치하는지도 확인한다.
+- **비밀번호 찾기 안내** — 로그인 화면에 `kbhj0729@gmail.com` 문의 문구와 이메일 링크를 추가했다.
+- **웹 분석·태그 관리 기능 제거** — 웹 분석 태그 삽입 코드와 관련 환경 변수·배포 설정·CSP 허용 도메인·사용 안내를 제거했다.
 
 ## 공휴일 데이터 동기화
 

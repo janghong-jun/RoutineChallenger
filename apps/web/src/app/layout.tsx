@@ -1,15 +1,10 @@
 import type { Metadata } from 'next';
 import 'react-datepicker/dist/react-datepicker.css';
 import './globals.css';
-import {
-  GoogleTagManagerBody,
-  GoogleTagManagerLoader,
-} from '@/components/GoogleTagManagerInsert/GoogleTagManagerInsert';
 import { NativePlatformMarker } from '@/components/NativePlatformMarker';
 import { ReactFrameworkMarkerCleanup } from '@/components/ReactFrameworkMarkerCleanup';
 import { AuthProvider } from '@/providers/AuthProvider';
 import { getKoreaTodayDateString } from '@routine-challenger/core';
-import { getGtmContainerId } from '@/lib/analytics';
 import { ROUTINE_CHALLENGER_CSP } from '@/lib/contentSecurityPolicy';
 
 export const metadata: Metadata = {
@@ -24,7 +19,6 @@ export const viewport = {
 };
 
 const isProduction = process.env.NODE_ENV === 'production';
-const gtmContainerId = isProduction ? getGtmContainerId() : null;
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   const initialToday = getKoreaTodayDateString();
@@ -37,8 +31,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         )}
       </head>
       <body>
-        {gtmContainerId ? <GoogleTagManagerLoader gtmId={gtmContainerId} /> : null}
-        {gtmContainerId ? <GoogleTagManagerBody gtmId={gtmContainerId} /> : null}
         <NativePlatformMarker />
         <ReactFrameworkMarkerCleanup />
         <a href="#main-content" className="skip-link">
