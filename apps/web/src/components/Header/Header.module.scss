@@ -5,11 +5,7 @@
   padding-top: var(--rc-inset-top);
   background-color: var(--bg-surface-glass);
   border-bottom: 0.1rem solid var(--border-subtle);
-  -webkit-backdrop-filter: blur(1.2rem);
-
-  @supports (backdrop-filter: blur(1.2rem)) {
-    backdrop-filter: blur(1.2rem);
-  }
+  backdrop-filter: blur(0.3rem);
 }
 
 .inner {
