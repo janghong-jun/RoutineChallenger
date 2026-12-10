@@ -1,5 +1,17 @@
 import { isGoogleTagManagerConfigured } from './analytics';
 
+function getSupabaseConnectOrigin(): string | null {
+  const raw = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim();
+  if (!raw) {
+    return null;
+  }
+  try {
+    return new URL(raw).origin;
+  } catch {
+    return null;
+  }
+}
+
 /**
  * GitHub Pages·Capacitor WebView 공통 기본 CSP (정적 자산만 허용).
  * `next dev`에서는 React/Turbopack이 `eval`·HMR에 의존하므로 layout에서 production일 때만 메타로 적용한다.
@@ -9,6 +21,13 @@ function buildRoutineChallengerCsp(includeGoogleTagManager: boolean): string {
   const imgSrc = ["'self'", 'data:', 'blob:'];
   const connectSrc = ["'self'"];
   const frameSrc: string[] = [];
+
+  const supabaseOrigin = getSupabaseConnectOrigin();
+  if (supabaseOrigin) {
+    connectSrc.push(supabaseOrigin);
+    const wssOrigin = supabaseOrigin.replace(/^https:/, 'wss:');
+    connectSrc.push(wssOrigin);
+  }
 
   if (includeGoogleTagManager) {
     scriptSrc.push('https://www.googletagmanager.com');

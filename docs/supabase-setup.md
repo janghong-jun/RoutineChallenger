@@ -1,0 +1,129 @@
+# Supabase 인증 · DB 연동
+
+Routine Challenger 웹(`apps/web`)은 **환경 변수가 설정된 경우** Supabase Auth(이메일·비밀번호)와 PostgreSQL(JSON 스냅샷) 동기화를 사용합니다. 변수가 없으면 기존처럼 **로그인 없이 IndexedDB만** 사용합니다.
+
+## 1. Supabase 프로젝트
+
+1. [Supabase](https://supabase.com)에서 프로젝트 생성
+2. **Authentication → Providers → Email** 활성화
+3. **Authentication → URL Configuration**에 로컬 개발 URL 추가  
+   - `http://localhost:3000/**` (또는 GitHub Pages 배포 URL)
+
+## 2. DB 테이블 및 RLS
+
+### 실행 방법
+
+1. Supabase 대시보드에서 **`.env`의 URL과 같은 프로젝트`**를 선택했는지 확인합니다.  
+   (예: `https://glambajsxwdwuxojqmei.supabase.co` → 그 프로젝트 이름)
+2. 왼쪽 **SQL Editor** → **New query**
+3. 아래 SQL **전체**를 붙여넣기 → **Run** (또는 Ctrl+Enter)
+4. 하단에 **Success** / 오류 없음 확인
+5. 왼쪽 **Table Editor** → `user_app_snapshots` 테이블이 보이면 완료
+6. 브라우저에서 앱 **새로고침** → 루틴 변경 후 잠시 기다리면 자동 동기화됨(데이터 관리 → **지금 동기화**로 수동 확인 가능)
+
+정책을 다시 만들 때 오류가 나지 않도록, 아래 스크립트는 **여러 번 실행해도** 됩니다.
+
+```sql
+create table if not exists public.user_app_snapshots (
+  user_id uuid primary key references auth.users (id) on delete cascade,
+  snapshot jsonb not null,
+  updated_at timestamptz not null default now()
+);
+
+alter table public.user_app_snapshots enable row level security;
+
+drop policy if exists "snapshots_select_own" on public.user_app_snapshots;
+drop policy if exists "snapshots_insert_own" on public.user_app_snapshots;
+drop policy if exists "snapshots_update_own" on public.user_app_snapshots;
+drop policy if exists "snapshots_delete_own" on public.user_app_snapshots;
+
+create policy "snapshots_select_own"
+  on public.user_app_snapshots
+  for select
+  using (auth.uid() = user_id);
+
+create policy "snapshots_insert_own"
+  on public.user_app_snapshots
+  for insert
+  with check (auth.uid() = user_id);
+
+create policy "snapshots_update_own"
+  on public.user_app_snapshots
+  for update
+  using (auth.uid() = user_id)
+  with check (auth.uid() = user_id);
+
+create policy "snapshots_delete_own"
+  on public.user_app_snapshots
+  for delete
+  using (auth.uid() = user_id);
+```
+
+### 여전히「테이블이 없습니다」가 나올 때
+
+- SQL Editor **Run** 결과에 빨간 오류가 있었는지 확인합니다.
+- `apps/web/.env.local`의 `NEXT_PUBLIC_SUPABASE_URL`이 **SQL을 실행한 그 프로젝트 URL**과 같은지 확인합니다.
+- **API 키**는 Settings → API → **anon public** (`eyJ…` JWT)를 사용합니다.
+
+## 3. 환경 변수
+
+`apps/web/.env.local` (Git 제외):
+
+```env
+NEXT_PUBLIC_SUPABASE_URL=https://xxxx.supabase.co
+NEXT_PUBLIC_SUPABASE_ANON_KEY=eyJ...
+```
+
+- **Project Settings → API → anon public** (legacy **JWT**, `eyJ…`로 시작) 키를 권장합니다.
+- `sb_publishable_…` 키만 넣었을 때 REST(테이블) 호출이 실패하면 anon JWT로 바꿔 보세요.
+- **service_role** 키는 클라이언트에 넣지 마세요.
+- GitHub Pages CI에서도 동일 이름의 **Repository secrets**를 빌드 시 주입해야 프로덕션에서 인증·동기화가 켜집니다.
+
+## 4. IndexedDB와 클라우드
+
+Supabase를 켠 모드에서는 **정본이 계정(`user_id`)에 묶인 클라우드 스냅샷**입니다.  
+브라우저 **IndexedDB는 실행 속도·오프라인용 캐시**로만 쓰이며, 다른 계정으로 로그인하면 로컬 캐시를 비운 뒤 해당 계정 클라우드 데이터를 가져옵니다.
+
+## 5. 동작 요약
+
+| 시점 | 동작 |
+|------|------|
+| 앱 진입 | 로그인 화면( Supabase 설정 시 ) |
+| 로그인 직후 | 계정 클라우드 ↔ 로컬 캐시 동기화 (`updated_at` 기준) |
+| 사용 중 | Redux 변경 후 **약 2.5초 디바운스**로 클라우드 업로드, 탭 숨김·**로그아웃** 시 즉시 업로드 |
+| 데이터 관리 모달 | **비밀번호 변경**, **지금 동기화**(수동), 로그아웃 (JSON 내보내기·가져오기는 **비표시**) |
+| 로그아웃 | 스냅샷 업로드 후 세션·로컬 계정 스코프 초기화 |
+
+`apps/auth` Vite 데모는 동일 Supabase 프로젝트로 인증만 따로 검증할 때 사용할 수 있습니다. 일상 개발은 `pnpm dev` → `apps/web` 한 곳에서 로그인·앱·DB 동기화가 이어집니다.
+
+## 6. GitHub Pages 배포
+
+웹은 `output: 'export'` 정적 빌드 후 **GitHub Pages**에 올립니다(`GITHUB_PAGES=true`, `basePath` `/RoutineChallenger`).
+
+### 배포 후 동작
+
+- 빌드 시점에 `NEXT_PUBLIC_SUPABASE_*`가 **번들에 포함**됩니다. 런타임 서버는 없습니다.
+- Secrets가 **비어 있으면** 배포본도 예전처럼 **로그인 없이 IndexedDB만** 동작합니다.
+- Secrets를 넣으면 배포 URL에서도 **로그인 → 클라우드 동기화**가 켜집니다.
+
+### GitHub Actions Secrets (Repository → Settings → Secrets and variables → Actions)
+
+| Secret | 값 |
+|--------|-----|
+| `NEXT_PUBLIC_SUPABASE_URL` | Project URL |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | anon public (JWT) |
+
+`main` push 시 `.github/workflows/deploy.yml`의 **Build web app** 단계에서 위 값이 주입됩니다.
+
+### Supabase Auth URL (프로덕션)
+
+**Authentication → URL Configuration**에 배포 주소를 추가합니다.
+
+- Site URL: `https://<GitHub 사용자명>.github.io/RoutineChallenger/`
+- Redirect URLs: `https://<GitHub 사용자명>.github.io/RoutineChallenger/**`
+
+(저장소 이름·Pages URL이 다르면 실제 Pages 주소에 맞춥니다.)
+
+### CSP
+
+production 빌드 시 `NEXT_PUBLIC_SUPABASE_URL` origin이 **Content-Security-Policy `connect-src`**에 포함됩니다(`apps/web/src/lib/contentSecurityPolicy.ts`).

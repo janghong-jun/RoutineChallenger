@@ -1,17 +1,24 @@
 import { spawn } from 'node:child_process';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 
+const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const url = 'http://localhost:3000';
-const pnpmCommand = process.platform === 'win32' ? 'pnpm.cmd' : 'pnpm';
 
+const turboArgs = ['exec', 'turbo', 'run', 'dev', '--filter=web', '--ui=stream'];
+
+/** Windows는 cmd에서 pnpm.cmd 호출, 그 외는 PATH의 pnpm (루트 .npmrc의 pm-on-fail 적용) */
 const devProcess =
   process.platform === 'win32'
-    ? spawn(
-        process.env.ComSpec || 'cmd.exe',
-        ['/d', '/s', '/c', 'pnpm.cmd exec turbo run dev --filter=web --ui=stream'],
-        { stdio: 'inherit' }
-      )
-    : spawn(pnpmCommand, ['exec', 'turbo', 'run', 'dev', '--filter=web', '--ui=stream'], {
+    ? spawn(process.env.ComSpec || 'cmd.exe', ['/d', '/s', '/c', 'pnpm.cmd', ...turboArgs], {
+        cwd: repoRoot,
         stdio: 'inherit',
+        env: process.env,
+      })
+    : spawn('pnpm', turboArgs, {
+        cwd: repoRoot,
+        stdio: 'inherit',
+        env: process.env,
       });
 
 let opened = false;

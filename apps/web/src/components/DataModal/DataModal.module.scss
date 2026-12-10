@@ -178,3 +178,66 @@
 [data-theme='dark'] .dataActionReset:hover:not(:disabled) {
   color: #fff;
 }
+
+/* rem 기준: 계정·클라우드 블록에서 1rem = 10px */
+.cloudSection {
+  margin-bottom: 2rem;
+  padding-bottom: 2rem;
+  font-size: 10px;
+  border-bottom: 0.1rem solid var(--border-subtle);
+}
+
+.cloudSectionOnly {
+  margin-bottom: 0;
+  padding-bottom: 0;
+  border-bottom: none;
+}
+
+.cloudEmail {
+  margin: 0 0 1.2rem;
+  font-size: 1.4rem;
+  line-height: 1.4;
+  color: var(--text-secondary);
+  word-break: break-all;
+}
+
+.cloudEmailLabel {
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.passwordForm {
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+  margin-top: 1.6rem;
+}
+
+.passwordTitle {
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.passwordLabel {
+  font-size: 1.3rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.passwordInput {
+  width: 100%;
+  padding: 0.8rem 1rem;
+  font-family: inherit;
+  font-size: 1.5rem;
+  color: var(--text-primary);
+  background: var(--bg-canvas);
+  border: 0.1rem solid var(--border-medium);
+  border-radius: 0.8rem;
+
+  &:focus-visible {
+    outline: 0.2rem solid var(--accent);
+    outline-offset: 0.1rem;
+  }
+}

@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import { useAppSelector } from '@routine-challenger/store';
 import { Icon, getTitleIconName } from '@routine-challenger/ui';
+import { useAuth } from '@/providers/AuthProvider';
 import styles from './Header.module.scss';
 
 interface HeaderProps {
@@ -17,6 +18,7 @@ export const Header: React.FC<HeaderProps> = ({
   onOpenNotificationSettings,
 }) => {
   const { totalExp, selectedTitleId, titles, currentStreak } = useAppSelector(state => state.user);
+  const { configured: supabaseOn } = useAuth();
   const [theme, setTheme] = useState<'dark' | 'light'>('light');
 
   useEffect(() => {
@@ -110,7 +112,11 @@ export const Header: React.FC<HeaderProps> = ({
             type="button"
             className={styles.themeButton}
             onClick={onOpenDataModal}
-            aria-label="JSON 데이터 관리 열기. 내보내기 및 가져오기"
+            aria-label={
+              supabaseOn
+                ? '계정 및 클라우드 데이터 관리 열기'
+                : 'JSON 데이터 관리 열기. 내보내기 및 가져오기'
+            }
           >
             <Icon name="save" size={18} />
           </button>

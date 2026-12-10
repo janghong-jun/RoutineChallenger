@@ -1,5 +1,14 @@
 # Routine Challenger — 업데이트 이력
 
+## 2026-12-10
+
+- **Supabase 인증 · 클라우드 동기화 (웹)** — `apps/web`에 이메일·비밀번호 로그인(`AuthProvider`), 계정별 JSON 스냅샷 테이블 `user_app_snapshots`, 로그인 시 클라우드↔로컬 캐시 병합을 추가했다. 환경 변수 `NEXT_PUBLIC_SUPABASE_URL`·`NEXT_PUBLIC_SUPABASE_ANON_KEY`가 있을 때만 활성화되며, 없으면 기존처럼 로그인 없이 IndexedDB만 사용한다. 설정·SQL·배포는 `docs/supabase-setup.md`.
+- **자동 클라우드 동기화** — 로그인 후 Redux 상태 변경 시 약 2.5초 디바운스로 Supabase에 업로드하고, 탭 숨김·로그아웃 시 즉시 업로드한다(`cloudAutoSync.ts`). 실패 시 데이터 관리 모달에 안내하며 **지금 동기화**로 수동 재시도할 수 있다.
+- **계정 · 데이터 UI** — Supabase 모드에서 JSON 내보내기·가져오기·초기화는 숨기고, 계정 이메일·비밀번호 변경·로그아웃만 제공한다. 헤더 저장 아이콘 안내 문구를 클라우드 모드에 맞게 변경했다.
+- **인증 데모 앱** — `apps/auth`(Vite)는 Supabase 인증 단독 검증용으로 유지한다. 일반 사용은 `pnpm dev`의 메인 웹(3000)만 쓰면 된다.
+- **GitHub Pages CI** — `deploy.yml` 빌드에 `NEXT_PUBLIC_SUPABASE_URL`·`NEXT_PUBLIC_SUPABASE_ANON_KEY` secrets 주입(비어 있으면 Supabase 비활성 빌드).
+- **개발 환경** — 루트 `.npmrc`에 `pm-on-fail=ignore`, `scripts/dev.mjs`가 레포 루트에서 pnpm을 실행하도록 정리(로컬 pnpm 버전 차이 완화).
+
 ## 2026-11-30
 
 - Android 하단 시스템 영역 처리 개선 - 네이티브에서 투명 시스템 바와 상태바·노치 인셋을 처리하고, 내비게이션 바·키보드 영역을 보정한다. 웹은 상단·좌우 인셋을 처리하며 하단 인셋 중복 보정을 하지 않는다.

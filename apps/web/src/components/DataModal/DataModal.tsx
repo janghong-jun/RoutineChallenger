@@ -13,6 +13,10 @@ import type { AppDataSnapshot } from '@routine-challenger/types';
 import { useModalAccessibility } from '@/hooks/useModalAccessibility';
 import { exportJsonFile } from '@/lib/exportJsonFile';
 import { markInitialSeedLoaded } from '@/lib/initialDataSeed';
+import { flushCloudSyncNow } from '@/lib/supabase/cloudAutoSync';
+import { CLOUD_SYNC_WARNING_KEY } from '@/lib/supabase/userDataSync';
+import { useAuth } from '@/providers/AuthProvider';
+import { ChangePasswordForm } from './ChangePasswordForm';
 import styles from './DataModal.module.scss';
 
 interface DataModalProps {
@@ -31,8 +35,13 @@ const EMPTY_SNAPSHOT: AppDataSnapshot = {
 };
 
 export const DataModal: React.FC<DataModalProps> = ({ onClose }) => {
+  const { configured: supabaseOn, session, email, signOutAndSync } = useAuth();
+  const showLocalJsonBackup = !supabaseOn;
+  const modalTitle = supabaseOn ? '계정 · 데이터' : 'JSON 데이터 관리';
   const dialogRef = useRef<HTMLDivElement>(null);
-  const [status, setStatus] = useState('');
+  const [status, setStatus] = useState(() =>
+    typeof window !== 'undefined' ? (sessionStorage.getItem(CLOUD_SYNC_WARNING_KEY) ?? '') : ''
+  );
   const [busy, setBusy] = useState(false);
 
   useModalAccessibility(true, dialogRef, onClose);
@@ -86,7 +95,7 @@ export const DataModal: React.FC<DataModalProps> = ({ onClose }) => {
 
       const { snapshot } = validation;
       const reflectionCount = snapshot.dailyReflections?.length ?? 0;
-      const confirmationMessage = `루틴 ${snapshot.routines.length}개, 실천 기록 ${snapshot.records.length}개, 경험치 내역 ${snapshot.expHistory.length}개, 하루 소감 ${reflectionCount}개를 가져올까요? 현재 브라우저의 IndexedDB 데이터는 이 파일 내용으로 교체됩니다.`;
+      const confirmationMessage = `루틴 ${snapshot.routines.length}개, 실천 기록 ${snapshot.records.length}개, 경험치 내역 ${snapshot.expHistory.length}개, 하루 소감 ${reflectionCount}개를 가져올까요? 현재 브라우저 저장소 데이터는 이 파일 내용으로 교체됩니다.`;
 
       if (!window.confirm(confirmationMessage)) {
         return;
@@ -102,6 +111,35 @@ export const DataModal: React.FC<DataModalProps> = ({ onClose }) => {
     } finally {
       setBusy(false);
       event.target.value = '';
+    }
+  };
+
+  const handleSyncNow = async () => {
+    if (!session?.user.id) {
+      return;
+    }
+    setBusy(true);
+    setStatus('');
+    try {
+      await flushCloudSyncNow(session.user.id);
+      setStatus('클라우드와 동기화했습니다.');
+    } catch (error) {
+      setStatus(error instanceof Error ? error.message : '동기화에 실패했습니다.');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const handleSignOut = async () => {
+    setBusy(true);
+    setStatus('');
+    try {
+      await signOutAndSync();
+      setStatus('로그아웃했습니다.');
+      window.location.reload();
+    } catch (error) {
+      setStatus(error instanceof Error ? error.message : '로그아웃에 실패했습니다.');
+      setBusy(false);
     }
   };
 
@@ -141,12 +179,12 @@ export const DataModal: React.FC<DataModalProps> = ({ onClose }) => {
       >
         <div className={styles.header}>
           <h2 className={styles.title} id="data-modal-title">
-            JSON 데이터 관리
+            {modalTitle}
           </h2>
           <button
             type="button"
             className={styles.closeButton}
-            aria-label="JSON 데이터 관리 창 닫기"
+            aria-label={`${modalTitle} 창 닫기`}
             onClick={onClose}
           >
             <Icon name="x" size={18} />
@@ -155,47 +193,89 @@ export const DataModal: React.FC<DataModalProps> = ({ onClose }) => {
 
         <div className={styles.body}>
           <p className={styles.description} id="data-modal-description">
-            루틴·실천·경험치·타이틀은 이 브라우저 IndexedDB에 저장됩니다. <strong>내보내기</strong>
-            로 백업하고, <strong>가져오기</strong>로 복원하거나, <strong>초기화</strong>로 전부 지울
-            수 있습니다. 초기화 후에는 빈 상태로 시작하며, 처음 앱을 쓸 때만 기본 샘플 JSON이 한 번
-            로드됩니다.
+            {supabaseOn ? (
+              <>
+                루틴·경험치는 로그인 계정의 <strong>클라우드</strong>에 <strong>자동 동기화</strong>
+                됩니다(변경 후 약 2.5초, 탭 전환·로그아웃 시 즉시). 다른 기기에서 같은 계정으로
+                로그인하면 이어서 사용할 수 있습니다.
+              </>
+            ) : (
+              <>
+                루틴·실천·경험치·타이틀은 이 브라우저 IndexedDB에 저장됩니다.{' '}
+                <strong>내보내기</strong>로 백업하고, <strong>가져오기</strong>로 복원하거나,{' '}
+                <strong>초기화</strong>로 전부 지울 수 있습니다.
+              </>
+            )}
           </p>
 
-          <div className={styles.actionGroup}>
-            <button
-              type="button"
-              className={`${styles.dataAction} ${styles.dataActionExport}`}
-              onClick={handleExport}
-              disabled={busy}
+          {supabaseOn && session && (
+            <section
+              className={`${styles.cloudSection} ${styles.cloudSectionOnly}`}
+              aria-label="계정 및 클라우드"
             >
-              내보내기
-            </button>
+              <p className={styles.cloudEmail}>
+                <span className={styles.cloudEmailLabel}>로그인 계정 </span>
+                {email ?? '이메일 없음'}
+              </p>
+              <div className={styles.actionGroup}>
+                <button
+                  type="button"
+                  className={`${styles.dataAction} ${styles.dataActionImport}`}
+                  onClick={() => void handleSyncNow()}
+                  disabled={busy}
+                >
+                  지금 동기화
+                </button>
+                <button
+                  type="button"
+                  className={`${styles.dataAction} ${styles.dataActionReset}`}
+                  onClick={() => void handleSignOut()}
+                  disabled={busy}
+                >
+                  로그아웃
+                </button>
+              </div>
+              <ChangePasswordForm disabled={busy} onStatus={setStatus} onBusyChange={setBusy} />
+            </section>
+          )}
 
-            <label
-              className={`${styles.dataAction} ${styles.dataActionImport}`}
-              htmlFor="routine-data-import"
-              aria-disabled={busy}
-            >
-              가져오기
-              <input
-                id="routine-data-import"
-                type="file"
-                accept=".json,application/json"
-                aria-label="가져올 JSON 백업 파일 선택"
-                onChange={handleImport}
+          {showLocalJsonBackup && (
+            <div className={styles.actionGroup}>
+              <button
+                type="button"
+                className={`${styles.dataAction} ${styles.dataActionExport}`}
+                onClick={handleExport}
                 disabled={busy}
-              />
-            </label>
+              >
+                내보내기
+              </button>
 
-            <button
-              type="button"
-              className={`${styles.dataAction} ${styles.dataActionReset}`}
-              onClick={() => void handleReset()}
-              disabled={busy}
-            >
-              초기화
-            </button>
-          </div>
+              <label
+                className={`${styles.dataAction} ${styles.dataActionImport}`}
+                htmlFor="routine-data-import"
+                aria-disabled={busy}
+              >
+                가져오기
+                <input
+                  id="routine-data-import"
+                  type="file"
+                  accept=".json,application/json"
+                  aria-label="가져올 JSON 백업 파일 선택"
+                  onChange={handleImport}
+                  disabled={busy}
+                />
+              </label>
+
+              <button
+                type="button"
+                className={`${styles.dataAction} ${styles.dataActionReset}`}
+                onClick={() => void handleReset()}
+                disabled={busy}
+              >
+                초기화
+              </button>
+            </div>
+          )}
 
           {status && (
             <p className={styles.status} role="status" aria-live="polite" aria-atomic="true">

@@ -7,7 +7,7 @@ import {
 } from '@/components/GoogleTagManagerInsert/GoogleTagManagerInsert';
 import { NativePlatformMarker } from '@/components/NativePlatformMarker';
 import { ReactFrameworkMarkerCleanup } from '@/components/ReactFrameworkMarkerCleanup';
-import { StoreProvider } from '@/providers/StoreProvider';
+import { AuthProvider } from '@/providers/AuthProvider';
 import { getKoreaTodayDateString } from '@routine-challenger/core';
 import { getGtmContainerId } from '@/lib/analytics';
 import { ROUTINE_CHALLENGER_CSP } from '@/lib/contentSecurityPolicy';
@@ -44,7 +44,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <a href="#main-content" className="skip-link">
           본문 바로가기
         </a>
-        <StoreProvider initialToday={initialToday}>{children}</StoreProvider>
+        <AuthProvider initialToday={initialToday}>{children}</AuthProvider>
       </body>
     </html>
   );
