@@ -52,7 +52,6 @@ export const NotificationSettingsModal: React.FC<NotificationSettingsModalProps>
   onReminderTimeChange,
   onAddReminderTime,
   onRemoveReminderTime,
-  onTest,
   onOpenAppSettings,
   onOpenExactAlarmSettings,
 }) => {

@@ -28,13 +28,7 @@ import {
   profileWithExp,
 } from '@routine-challenger/core';
 import { getStorageContainer } from '@routine-challenger/storage';
-import {
-  CategoryBadge,
-  DifficultyBadge,
-  ExpBadge,
-  Icon,
-  resolveRoutineIconName,
-} from '@routine-challenger/ui';
+import { DifficultyBadge, ExpBadge, Icon, resolveRoutineIconName } from '@routine-challenger/ui';
 import styles from './RoutineCard.module.scss';
 
 interface RoutineCardProps {
