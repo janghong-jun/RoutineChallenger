@@ -127,3 +127,14 @@ Supabase를 켠 모드에서는 **정본이 계정(`user_id`)에 묶인 클라�
 ### CSP
 
 production 빌드 시 `NEXT_PUBLIC_SUPABASE_URL` origin이 **Content-Security-Policy `connect-src`**에 포함됩니다(`apps/web/src/lib/contentSecurityPolicy.ts`).
+
+### 배포했는데 예전 화면(로그인 없음)만 보일 때
+
+코드는 올라갔지만 **빌드 시 Supabase Secrets가 비어 있으면** 배포본도 로그인 없이 IndexedDB만 동작합니다. (의도된 폴백)
+
+1. GitHub **Settings → Secrets → Actions**에 `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`가 있는지 확인
+2. Secrets를 **추가·수정한 뒤** 반드시 **다시 빌드** (Actions → CI and Deploy → **Re-run all jobs**, 또는 빈 커밋 push)
+3. 배포 후 페이지에서 **보기 소스** → `Content-Security-Policy`에 `https://xxxx.supabase.co`가 **connect-src**에 있으면 성공
+4. 시크릿 창 또는 **Ctrl+F5**로 캐시 없이 열기
+
+로컬 `apps/web/.env.local`만 있고 Secrets가 없으면 **GitHub Pages에는 키가 전달되지 않습니다.**
