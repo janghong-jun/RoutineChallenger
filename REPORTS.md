@@ -1,6 +1,6 @@
 # Routine Challenger — 작업 이력
 
-최종 갱신: **2026-12-08**
+최종 갱신: **2026-12-11**
 
 상세 기획·스택·Phase 로드맵은 [`AGENTS.md`](./AGENTS.md), 실행 방법은 [`README.md`](./README.md).
 패치·업데이트 이력은 [`docs/updates.md`](./docs/updates.md) 한 파일에 날짜별로 누적 관리한다.
@@ -16,6 +16,7 @@
 | 5 | 통계·차트·JSON 백업 | 완료 |
 | 6 | Vitest·CI·Pages 배포 | 완료 |
 | 7 | Capacitor APK (Pages WebView) | 1차 완료 |
+| 선택 확장 | Supabase Auth·계정별 클라우드 스냅샷 동기화 | 웹 구현 완료 (환경 변수 설정 시 활성) |
 
 ## 시간순 요약
 
@@ -131,6 +132,24 @@
 - Android Gradle Wrapper를 8.9로 맞추고 JDK 21·AGP 8.7.2 빌드 구성을 문서화
 - 올 타이틀 데모 JSON과 생성 스크립트를 스키마 4로 갱신하고, 가져오기 검증 테스트 추가
 - 상세: [`docs/updates.md`](./docs/updates.md#2026-12-08), Android 빌드: [`docs/capacitor-android.md`](./docs/capacitor-android.md)
+
+### 2026-12-10 (Supabase 인증·클라우드 동기화)
+
+- 웹에 선택적 이메일·비밀번호 인증과 계정별 `user_app_snapshots` 클라우드 스냅샷을 추가. 환경 변수가 없으면 기존 IndexedDB 로컬 모드로 동작
+- 로그인 시 계정별 IndexedDB 캐시와 클라우드 스냅샷을 비교·복원하고, Redux 변경 시 디바운스 업로드 및 탭 숨김·로그아웃 시 업로드
+- Supabase 모드의 계정·데이터 UI, 비밀번호 관리, 수동 동기화를 추가하고 Pages CI에서 Supabase 공개 환경 변수를 빌드 시 주입
+- 인증 단독 검증용 Vite 앱은 `apps/auth`; 일반 사용은 `apps/web`
+- 설정 및 SQL: [`docs/supabase-setup.md`](./docs/supabase-setup.md)
+
+### 2026-12-11 (인증·모바일 웹 보강)
+
+- Supabase 계정 모드에서 JSON 데이터 가져오기·초기화 경로를 제한하고, 비밀번호 변경·찾기 흐름을 별도 모달로 정리
+- 로그인 화면에 자동 로그인 선택을 추가: 기본은 브라우저 재시작 후 유지, 해제하면 탭 세션 저장소 사용
+- 웹 분석 태그와 관련 설정을 제거
+- Android 휴대전화 브라우저에 최신 공개 APK 다운로드 배너를 추가. 콘텐츠 폭에 맞춰 표시하고 다운로드 버튼·닫기 아이콘을 배치하며, Capacitor 앱·iOS·데스크톱에는 표시하지 않음
+- 설정 아이콘을 공용 `Icon` SVG의 경로로 교체해 크기·stroke 스타일을 공용 바깥 SVG에서 처리
+- 현재 Gradle Wrapper 설정은 9.7.1, AGP는 8.7.2다. 이 조합의 빌드 호환성은 확인되지 않았고 Android 문서에는 기존 8.9 안내가 남아 있다.
+- 상세 업데이트: [`docs/updates.md`](./docs/updates.md#2026-12-11)
 
 ## 알림 기능 현황
 

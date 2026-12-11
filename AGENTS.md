@@ -16,38 +16,38 @@ Routine Challenger는 사용자의 자기관리 및 습관 형성을 지원하�
 
 ### Web
 
-- React
-- Next.js
-- TypeScript
-- Redux Toolkit
-- SCSS / CSS Modules
-- Apache ECharts
-- IndexedDB
+- React 19.3
+- Next.js 16.4.6 (App Router, static export)
+- TypeScript 5.x (strict)
+- Redux Toolkit 2.15.x / React-Redux 9.3.x
+- SCSS / CSS Modules (Sass 1.108.x)
+- Apache ECharts 6.1 / echarts-for-react 3.1
+- IndexedDB (`idb` 8.0.4)
+- Supabase JS 2.120.x: 환경 변수가 있을 때만 이메일 인증·계정별 JSON 스냅샷 동기화
 
 ### Android (Capacitor)
 
-- Capacitor 7 (`apps/capacitor`)
+- Capacitor 7 (`apps/capacitor`, 현재 패키지 7.4.x)
 - GitHub Pages URL WebView (기본) 또는 정적 `webDir` 번들
 - APK 빌드·서명·배포는 Android Studio에서 수행
 - 앱 데이터: WebView 내 **IndexedDB** (웹과 동일 출처·스키마)
-- 향후 로컬 알림·푸시는 Capacitor 플러그인 검토 (9장)
+- 로컬 알림: `@capacitor/local-notifications` 7.0.7
+- 서버/FCM 앱 푸시는 현재 미구현이며 향후 확장 항목
 
 ### Development
 
-- pnpm
-- Turborepo
-- Vitest
-- ESLint
-- Prettier
+- pnpm 11.1.3 / Turborepo 2.11.x
+- Vitest 5.1.x (현재 `packages/core` 단위 테스트)
+- ESLint 9 / Prettier 3.10.x
 - Git
 - Visual Studio Code
 
 ### Deployment
 
 - GitHub
-- GitHub Actions
+- GitHub Actions (CI Node.js 22)
 - GitHub Pages
-- Android Studio / Gradle (Android 개발 단계에서 설치)
+- Android Studio / Gradle (Capacitor APK 로컬 빌드)
 
 ## 3. 비용 및 운영 제한
 
@@ -57,8 +57,9 @@ Routine Challenger는 사용자의 자기관리 및 습관 형성을 지원하�
 - 유료 API 사용 금지
 - 유료 모바일 빌드 서비스 사용 금지
 - 별도 백엔드 서버 구축 금지
-- 초기에는 사용자 인증 및 서버 동기화 제외
-- 데이터는 기기 로컬에 저장
+- Supabase Auth·PostgreSQL 동기화는 환경 변수로 활성화하는 선택 기능이며, 무료 요금제 범위에서만 사용한다.
+- Supabase 설정이 없으면 계정 없이 IndexedDB 로컬 저장만 사용한다.
+- 웹 앱 자체에 서버 런타임을 추가하지 않는다. GitHub Pages 정적 웹에서 외부 Supabase API를 호출하는 선택 구성만 허용한다.
 - 웹은 GitHub Pages를 통해 배포
 - Android APK는 Android Studio를 이용해 로컬에서 빌드·서명·배포
 - 무료 라이브러리와 오픈소스 우선 사용
@@ -186,7 +187,7 @@ Routine Challenger는 사용자의 자기관리 및 습관 형성을 지원하�
   - **진입·새로 고침**: 오늘 화면이고 미완료 루틴이 있으면 세션당 1회 토스트
   - **예약 알림**(설정에서 켬): 한국 시간 기준 선택 시각에, **브라우저 탭이 열려 있고** 오늘·미완료가 있을 때 토스트 (시각당 1회). 알림 시각·사용 여부는 `localStorage`(`rc_local_notification_preferences`)에 저장하며 Android 앱과 같은 키·형식을 공유한다
 - Android(Capacitor)는 **로컬 알림**(백그라운드·탭 닫힘 시에도 기기 알림). 상세는 `docs/capacitor-android.md`
-- **서버/FCM 푸시**는 초기 범위 밖이며, 향후 확장(9장)에서 DB 연동과 함께 **앱 푸시**만 검토한다
+- **서버/FCM 푸시**는 현재 미구현이며, 향후 확장(9장)에서 Android **앱 푸시**만 검토한다
 
 ### 4-7. 하루 소감 (일별 회고)
 
@@ -248,22 +249,21 @@ Android(Capacitor WebView)에서는 웹과 같이 echarts-for-react로 ECharts�
 ### 공통 정책
 
 - 테마 설정은 브라우저 localStorage에 저장한다.
-- 루틴, 실천 기록, 경험치, 타이틀, 휴일, **하루 소감** 등 웹 앱 데이터는 IndexedDB에 저장한다.
+- 로컬 모드의 루틴·실천 기록·경험치·타이틀·휴일·하루 소감은 IndexedDB에 저장한다.
+- Supabase 설정 모드에서는 계정별 클라우드 JSON 스냅샷이 정본이며 IndexedDB는 로컬 캐시로 사용한다. 로그인 시 계정별 캐시를 분리하고 클라우드·로컬 스냅샷을 동기화한다.
+- Supabase 인증과 클라우드 동기화는 `NEXT_PUBLIC_SUPABASE_URL` 및 `NEXT_PUBLIC_SUPABASE_ANON_KEY`가 설정된 경우에만 활성화한다. 별도 앱 서버는 두지 않는다.
+- 로그인 화면의 자동 로그인 선택은 세션 저장소를 제어한다. 선택 시 `localStorage`, 해제 시 `sessionStorage`를 사용하며 기본값은 기존 동작과 같이 선택 상태다.
+- IndexedDB 데이터베이스 버전은 현재 5이며, JSON 백업 스키마 버전 4와 별도로 관리한다.
 - 알림 시각·자동 알림 사용 여부(웹 토스트·Android 로컬 알림 공통 설정)는 `localStorage`에 저장한다.
 - GitHub API나 Git에 앱 사용자 데이터를 저장하지 않는다.
-- JSON 내보내기와 가져오기 기능을 제공한다.
-- 가져오기 전 JSON 형식과 스키마 버전을 검증하고 사용자 확인을 받는다.
+- 로컬 모드에서는 JSON 내보내기·가져오기를 제공한다. Supabase 계정 모드에서는 JSON 내보내기·가져오기·초기화를 제공하지 않는다.
+- JSON을 가져오는 경로는 형식·스키마 검증 후 사용자 확인을 받는다.
+- 백업 스키마는 현재 4이며 구 스키마 마이그레이션과 입력 검증을 유지한다.
 - IndexedDB가 비어 있을 때만 로컬 초기 데이터 JSON을 1회 불러올 수 있다.
 - 웹과 Android에서 공통 데이터 구조 유지
-- JSON 데이터 내보내기 기능 제공
-- JSON 데이터 가져오기 기능 제공
-- 가져오기 전 데이터 유효성 검사
-- 가져오기 전 사용자 확인
 - 데이터 구조 버전(schema version) 관리
 - 추후 데이터 구조 변경에 대비한 마이그레이션 고려
-- 초기에는 기기 간 데이터 동기화 기능 제외
-
-향후 서버 연동이 가능하도록 저장소 인터페이스와 비즈니스 로직을 분리한다.
+- 저장소 Repository와 비즈니스 로직을 분리해 IndexedDB 접근을 UI에서 직접 처리하지 않는다.
 
 ## 6. 아키텍처
 
@@ -272,6 +272,8 @@ Android(Capacitor WebView)에서는 웹과 같이 echarts-for-react로 ECharts�
 ```text
 routine-challenger/
 ├── apps/
+│   ├── auth/
+│   │   └── Supabase 인증 검증용 Vite 데모
 │   ├── web/
 │   │   └── Next.js
 │   └── capacitor/
@@ -286,7 +288,7 @@ routine-challenger/
 │   │   └── Redux Toolkit
 │   ├── storage/
 │   │   ├── indexeddb/
-│   │   └── sqlite/
+│   │   └── sqlite/ (인터페이스 초안, 현재 구현되지 않음)
 │   └── ui/
 │       └── 공통 UI 요소 (필요한 범위에서만 공유)
 │
@@ -412,17 +414,17 @@ routine-challenger/
 
 GitHub Pages 배포는 Next.js 정적 내보내기(output: 'export')를 기준으로 한다.
 
-따라서 초기 웹 버전은 서버 실행이 필요한 기능 없이 동작하도록 구현한다.
+Next.js 서버 런타임은 필요하지 않다. Supabase 환경 변수를 설정한 배포본만 브라우저에서 외부 Supabase Auth·DB API를 사용하며, 변수가 없으면 로컬 IndexedDB 모드로 동작한다.
 
 ### Phase 7. Android 확장
 
 웹 버전의 주요 기능이 완성된 후 진행한다.
 
-**Capacitor APK**(`apps/capacitor` · `docs/capacitor-android.md`)는 GitHub Pages URL WebView로 **1차 완료**다.
+**Capacitor APK**(`apps/capacitor` · `docs/capacitor-android.md`)는 GitHub Pages URL WebView와 로컬 알림을 포함해 **1차 완료**다.
 
-유지·보강 예: 아이콘·스플래시·safe-area, JSON 공유 내보내기, (선택) `webDir` 오프라인 번들, 로컬 알림 플러그인.
+유지·보강 예: 아이콘·스플래시·safe-area, JSON 공유 내보내기, (선택) `webDir` 오프라인 번들.
 
-Android 빌드: JDK 21, `apps/capacitor/android`에서 Gradle. 상세는 `docs/capacitor-android.md`.
+Android 빌드: JDK 21, Android Studio, AGP 8.7.2. 현재 Gradle Wrapper는 9.7.1이며, Android 문서의 8.9 안내와 일치하지 않으므로 Android 빌드 전 호환 버전을 확인한다.
 
 GitHub Pages 웹은 Android 휴대전화 브라우저 접속 시 최신 공개 APK 다운로드 안내를 표시한다. Capacitor 앱·iOS·데스크톱에는 표시하지 않으며, APK 설치는 사용자가 직접 진행한다.
 
@@ -449,14 +451,13 @@ GitHub Pages 웹은 Android 휴대전화 브라우저 접속 시 최신 공개 A
 
 ## 9. 향후 확장
 
-초기 개발 범위에는 포함하지 않는다. 웹·Android 핵심 기능이 안정화된 뒤 **아래 두 가지만** 진행한다.
+선택적 Supabase Auth·클라우드 DB 스냅샷 동기화는 웹에 구현되어 있다. 웹·Android 핵심 기능이 안정화된 뒤 추가 확장으로 검토할 항목은 **Android 앱 푸시**다.
 
-1. **DB 연동** — 서버 DB와 루틴·실천·EXP 등 데이터 동기화·복구. 저장소는 Repository 추상화를 유지하고 구현체만 추가한다.
-2. **앱 푸시** — Android 앱 푸시 알림(미완료·마감 등). 웹 푸시·OS 백그라운드 알림은 앱 푸시와 중복되지 않게 범위를 나눈다.
+1. **앱 푸시** — Android 앱 푸시 알림(미완료·마감 등). 현재 Android 로컬 알림과는 구분하며 서버/FCM 구현은 미포함이다.
 
 **이번 로드맵에 넣지 않는 것:** 카카오톡·성장 리포트 DM, 소셜/대규모 계정 체계, 클라우드 백업 상품, iOS·타 플랫폼, 그 외 부가 서비스.
 
-DB·푸시 인프라도 **AGENTS 3장 무료·오픈소스 우선** 원칙 안에서 착수 시점에 스택을 확정한다.
+새 유료 인프라를 도입하지 않으며, 앱 푸시는 무료·오픈소스 우선 원칙 안에서 착수 시점에 스택을 확정한다.
 
 ## 10. AI Agent 작업 지침
 
