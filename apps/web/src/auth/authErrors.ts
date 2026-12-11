@@ -18,7 +18,7 @@ export function toKoreanAuthMessage(error: AuthError | Error | null): string {
     case 'email_not_confirmed':
       return '이메일 인증이 완료되지 않았습니다.';
     case 'weak_password':
-      return '비밀번호가 너무 약합니다. 6자 이상을 사용해 주세요.';
+      return '비밀번호는 비밀번호는 영문 대문자, 영문 소문자, 숫자, 특수문자를 각각 1개 이상 포함해야 합니다.';
     case 'over_request_rate_limit':
     case 'over_email_send_rate_limit':
       return '요청이 너무 많습니다. 잠시 후 다시 시도해 주세요.';

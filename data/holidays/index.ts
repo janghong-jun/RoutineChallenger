@@ -1,4 +1,6 @@
 import { Holiday } from '@routine-challenger/types';
+import { HOLIDAYS_2021 } from './2021';
+import { HOLIDAYS_2022 } from './2022';
 import { HOLIDAYS_2023 } from './2023';
 import { HOLIDAYS_2024 } from './2024';
 import { HOLIDAYS_2025 } from './2025';
@@ -13,6 +15,8 @@ export const MANUAL_TEMPORARY_HOLIDAYS: Holiday[] = [
 ];
 
 export const HOLIDAYS_BY_YEAR: Record<number, Holiday[]> = {
+  2021: HOLIDAYS_2021,
+  2022: HOLIDAYS_2022,
   2023: HOLIDAYS_2023,
   2024: HOLIDAYS_2024,
   2025: HOLIDAYS_2025,
@@ -42,6 +46,8 @@ export function getAllKnownHolidays(extraCustomHolidays: Holiday[] = []): Holida
   return Array.from(map.values()).sort((a, b) => a.date.localeCompare(b.date));
 }
 
+export * from './2021';
+export * from './2022';
 export * from './2023';
 export * from './2024';
 export * from './2025';
