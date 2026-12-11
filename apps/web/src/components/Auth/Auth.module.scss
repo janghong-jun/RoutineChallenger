@@ -77,6 +77,34 @@
   }
 }
 
+.rememberLogin {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  width: fit-content;
+  font-size: 1.4rem;
+  line-height: 1.4;
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+
+.rememberLoginCheckbox {
+  width: 1.6rem;
+  height: 1.6rem;
+  margin: 0;
+  accent-color: var(--accent);
+  cursor: pointer;
+
+  &:focus-visible {
+    outline: 0.2rem solid var(--accent);
+    outline-offset: 0.2rem;
+  }
+
+  &:disabled {
+    cursor: not-allowed;
+  }
+}
+
 .message {
   min-height: 2rem;
   margin: 0;

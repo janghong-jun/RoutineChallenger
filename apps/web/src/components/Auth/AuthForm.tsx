@@ -1,10 +1,15 @@
 'use client';
 
 import type { Session } from '@supabase/supabase-js';
-import { FormEvent, useId, useState } from 'react';
+import { FormEvent, useId, useState, useSyncExternalStore } from 'react';
 
 import { signIn, signUp } from '@/auth/auth';
 import { toKoreanAuthMessage } from '@/auth/authErrors';
+import {
+  getRememberLoginPreference,
+  setRememberLoginPreference,
+  subscribeToRememberLoginPreference,
+} from '@/auth/sessionPersistence';
 import { PasswordHelpModal } from './PasswordHelpModal';
 import styles from './Auth.module.scss';
 
@@ -19,6 +24,7 @@ export function AuthForm({ onSessionChange }: AuthFormProps) {
   const formId = useId();
   const emailId = `${formId}-email`;
   const passwordId = `${formId}-password`;
+  const rememberLoginId = `${formId}-remember-login`;
   const [mode, setMode] = useState<AuthMode>('signIn');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -26,6 +32,11 @@ export function AuthForm({ onSessionChange }: AuthFormProps) {
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
   const [isPasswordHelpOpen, setIsPasswordHelpOpen] = useState(false);
+  const rememberLogin = useSyncExternalStore(
+    subscribeToRememberLoginPreference,
+    getRememberLoginPreference,
+    () => true
+  );
 
   const isSignUp = mode === 'signUp';
 
@@ -139,6 +150,20 @@ export function AuthForm({ onSessionChange }: AuthFormProps) {
                 onChange={event => setPassword(event.target.value)}
               />
             </div>
+
+            {!isSignUp && (
+              <label className={styles.rememberLogin} htmlFor={rememberLoginId}>
+                <input
+                  className={styles.rememberLoginCheckbox}
+                  id={rememberLoginId}
+                  type="checkbox"
+                  checked={rememberLogin}
+                  disabled={submitting}
+                  onChange={event => setRememberLoginPreference(event.target.checked)}
+                />
+                <span>자동 로그인</span>
+              </label>
+            )}
 
             <p
               className={`${styles.message} ${feedback ? styles.messageVisible : ''} ${
