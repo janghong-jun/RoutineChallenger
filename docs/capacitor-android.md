@@ -22,6 +22,8 @@
 | IndexedDB 데이터                       | `github.io` 출처 (PC Chrome과 **별도**)                                   | dev URL 출처 (또 별도)                       |
 | JSON 내보내기                          | 배포된 웹에 내보내기 수정이 있어야 함. 앱에서는 **공유 시트**로 저장      | 로컬 웹이면 PC와 동일 동작                   |
 
+Android 휴대전화 브라우저로 웹에 접속하면 최신 공개 APK 다운로드 안내가 표시됩니다. 이 안내는 웹 배포에 포함되며 Capacitor 앱과 iOS·데스크톱에는 표시되지 않습니다. APK 설치는 다운로드 후 사용자가 직접 진행해야 합니다.
+
 로컬에서 웹만 고쳤는데 앱이 예전 화면이면 **Pages가 아직 옛날 JS**를 쓰는 것입니다.  
 개발 중 빠르게 보려면 `.env`에 `CAPACITOR_SERVER_URL=http://10.0.2.2:3000`(에뮬레이터) 등을 넣고 `pnpm mobile:sync`한 뒤 Android Studio에서 Run합니다.
 

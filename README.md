@@ -17,8 +17,9 @@
 - **하루 소감**(날짜당 1개 회고, 오늘만 편집) 및 **소감 모음** 화면
 - 타이틀, 통계·차트, JSON 백업/복원 (백업 스키마 **4**, 구 버전 가져오기 시 마이그레이션)
 - 미완료 안내: 웹은 **진입 시 토스트** + (설정 시) **한국 시간 예약 토스트**(탭 열림), Android는 **로컬 알림** (서버/FCM 푸시 없음). 헤더 종 아이콘에서 설정 공통
+- Android 휴대전화 브라우저에서는 최신 공개 APK 다운로드 안내를 표시한다. Capacitor 앱·iOS·데스크톱에는 표시하지 않으며, 설치는 사용자가 직접 진행한다.
 
-**Android:** Capacitor APK → GitHub Pages WebView ([`docs/capacitor-android.md`](./docs/capacitor-android.md)).
+**Android:** Capacitor APK → GitHub Pages WebView. 모바일 웹 APK 안내 및 앱 정보는 [`docs/capacitor-android.md`](./docs/capacitor-android.md).
 
 ## 스택·구조 
 

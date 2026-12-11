@@ -2,6 +2,7 @@
 
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Header } from '@/components/Header/Header';
+import { AndroidApkBanner } from '@/components/AndroidApkBanner/AndroidApkBanner';
 import { DateNavigator } from '@/components/DateNavigator/DateNavigator';
 import { WeeklyTracker } from '@/components/WeeklyTracker/WeeklyTracker';
 import { RoutineList } from '@/components/RoutineList/RoutineList';
@@ -117,6 +118,7 @@ export default function Home() {
         onOpenDataModal={() => setActiveModal('data')}
         onOpenNotificationSettings={notifications.openSettings}
       />
+      <AndroidApkBanner />
 
       {initializationError && (
         <p className={styles.initializationError} role="alert">

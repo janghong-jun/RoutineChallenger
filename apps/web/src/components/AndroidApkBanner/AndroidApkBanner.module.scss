@@ -1,0 +1,85 @@
+.banner {
+  display: flex;
+  align-items: center;
+  gap: 1.2rem;
+  width: calc(100% - 3.2rem);
+  max-width: 107.2rem;
+  margin: 1.2rem auto 0;
+  padding: 1.2rem 1.6rem;
+  background-color: var(--accent-soft);
+  border: 0.1rem solid var(--accent);
+  border-radius: var(--radius-panel);
+
+  @media (max-width: 480px) {
+    flex-wrap: wrap;
+    gap: 0.8rem;
+  }
+}
+
+.message {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 0.2rem;
+  min-width: 0;
+}
+
+.title {
+  font-size: 1.4rem;
+  color: var(--text-primary);
+}
+
+.description {
+  font-size: 1.2rem;
+  color: var(--text-secondary);
+}
+
+.downloadButton {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  min-height: 3.6rem;
+  padding: 0 1.4rem;
+  font-size: 1.3rem;
+  font-weight: 600;
+  color: var(--ink-text);
+  text-decoration: none;
+  background-color: var(--ink);
+  border-radius: var(--radius-control);
+  transition: background-color 0.15s ease;
+
+  &:hover {
+    background-color: var(--ink-hover);
+  }
+
+  &:focus-visible {
+    outline: 0.2rem solid var(--accent);
+    outline-offset: 0.2rem;
+  }
+
+  @media (max-width: 480px) {
+    flex: 1;
+  }
+}
+
+.dismissButton {
+  flex: none;
+  min-height: 3.6rem;
+  padding: 0 0.8rem;
+  font-size: 1.2rem;
+  color: var(--text-secondary);
+  background-color: transparent;
+  border-radius: var(--radius-control);
+  cursor: pointer;
+
+  &:hover {
+    color: var(--text-primary);
+    background-color: var(--bg-surface);
+  }
+
+  &:focus-visible {
+    outline: 0.2rem solid var(--accent);
+    outline-offset: 0.2rem;
+  }
+}

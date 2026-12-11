@@ -424,6 +424,8 @@ GitHub Pages 배포는 Next.js 정적 내보내기(output: 'export')를 기준�
 
 Android 빌드: JDK 21, `apps/capacitor/android`에서 Gradle. 상세는 `docs/capacitor-android.md`.
 
+GitHub Pages 웹은 Android 휴대전화 브라우저 접속 시 최신 공개 APK 다운로드 안내를 표시한다. Capacitor 앱·iOS·데스크톱에는 표시하지 않으며, APK 설치는 사용자가 직접 진행한다.
+
 ### Android 앱 요건
 
 **화면 방향**
