@@ -2,6 +2,7 @@
 
 import { useState, useSyncExternalStore } from 'react';
 import { Capacitor } from '@capacitor/core';
+import { Icon } from '@routine-challenger/ui';
 import styles from './AndroidApkBanner.module.scss';
 
 const APK_DOWNLOAD_URL =
@@ -36,7 +37,7 @@ export function AndroidApkBanner() {
         onClick={() => setIsDismissed(true)}
         aria-label="앱 다운로드 안내 닫기"
       >
-        닫기
+        <Icon name="x" size={18} />
       </button>
     </aside>
   );
