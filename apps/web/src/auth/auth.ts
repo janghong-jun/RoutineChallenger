@@ -18,6 +18,10 @@ export async function signIn(credentials: SignInWithPasswordCredentials) {
   return getSupabaseClient().auth.signInWithPassword(credentials);
 }
 
+export async function requestPasswordReset(email: string, redirectTo: string) {
+  return getSupabaseClient().auth.resetPasswordForEmail(email, { redirectTo });
+}
+
 export async function signOut() {
   return getSupabaseClient().auth.signOut();
 }

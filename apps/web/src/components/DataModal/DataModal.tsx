@@ -20,7 +20,7 @@ import styles from './DataModal.module.scss';
 
 interface DataModalProps {
   onClose: () => void;
-  onOpenPasswordHelp: () => void;
+  onOpenPasswordHelp: (email: string | null) => void;
   onOpenPasswordChange: (email: string, userId: string) => void;
 }
 
@@ -237,7 +237,7 @@ export const DataModal: React.FC<DataModalProps> = ({
                 <button
                   type="button"
                   className={`${styles.dataAction} ${styles.dataActionSecondary}`}
-                  onClick={onOpenPasswordHelp}
+                  onClick={() => onOpenPasswordHelp(accountEmail ?? null)}
                   disabled={busy}
                 >
                   비밀번호 찾기

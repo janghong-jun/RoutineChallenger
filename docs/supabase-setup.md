@@ -123,9 +123,13 @@ Supabase를 켠 모드에서는 **정본이 계정(`user_id`)에 묶인 클라�
 **Authentication → URL Configuration**에 배포 주소를 추가합니다.
 
 - Site URL: `https://<GitHub 사용자명>.github.io/RoutineChallenger/`
-- Redirect URLs: `https://<GitHub 사용자명>.github.io/RoutineChallenger/**`
+- Redirect URLs: `https://<GitHub 사용자명>.github.io/RoutineChallenger/**` 및 로컬 Next.js 개발용 `http://localhost:3000/**`
 
 (저장소 이름·Pages URL이 다르면 실제 Pages 주소에 맞춥니다.)
+
+Site URL을 `localhost:5173`으로 두면 기본 인증 메일 링크가 Vite 데모 주소로 이동합니다. 실제 웹 앱의 비밀번호 재설정 링크는 요청한 페이지의 origin과 경로로 돌아오며, Supabase는 해당 주소가 Redirect URLs에 등록되어 있는지 확인합니다. `localhost:5173/**`는 `apps/auth` Vite 데모에서 인증을 시험할 때만 추가하세요.
+
+비밀번호 찾기에서 메일을 요청한 뒤, 링크를 열면 앱이 `PASSWORD_RECOVERY` 세션을 감지해 새 비밀번호 입력 화면을 표시합니다. 메일 링크는 만료되거나 한 번 사용하면 다시 쓸 수 없으므로, 오래된 링크 대신 가장 최근에 받은 메일의 링크를 사용합니다.
 
 ### CSP
 

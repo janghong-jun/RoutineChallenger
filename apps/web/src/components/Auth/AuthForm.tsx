@@ -17,10 +17,11 @@ export type AuthMode = 'signIn' | 'signUp';
 
 type AuthFormProps = {
   onSessionChange: (session: Session) => void;
+  recoveryNotice?: string | null;
 };
 
 /** Routine Challenger 통합 로그인·회원가입 폼 */
-export function AuthForm({ onSessionChange }: AuthFormProps) {
+export function AuthForm({ onSessionChange, recoveryNotice }: AuthFormProps) {
   const formId = useId();
   const emailId = `${formId}-email`;
   const passwordId = `${formId}-password`;
@@ -29,9 +30,10 @@ export function AuthForm({ onSessionChange }: AuthFormProps) {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [submitting, setSubmitting] = useState(false);
-  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [errorMessage, setErrorMessage] = useState<string | null>(recoveryNotice ?? null);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
   const [isPasswordHelpOpen, setIsPasswordHelpOpen] = useState(false);
+  const [recoveryNoticeDismissed, setRecoveryNoticeDismissed] = useState(false);
   const rememberLogin = useSyncExternalStore(
     subscribeToRememberLoginPreference,
     getRememberLoginPreference,
@@ -99,8 +101,9 @@ export function AuthForm({ onSessionChange }: AuthFormProps) {
     }
   }
 
-  const feedback = errorMessage ?? successMessage;
-  const feedbackIsError = Boolean(errorMessage);
+  const feedback =
+    errorMessage ?? successMessage ?? (recoveryNoticeDismissed ? null : recoveryNotice);
+  const feedbackIsError = Boolean(errorMessage ?? (!recoveryNoticeDismissed && recoveryNotice));
 
   return (
     <>
@@ -201,7 +204,11 @@ export function AuthForm({ onSessionChange }: AuthFormProps) {
                 <button
                   type="button"
                   className={styles.forgotPasswordButton}
-                  onClick={() => setIsPasswordHelpOpen(true)}
+                  onClick={() => {
+                    setErrorMessage(null);
+                    setRecoveryNoticeDismissed(true);
+                    setIsPasswordHelpOpen(true);
+                  }}
                 >
                   비밀번호 찾기
                 </button>
@@ -210,7 +217,9 @@ export function AuthForm({ onSessionChange }: AuthFormProps) {
           </form>
         </section>
       </main>
-      {isPasswordHelpOpen && <PasswordHelpModal onClose={() => setIsPasswordHelpOpen(false)} />}
+      {isPasswordHelpOpen && (
+        <PasswordHelpModal initialEmail={email} onClose={() => setIsPasswordHelpOpen(false)} />
+      )}
     </>
   );
 }

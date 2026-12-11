@@ -20,11 +20,20 @@ export function toKoreanAuthMessage(error: AuthError | Error | null): string {
     case 'weak_password':
       return '비밀번호가 너무 약합니다. 6자 이상을 사용해 주세요.';
     case 'over_request_rate_limit':
+    case 'over_email_send_rate_limit':
       return '요청이 너무 많습니다. 잠시 후 다시 시도해 주세요.';
+    case 'otp_expired':
+      return '비밀번호 재설정 링크가 만료되었거나 이미 사용되었습니다. 새 링크를 요청해 주세요.';
     default:
       break;
   }
 
+  if (message.includes('email rate limit exceeded')) {
+    return '재설정 메일 요청이 너무 많습니다. 잠시 후 다시 시도해 주세요.';
+  }
+  if (message.includes('email link is invalid or has expired')) {
+    return '비밀번호 재설정 링크가 만료되었거나 이미 사용되었습니다. 새 링크를 요청해 주세요.';
+  }
   if (message.includes('invalid login credentials')) {
     return '이메일 또는 비밀번호가 올바르지 않습니다.';
   }

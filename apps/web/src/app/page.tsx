@@ -31,6 +31,7 @@ export default function Home() {
     email: string;
     userId: string;
   } | null>(null);
+  const [passwordHelpEmail, setPasswordHelpEmail] = useState('');
   const [toast, setToast] = useState<
     | { type: 'title'; titleName: string }
     | { type: 'reminder'; message: string; routineTitles: string[] }
@@ -169,7 +170,10 @@ export default function Home() {
       {activeModal === 'data' && (
         <DataModal
           onClose={() => setActiveModal(null)}
-          onOpenPasswordHelp={() => setActiveModal('password-help')}
+          onOpenPasswordHelp={email => {
+            setPasswordHelpEmail(email ?? '');
+            setActiveModal('password-help');
+          }}
           onOpenPasswordChange={(email, userId) => {
             setPasswordChangeAccount({ email, userId });
             setActiveModal('password-change');
@@ -177,7 +181,13 @@ export default function Home() {
         />
       )}
       {activeModal === 'password-help' && (
-        <PasswordHelpModal onClose={() => setActiveModal(null)} />
+        <PasswordHelpModal
+          initialEmail={passwordHelpEmail}
+          onClose={() => {
+            setActiveModal(null);
+            setPasswordHelpEmail('');
+          }}
+        />
       )}
       {activeModal === 'password-change' && passwordChangeAccount && (
         <ChangePasswordModal

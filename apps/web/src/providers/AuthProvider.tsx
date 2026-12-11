@@ -5,9 +5,22 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState } 
 
 import { getSession, getUserEmail, onAuthChange, signOut } from '@/auth/auth';
 import { AuthForm } from '@/components/Auth/AuthForm';
+import { PasswordRecoveryForm } from '@/components/Auth/PasswordRecoveryForm';
 import { isSupabaseConfigured } from '@/lib/supabase/config';
 import { clearCloudUserScope, pushUserSnapshot } from '@/lib/supabase/userDataSync';
 import { StoreProvider } from '@/providers/StoreProvider';
+
+function getRecoveryLinkError(): string | null {
+  if (typeof window === 'undefined') return null;
+
+  const query = new URLSearchParams(window.location.search);
+  const hash = new URLSearchParams(window.location.hash.replace(/^#/, ''));
+  const errorCode = query.get('error_code') ?? hash.get('error_code');
+
+  return errorCode === 'otp_expired'
+    ? '비밀번호 재설정 링크가 만료되었거나 이미 사용되었습니다. 새 링크를 요청해 주세요.'
+    : null;
+}
 
 type AuthContextValue = {
   configured: boolean;
@@ -56,6 +69,8 @@ export function AuthProvider({ children, initialToday }: AuthProviderProps) {
   const [ready, setReady] = useState(!configured);
   const [session, setSession] = useState<Session | null>(null);
   const [authEpoch, setAuthEpoch] = useState(0);
+  const [isPasswordRecovery, setIsPasswordRecovery] = useState(false);
+  const [recoveryNotice, setRecoveryNotice] = useState<string | null>(() => getRecoveryLinkError());
 
   const applySession = useCallback((next: Session | null) => {
     setSession(next);
@@ -79,7 +94,11 @@ export function AuthProvider({ children, initialToday }: AuthProviderProps) {
     };
 
     try {
-      unsubscribe = onAuthChange((_event, nextSession) => {
+      unsubscribe = onAuthChange((event, nextSession) => {
+        if (event === 'PASSWORD_RECOVERY') {
+          setIsPasswordRecovery(true);
+          setRecoveryNotice(null);
+        }
         applySession(nextSession);
         finishBoot();
       });
@@ -146,10 +165,18 @@ export function AuthProvider({ children, initialToday }: AuthProviderProps) {
     return <AuthLoading />;
   }
 
+  if (isPasswordRecovery) {
+    return (
+      <AuthContext.Provider value={contextValue}>
+        <PasswordRecoveryForm onContinue={() => setIsPasswordRecovery(false)} />
+      </AuthContext.Provider>
+    );
+  }
+
   if (!session) {
     return (
       <AuthContext.Provider value={contextValue}>
-        <AuthForm onSessionChange={applySession} />
+        <AuthForm onSessionChange={applySession} recoveryNotice={recoveryNotice} />
       </AuthContext.Provider>
     );
   }
