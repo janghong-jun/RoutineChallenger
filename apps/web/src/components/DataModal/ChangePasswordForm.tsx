@@ -12,6 +12,7 @@ type ChangePasswordFormProps = {
   userId: string;
   onStatus: (message: string) => void;
   onBusyChange: (busy: boolean) => void;
+  onSuccess: () => void;
 };
 
 /** 계정 비밀번호 변경 (로그인 세션 필요) */
@@ -21,6 +22,7 @@ export function ChangePasswordForm({
   userId,
   onStatus,
   onBusyChange,
+  onSuccess,
 }: ChangePasswordFormProps) {
   const formId = useId();
   const currentId = `${formId}-current-password`;
@@ -51,6 +53,7 @@ export function ChangePasswordForm({
 
     onBusyChange(true);
     onStatus('');
+    let passwordChanged = false;
     try {
       const { data: verification, error: verificationError } = await signIn({
         email,
@@ -74,10 +77,15 @@ export function ChangePasswordForm({
       setNextPassword('');
       setConfirmPassword('');
       onStatus('비밀번호를 변경했습니다.');
+      passwordChanged = true;
     } catch (caught) {
       onStatus(caught instanceof Error ? caught.message : '비밀번호 변경에 실패했습니다.');
     } finally {
       onBusyChange(false);
+    }
+
+    if (passwordChanged) {
+      onSuccess();
     }
   }
 

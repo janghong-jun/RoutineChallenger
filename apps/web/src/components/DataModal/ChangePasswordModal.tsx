@@ -53,6 +53,7 @@ export function ChangePasswordModal({ email, userId, onClose }: ChangePasswordMo
             userId={userId}
             onStatus={setStatus}
             onBusyChange={setBusy}
+            onSuccess={onClose}
           />
           {status && (
             <p className={styles.status} role="status" aria-live="polite" aria-atomic="true">
