@@ -111,8 +111,8 @@ export function AuthForm({ onSessionChange }: AuthFormProps) {
           </h1>
           <p className={styles.desc}>
             {isSignUp
-              ? '계정을 만들고 루틴 데이터를 클라우드에 맞춰 둡니다.'
-              : '로그인하면 루틴·경험치 데이터를 클라우드와 맞춥니다.'}
+              ? '계정을 생성하면 루틴 데이터를 클라우드에 안전하게 저장하고 관리할 수 있습니다.'
+              : '로그인하면 루틴과 경험치 데이터가 클라우드에 자동으로 동기화됩니다.'}
           </p>
 
           <form className={styles.form} onSubmit={handleSubmit} noValidate>
