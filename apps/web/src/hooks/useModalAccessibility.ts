@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, type RefObject } from 'react';
+import { pushNativeBackHandler } from '@/lib/nativeBack';
 
 const FOCUSABLE_SELECTOR = [
   'a[href]:not([tabindex="-1"])',
@@ -68,6 +69,15 @@ export function useModalAccessibility(
   useEffect(() => {
     onCloseRef.current = onClose;
   }, [onClose]);
+
+  useEffect(() => {
+    if (!isOpen) return;
+
+    return pushNativeBackHandler(() => {
+      onCloseRef.current();
+      return true;
+    });
+  }, [isOpen]);
 
   useEffect(() => {
     if (!isOpen) return;

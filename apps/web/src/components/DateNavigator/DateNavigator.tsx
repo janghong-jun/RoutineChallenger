@@ -1,6 +1,7 @@
 'use client';
 
-import React, { useEffect, useRef, useSyncExternalStore } from 'react';
+import React, { useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { pushNativeBackHandler } from '@/lib/nativeBack';
 import DatePicker from 'react-datepicker';
 import { ko } from 'date-fns/locale';
 import {
@@ -49,7 +50,7 @@ export const DateNavigator: React.FC = () => {
   const dispatch = useAppDispatch();
   const { selectedDate, todayDate, isHoliday, holidayName } = useAppSelector(state => state.date);
   const datePickerRef = useRef<DatePicker | null>(null);
-  const calendarOpenRef = useRef(false);
+  const [calendarOpen, setCalendarOpen] = useState(false);
   const unlockPageScrollRef = useRef<(() => void) | null>(null);
   const restoreInputFocusRef = useRef(false);
 
@@ -59,6 +60,15 @@ export const DateNavigator: React.FC = () => {
       unlockPageScrollRef.current = null;
     };
   }, []);
+
+  useEffect(() => {
+    if (!calendarOpen) return;
+
+    return pushNativeBackHandler(() => {
+      datePickerRef.current?.setOpen(false);
+      return true;
+    });
+  }, [calendarOpen]);
 
   const [year, month, day] = selectedDate.split('-').map(Number);
   const selectedDateValue = new Date(year, month - 1, day);
@@ -83,7 +93,7 @@ export const DateNavigator: React.FC = () => {
         <div
           className={styles.dateCenter}
           onKeyDownCapture={event => {
-            if (calendarOpenRef.current && event.key === 'Escape') {
+            if (calendarOpen && event.key === 'Escape') {
               restoreInputFocusRef.current = true;
             }
           }}
@@ -116,7 +126,7 @@ export const DateNavigator: React.FC = () => {
               showPopperArrow={false}
               withPortal={isMobileLayout}
               onCalendarOpen={() => {
-                calendarOpenRef.current = true;
+                setCalendarOpen(true);
                 unlockPageScrollRef.current?.();
                 unlockPageScrollRef.current = lockPageScroll();
                 requestAnimationFrame(() => {
@@ -128,7 +138,7 @@ export const DateNavigator: React.FC = () => {
                 });
               }}
               onCalendarClose={() => {
-                calendarOpenRef.current = false;
+                setCalendarOpen(false);
                 unlockPageScrollRef.current?.();
                 unlockPageScrollRef.current = null;
                 if (!restoreInputFocusRef.current) return;

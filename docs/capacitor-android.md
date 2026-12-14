@@ -76,12 +76,14 @@ Android Studio에서 `apps/capacitor/android`를 열고 Gradle Sync가 끝나면
 
 뒤로가기는 **네이티브(`MainActivity`의 `OnBackPressedCallback`)** 에서 처리합니다.
 
-1. 뒤로가기를 누르면 하단에 **"뒤로가기를 한 번 더 누르면 종료됩니다."** 안내를 2초간 표시
-2. 안내가 떠 있는 동안 한 번 더 누르면 앱 종료
+1. **모달·달력 등 오버레이가 열려 있으면** WebView의 `window.__rcNativeBack()`(웹 `consumeNativeBack`)으로 **먼저 닫습니다**. 중첩 오버레이는 위에서부터 순서대로 닫힙니다.
+2. 오버레이가 없으면 뒤로가기를 누를 때 하단에 **"뒤로가기를 한 번 더 누르면 종료됩니다."** 안내를 2초간 표시합니다.
+3. 안내가 떠 있는 동안 한 번 더 누르면 앱 종료입니다.
 
 - 안내 문구·표시 시간·위치는 `MainActivity.java`의 `handleOnBackPressed`에서 수정합니다.
-- 수정 후에는 **APK 재빌드**가 필요하고, Pages 배포는 영향이 없습니다.
-- 웹의 `@capacitor/app` `backButton` 리스너는 사용하지 않습니다.
+- 오버레이 등록은 `useModalAccessibility`, `apps/web/src/lib/nativeBack.ts`를 따릅니다.
+- 수정 후에는 **APK 재빌드**가 필요하고, Pages 배포만으로는 네이티브 뒤로가기 동작이 바뀌지 않습니다.
+- 브라우저·웹뷰에서 Capacitor `App` `backButton`이 동작할 때는 `useNativeBackButton`이 같은 `consumeNativeBack` 규칙을 사용합니다.
 
 ## 로컬 알림
 

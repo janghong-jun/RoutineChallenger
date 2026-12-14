@@ -42,3 +42,9 @@ SCSS와 CSS의 style 속성은 다음 순서로 작성한다.
 - 모달이 열린 동안 페이지 스크롤을 잠그고 닫힐 때 기존 스크롤 상태를 복원한다.
 - 입력에는 연결된 레이블을, 아이콘 버튼에는 명확한 접근성 이름을 제공한다.
 - 키보드 포커스 표시를 유지하고 `prefers-reduced-motion` 설정을 존중한다.
+
+## Android 뒤로가기 (Capacitor)
+
+- 오버레이 닫기: `pushNativeBackHandler` / `consumeNativeBack` (`src/lib/nativeBack.ts`). 모달은 `useModalAccessibility`가 자동 등록한다.
+- `NativeBackBridge`가 `window.__rcNativeBack`을 설치한다. APK `MainActivity`가 뒤로가기 시 이를 먼저 호출한다.
+- Capacitor `App.addListener('backButton')`은 `useNativeBackButton`에서 같은 `consumeNativeBack` 규칙을 사용한다.

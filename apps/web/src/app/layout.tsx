@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import 'react-datepicker/dist/react-datepicker.css';
 import './globals.css';
+import { NativeBackBridge } from '@/components/NativeBackBridge';
 import { NativePlatformMarker } from '@/components/NativePlatformMarker';
 import { ReactFrameworkMarkerCleanup } from '@/components/ReactFrameworkMarkerCleanup';
 import { AuthProvider } from '@/providers/AuthProvider';
@@ -31,6 +32,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         )}
       </head>
       <body>
+        <NativeBackBridge />
         <NativePlatformMarker />
         <ReactFrameworkMarkerCleanup />
         <a href="#main-content" className="skip-link">

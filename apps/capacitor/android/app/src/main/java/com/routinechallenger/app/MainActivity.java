@@ -97,12 +97,35 @@ public class MainActivity extends BridgeActivity {
         }
 
         WebView webView = getBridge() != null ? getBridge().getWebView() : null;
-        if (webView != null && webView.canGoBack()) {
-          webView.goBack();
+        if (webView == null) {
+          showExitToast();
           return;
         }
 
-        showExitToast();
+        webView.evaluateJavascript(
+          "(function(){try{if(typeof window.__rcNativeBack==='function'){return window.__rcNativeBack();}}catch(e){}return false;})()",
+          value -> {
+            if (activityDestroyed) {
+              return;
+            }
+            if ("true".equals(value)) {
+              handler.removeCallbacks(disarm);
+              exitArmed = false;
+              dismissPopup();
+              return;
+            }
+
+            if (webView.canGoBack()) {
+              handler.removeCallbacks(disarm);
+              exitArmed = false;
+              dismissPopup();
+              webView.goBack();
+              return;
+            }
+
+            showExitToast();
+          }
+        );
       }
 
       private void showExitToast() {

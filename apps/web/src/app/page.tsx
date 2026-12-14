@@ -21,6 +21,7 @@ import { useLocalNotifications } from '@/hooks/useLocalNotifications';
 import { useAppSelector } from '@routine-challenger/store';
 import { Icon } from '@routine-challenger/ui';
 import { NATIVE_BACK_EXIT_CONFIRM_MS, useNativeBackButton } from '@/hooks/useNativeBackButton';
+import { consumeNativeBack } from '@/lib/nativeBack';
 import styles from './page.module.scss';
 
 export default function Home() {
@@ -90,10 +91,12 @@ export default function Home() {
   }, [clearReminderTimer]);
 
   const handleNativeBack = useCallback(() => {
-    if (!activeModal) return false;
-    setActiveModal(null);
-    return true;
-  }, [activeModal]);
+    if (toast && toast.type !== 'exit') {
+      dismissToast();
+      return true;
+    }
+    return consumeNativeBack();
+  }, [dismissToast, toast]);
 
   useNativeBackButton(handleExitPrompt, handleNativeBack);
 

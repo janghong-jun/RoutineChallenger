@@ -30,6 +30,7 @@ import {
   validateRoutineTitle,
 } from '@routine-challenger/core';
 import { useModalAccessibility } from '@/hooks/useModalAccessibility';
+import { pushNativeBackHandler } from '@/lib/nativeBack';
 import styles from './CreateRoutineModal.module.scss';
 
 interface CreateRoutineModalProps {
@@ -150,6 +151,16 @@ export const CreateRoutineModal: React.FC<CreateRoutineModalProps> = ({
     setSelectedDays([]);
     setEditingTemplateId(null);
   };
+
+  useEffect(() => {
+    if (!editingTemplateId) return;
+
+    return pushNativeBackHandler(() => {
+      resetForm();
+      setActiveTab('templates');
+      return true;
+    });
+  }, [editingTemplateId]);
 
   const applyTemplateToForm = (tpl: UserRoutineTemplate) => {
     setTitle(tpl.title);

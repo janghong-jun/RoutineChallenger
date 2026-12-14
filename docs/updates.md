@@ -57,6 +57,11 @@
 - **GitHub Pages CI** — `deploy.yml` 빌드에 `NEXT_PUBLIC_SUPABASE_URL`·`NEXT_PUBLIC_SUPABASE_ANON_KEY` secrets 주입(비어 있으면 Supabase 비활성 빌드).
 - **개발 환경** — 루트 `.npmrc`에 `pm-on-fail=ignore`, `scripts/dev.mjs`가 레포 루트에서 pnpm을 실행하도록 정리(로컬 pnpm 버전 차이 완화).
 
+## 2026-12-14
+
+- **Android 뒤로가기 — 오버레이 우선** — 모달·달력·중첩 팝업이 열려 있을 때 뒤로가기로 먼저 닫고, 메인 화면에서만 종료 안내 토스트 후 두 번째 누름으로 종료한다. 웹은 `apps/web/src/lib/nativeBack.ts`·`useModalAccessibility`·`NativeBackBridge`로 스택을 관리하고, APK는 `MainActivity`가 `window.__rcNativeBack()`을 호출한다. **APK 재빌드**가 필요하다 (`docs/capacitor-android.md`).
+- **GitHub Pages Supabase 배포 안내** — Secrets에 `NEXT_PUBLIC_SUPABASE_*`만 넣으면 되며 `VITE_*`는 `apps/auth` 데모 전용이다. 배포 후에도 로그인이 없으면 Secrets 누락·재빌드 미실행을 의심하도록 `docs/supabase-setup.md` 트러블슈팅을 정리했다.
+
 ## 2026-12-11
 
 - **클라우드 계정 데이터 가져오기 숨김** — Supabase 로그인 모드에서는 JSON 가져오기 기능을 숨기고, 가져오기 확인 문구와 처리에서 클라우드 데이터 교체 안내·즉시 업로드를 제거했다. 로컬 모드의 JSON 가져오기는 유지한다.
