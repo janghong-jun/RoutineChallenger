@@ -52,7 +52,20 @@ Copy-Item apps\capacitor\.env.example apps\capacitor\.env
 # 다른 주소 쓰려면 .env 의 CAPACITOR_SERVER_URL 만 수정
 ```
 
-`.env`가 없으면 위 GitHub Pages 주소가 그대로 쓰입니다 (Pages `basePath` `/RoutineChallenger` 와 맞춤).
+`.env`가 없어도 `capacitor.config.ts` 기본값으로 GitHub Pages 주소가 쓰입니다. **다만 `pnpm mobile:sync`를 실행한 PC**의 설정이 `android/.../capacitor.config.json`에 반영되므로, **PC를 바꿀 때마다** clone 후 sync·APK 빌드 절차를 맞추는 것이 안전합니다.
+
+### 여러 PC에서 작업할 때
+
+Git에는 **비밀·env 파일이 없습니다**. APK 빌드 PC에서 아래가 비어 있으면 예전 증상(로컬 구번들 WebView, 로그인 없음, 뒤로가기 미반영)이 다시 날 수 있습니다.
+
+| 항목 | 권장 |
+|------|------|
+| `apps/capacitor/.env` | 필요 시 `.env.example` 복사 후 `CAPACITOR_SERVER_URL` 확인 |
+| `pnpm mobile:sync` | APK 빌드·Run **직전** 실행 (`server.url` 동기화) |
+| `apps/web/.env.local` | **로컬 웹 dev 전용**. Pages URL 앱은 배포본을 보므로 APK 동작과 직접 연동되지 않을 수 있음 |
+| 저장소의 `capacitor.config.json` | 기본 Pages URL 포함 (sync 없이 빌드해도 URL 누락 완화) |
+
+로컬에서 `pnpm dev`로 로그인까지 검증하려면 **`apps/web/.env.local`**(not 루트만) — `docs/supabase-setup.md` §3.
 
 ## 2. Android Studio (처음 한 번)
 

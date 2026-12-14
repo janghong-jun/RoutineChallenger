@@ -67,6 +67,23 @@ create policy "snapshots_delete_own"
 
 ## 3. 환경 변수
 
+### 여러 PC에서 작업할 때
+
+`.env.local` / `.env`는 **Git에 포함되지 않습니다**. 저장소를 다른 PC에서 clone하면 **예시 파일을 복사해 각자 다시 만들어야** 합니다.
+
+| 파일 | 복사 원본 | 없을 때 로컬 `pnpm dev` |
+|------|-----------|-------------------------|
+| `apps/web/.env.local` | `apps/web/.env.example` | Supabase **비활성** — 로그인 화면 없이 메인만 (정상 폴백) |
+| `apps/auth/.env.local` | `apps/auth/.env.example` | Vite 데모만 영향 (`VITE_*`, `NEXT_PUBLIC_*` 와 별도) |
+| 루트 `.env.local` | `.env.example` | 공휴일 API 등 — **웹 로그인과 무관** |
+
+흔한 오해: 루트에만 `.env.local`을 두고 **`apps/web/.env.local`은 비어 있는 경우** — 다른 PC에서는 로그인·클라우드가 안 켜진 것처럼 보입니다.  
+로컬에서 Supabase를 쓰려면 반드시 **`apps/web/.env.local`** 에 `NEXT_PUBLIC_SUPABASE_URL`·`NEXT_PUBLIC_SUPABASE_ANON_KEY`를 넣습니다.
+
+**배포(GitHub Pages)** 는 PC의 `.env.local`과 무관하며, **GitHub Actions Secrets**로 같은 이름을 주입합니다 (`docs/supabase-setup.md` §6).
+
+APK를 **로컬에서 `cap sync` + 빌드**할 때는 `apps/capacitor/.env`·`pnpm mobile:sync`도 PC마다 맞춰야 합니다. Pages URL WebView를 쓰면 웹 배포본을 따르므로 로컬 웹 env 없이도 앱에서 로그인이 보일 수 있습니다 (`docs/capacitor-android.md`).
+
 `apps/web/.env.local` (Git 제외):
 
 ```env
