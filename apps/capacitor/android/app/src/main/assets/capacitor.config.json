@@ -1,0 +1,18 @@
+{
+	"appId": "com.routinechallenger.app",
+	"appName": "Routine Challenger",
+	"webDir": "www",
+	"android": {
+		"allowMixedContent": false
+	},
+	"plugins": {
+		"LocalNotifications": {
+			"smallIcon": "ic_stat_routine_challenger"
+		}
+	},
+	"server": {
+		"url": "https://janghong-jun.github.io/RoutineChallenger",
+		"androidScheme": "https",
+		"cleartext": false
+	}
+}
