@@ -95,7 +95,6 @@ capacitor-cordova-android-plugins
 # Copied web assets
 app/src/main/assets/public
 
-# Generated Config files
-app/src/main/assets/capacitor.config.json
+# Generated Config files (capacitor.config.json은 Pages URL이 빠진 채 APK가 나가지 않도록 버전 관리)
 app/src/main/assets/capacitor.plugins.json
 app/src/main/res/xml/config.xml

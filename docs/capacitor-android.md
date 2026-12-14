@@ -27,6 +27,23 @@ Android 휴대전화 브라우저로 웹에 접속하면 최신 공개 APK 다�
 로컬에서 웹만 고쳤는데 앱이 예전 화면이면 **Pages가 아직 옛날 JS**를 쓰는 것입니다.  
 개발 중 빠르게 보려면 `.env`에 `CAPACITOR_SERVER_URL=http://10.0.2.2:3000`(에뮬레이터) 등을 넣고 `pnpm mobile:sync`한 뒤 Android Studio에서 Run합니다.
 
+### 재설치해도 로그인 없음·뒤로가기가 예전과 같을 때
+
+**원인:** APK 안 `capacitor.config.json`에 **`server.url`이 없으면** WebView가 GitHub Pages가 아니라 **`cap sync` 시점에 복사된 로컬 정적 웹**을 띄웁니다. 옛날 번들에는 Supabase·`nativeBack`이 없고, 메인만 바로 보입니다.
+
+| 확인 | 기대 |
+|------|------|
+| 휴대폰 **Chrome**에서 [Pages URL](https://janghong-jun.github.io/RoutineChallenger/) | 로그인 화면 또는 세션 확인 후 로그인 |
+| 같은 기기 **앱** | Pages와 **동일**해야 함. 다르면 APK가 로컬 번들 모드 |
+
+**해결 (APK 다시 빌드):**
+
+1. 루트에서 **`pnpm mobile:sync`** (반드시. `android/.../capacitor.config.json`에 `server.url`이 있는지 확인)
+2. Android Studio → **Build APK** 또는 `pnpm mobile:apk:release`
+3. 새 APK 설치 (GitHub Releases의 **v1.0 등 예전 APK**는 위 설정이 없을 수 있음)
+
+로그인·클라우드는 **Pages 배포 + `server.url`이 있는 APK**가 맞아야 하고, 뒤로가기 오버레이 닫기는 **최신 `MainActivity`가 들어간 APK**가 필요합니다. Pages만 올리고 **예전 APK를 재설치**해도 앱이 예전 번들을 쓰면 증상이 그대로입니다.
+
 ## 1. URL 지정 (한 번)
 
 ```powershell
